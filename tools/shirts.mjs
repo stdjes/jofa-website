@@ -1,12 +1,13 @@
-// Makes any missing shirt picture: numbers 1 to 99, and the same in the goalkeeper's colours (K2 to K99).
-// Needs Chrome and cwebp. Usage: node tools/shirts.mjs
+// Makes any missing shirt picture: numbers 1 to 99, the same in the goalkeeper's colours (K2 to K99), and the positions.
+// Needs Chrome and cwebp. Usage: node tools/shirts.mjs, or "node tools/shirts.mjs all" to redraw every one after a kit change.
+// Name some shirts to redraw only those: node tools/shirts.mjs 9 K22
 import { spawn, execFileSync } from 'node:child_process';
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 const root = path.join(import.meta.dirname, '..'), out = path.join(root, 'public/img'), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'shirts-'));
-const want = Array.from({ length: 99 }, (_, i) => String(i + 1)).flatMap(n => n === '1' ? [n] : [n, 'K' + n]).filter(n => !fs.existsSync(`${out}/j-${n}.webp`)); console.log(want.length, 'to make');
+const only = process.argv.slice(2), every = ['GK', 'DF', 'MF', 'FW', 'q', ...Array.from({ length: 99 }, (_, i) => String(i + 1)).flatMap(n => n === '1' ? [n] : [n, 'K' + n])], want = only[0] === 'all' ? every : only.length ? every.filter(n => only.includes(n)) : every.filter(n => !fs.existsSync(`${out}/j-${n}.webp`)); console.log(want.length, 'to make');
 const font = path.join(root, 'node_modules/@fontsource-variable/urbanist/files/urbanist-latin-wght-normal.woff2');
 const server = http.createServer((q, r) => { const f = q.url.endsWith('.woff2') ? font : path.join(import.meta.dirname, 'shirt.html'); r.setHeader('Content-Type', f === font ? 'font/woff2' : 'text/html'); r.end(fs.readFileSync(f)); }).listen(0, '127.0.0.1'); await new Promise(r => server.once('listening', r));
 const chrome = spawn(process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--remote-debugging-port=0', '--no-first-run', `--user-data-dir=${tmp}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
