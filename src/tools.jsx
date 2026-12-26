@@ -1,4 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+// Phone numbers and email, which a main admin can change.
+export const Site = createContext({ phone: '', phone2: '', whatsapp: '', email: '' });
+export const useSite = () => useContext(Site);
+export const tel = s => 'tel:' + s.replace(/[^\d+]/g, '');
 // The security policy refuses styles written in the page itself, so changing values are set from code.
 export const css = o => el => { if (el) for (const k in o) el.style.setProperty(k, o[k]); };
 export const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;

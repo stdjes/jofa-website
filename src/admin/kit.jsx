@@ -1,0 +1,70 @@
+// Shared admin parts: talking to the server, icons, fields, pictures and the live preview.
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { css } from '../tools.jsx';
+import { I } from './icons.js';
+export const Ctx = createContext(null), useApp = () => useContext(Ctx);
+export const Ico = ({ n }) => <svg viewBox="0 0 24 24" aria-hidden="true">{I[n].map(([T, a], i) => <T key={i} {...a} />)}</svg>;
+let key = ''; export const setKey = k => { key = k || ''; };
+// Resolves with the answer, or throws an Error that carries the server's plain sentence.
+export async function call(act, body = {}, raw) {
+  let r, o; try { r = await fetch('/api/admin/' + act, { method: 'POST', headers: { 'Content-Type': raw ? raw.type : 'application/json', 'X-Jofa': key }, body: raw || JSON.stringify(body) }); } catch { throw new Error('No connection. Check your internet and try again.'); }
+  try { o = await r.json(); } catch { throw new Error('Something went wrong. Try again.'); } if (!r.ok) throw Object.assign(new Error(o.error), o); return o;
+}
+export const go = to => { location.hash = to; };
+export const Btn = ({ to, y, g, r, icon, children, ...p }) => { const c = `btn${y ? ' y' : ''}${g ? ' g' : ''}${r ? ' r' : ''}`; return to !== undefined ? <a className={c} href={'#' + to}>{icon && <Ico n={icon} />}{children}</a> : <button type="button" className={c} {...p}>{icon && <Ico n={icon} />}{children}</button>; };
+export const Top = ({ title, sub, children }) => <div className="top"><div><h1>{title}</h1>{sub && <div className="mut">{sub}</div>}</div>{children && <div className="topb">{children}</div>}</div>;
+const D = o => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', ...o });
+export const day = k => D({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(k.slice(0, 10) + 'T12:00:00Z'));
+export const clock = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
+export const when = iso => { const d = new Date(iso), k = x => D({ dateStyle: 'short' }).format(x), t = D({ hour: 'numeric', minute: '2-digit', hour12: true }).format(d); return k(d) === k(new Date()) ? `Today, ${t}` : k(d) === k(Date.now() - 864e5) ? `Yesterday, ${t}` : `${D({ day: 'numeric', month: 'long' }).format(d)}, ${t}`; };
+export const today = () => new Date(Date.now() + 36e5).toISOString().slice(0, 10);
+export function useList(of, extra) { const app = useApp(), [d, set] = useState(null), k = JSON.stringify(extra || {}); const load = useCallback(async () => { try { const x = await call('list', { of, ...JSON.parse(k) }); set(x); app.count(x.forms); } catch (e) { app.fail(e); set({ error: e.message }); } }, [of, k]); useEffect(() => { set(null); load(); }, [load]); return [d, load]; }
+export const Wait = ({ d }) => <p className="mut wait" role="status">{d?.error || 'Loading'}</p>;
+export const Tabs = ({ list, at, pick, label }) => <div className="ch" role="group" aria-label={label}>{list.map(([k, n]) => <button type="button" key={k} className={k === at ? 'on' : ''} aria-pressed={k === at} onClick={() => pick(k)}>{n}</button>)}</div>;
+export const Switch = ({ on, set, children, id }) => <label className="sw" htmlFor={id}><input id={id} type="checkbox" role="switch" checked={!!on} onChange={e => set(e.target.checked)} /><i /><span>{children}</span></label>;
+export function Pop({ title, onClose, children }) { const d = useRef(null); useEffect(() => { d.current.showModal(); }, []); return <dialog ref={d} className="pop" aria-label={title} onCancel={e => { e.preventDefault(); onClose?.(); }}><h2>{title}</h2>{children}</dialog>; }
+
+// Pictures are made smaller on the device before they are sent. The server checks them again.
+async function shrink(file) {
+  if (!/^image\//.test(file.type) || file.type === 'image/svg+xml') throw new Error('Choose a picture: JPG, PNG or WebP.'); if (file.size > 40 * 2 ** 20) throw new Error('That picture is over 40 MB. Choose a smaller one.');
+  let b; try { b = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { throw new Error('This device cannot open that picture. Try a JPG or PNG.'); }
+  const out = (max, q) => { const k = Math.min(1, max / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); const x = c.getContext('2d'); x.drawImage(b, 0, 0, c.width, c.height); const see = /png|webp/.test(file.type) && (() => { const p = x.getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < p.length; i += 4 * 37) if (p[i] < 250) return true; return false; })(); return new Promise((ok, no) => c.toBlob(r => r?.type === 'image/webp' || !r ? (r ? ok(r) : no(new Error('That picture could not be prepared.'))) : c.toBlob(ok, see ? 'image/png' : 'image/jpeg', q), 'image/webp', q)); };
+  let r = await out(1800, .86); if (r.size > 6 * 2 ** 20) r = await out(1200, .8); return r;
+}
+export const sendPicture = async file => call('upload', {}, await shrink(file));
+export function Picture({ id, value, set, wide, contain }) {
+  const [busy, setBusy] = useState(false), [err, setErr] = useState(''), [over, setOver] = useState(false), f = useRef(null);
+  const take = async file => { if (!file) return; setErr(''); setBusy(true); try { const r = await sendPicture(file); set(r.file); wide?.(r.wide); } catch (e) { setErr(e.message); } setBusy(false); };
+  return <><div className={`drop${over ? ' over' : ''}`} onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={e => { e.preventDefault(); setOver(false); take(e.dataTransfer.files[0]); }}>{value ? <img className={contain ? 'fitin' : ''} src={value} alt="" /> : <span className="noimg"><Ico n="i" /></span>}<div><b>{busy ? 'Adding the picture' : value ? 'Picture added' : 'No picture yet'}</b><span className="mut hid">Drag one here, or </span><button type="button" className="lnk" onClick={() => f.current.click()}>{value ? 'choose another' : 'choose one'}</button></div><input ref={f} id={id} type="file" accept="image/*" hidden onChange={e => { take(e.target.files[0]); e.target.value = ''; }} /></div>{err && <p className="er">{err}</p>}</>;
+}
+
+// The website's own page in a frame, at a phone's or a computer's true width, scaled to fit.
+export function Preview({ kind, id, values, live, paused }) {
+  const app = useApp(), [size, setSize] = useState('ph'), [note, setNote] = useState(''), [open, setOpen] = useState(false), frame = useRef(null), box = useRef(null), ready = useRef(false), last = useRef(null), n = useRef(0);
+  const W = size === 'ph' ? 390 : 1280, H = size === 'ph' ? 720 : 860, k = JSON.stringify(values);
+  const post = () => { if (ready.current && last.current) frame.current?.contentWindow.postMessage(last.current, location.origin); };
+  useEffect(() => { const f = e => { if (e.source === frame.current?.contentWindow && e.data === 'ready') { ready.current = true; post(); } }; addEventListener('message', f); return () => removeEventListener('message', f); }, []);
+  useEffect(() => { if (paused) return; const t = setTimeout(async () => { const me = ++n.current; try { const r = await call('preview', { kind, id, values: JSON.parse(k) }); if (me !== n.current) return; last.current = r; setNote(r.note); post(); } catch (e) { if (me !== n.current) return; if (e.errors) setNote(last.current ? 'The preview updates when the required answers are filled in.' : 'Fill in the form and the page shows here.'); else app.fail(e); } }, 350); return () => clearTimeout(t); }, [k, kind, id, paused]);
+  useEffect(() => { const el = box.current, fit = () => { const s = Math.min(1, el.clientWidth / W), h = Math.min(size === 'ph' ? 640 : 620, H * s); css({ width: W + 'px', height: h / s + 'px', transform: `scale(${s})`, left: Math.max(0, (el.clientWidth - W * s) / 2) + 'px' })(frame.current); css({ height: h + 'px' })(el); }; fit(); const o = new ResizeObserver(fit); o.observe(el); return () => o.disconnect(); }, [size, open]);
+  return <div className={`pv${open ? ' open' : ''}`}><button type="button" className="btn pvb" onClick={() => setOpen(!open)}>{open ? 'Hide the preview' : 'See it on the website'}</button><div className="pvi"><div className="pvh"><h2>On the website</h2><div className="sg" role="group" aria-label="Preview size">{[['ph', 'Phone'], ['pc', 'Computer']].map(([a, b]) => <button type="button" key={a} className={a === size ? 'on' : ''} aria-pressed={a === size} onClick={() => setSize(a)}>{b}</button>)}</div></div>
+    <div className="frm" ref={box}><iframe ref={frame} title="Preview of the website" src="/admin/preview" tabIndex="-1" /></div><div className="note"><span className={`dot${live ? ' gr' : ''}`} />{live ? 'This is on the website now.' : 'Not published yet. Visitors can\'t see this.'}</div>{note && <p className="mut nt">{note}</p>}</div></div>;
+}
+
+function Field({ f, v, set, all, err }) {
+  const id = 'e-' + f.k, p = { id, value: v ?? '', onChange: e => set(e.target.value), 'aria-invalid': !!err || undefined, 'aria-describedby': err ? id + '-e' : undefined };
+  const in_ = f.type === 'chips' ? <Tabs label={f.label} list={f.opts} at={v} pick={set} /> : f.type === 'select' ? <select className="in" {...p}>{f.opts.map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select>
+    : f.type === 'switch' ? <Switch id={id} on={v} set={set}>{f.label}</Switch> : f.type === 'area' ? <textarea className="in ta" rows={f.rows || 4} maxLength={f.max} placeholder={f.hint} {...p} /> : f.type === 'image' ? <Picture id={id} value={v} set={set} contain={f.contain} wide={f.wide && (w => f.wide(w, all))} />
+      : f.type === 'custom' ? f.draw(v, set, all) : <input className="in" type={f.type || 'text'} list={f.list && id + '-l'} inputMode={f.type === 'number' ? 'numeric' : undefined} maxLength={f.max} placeholder={f.hint} autoComplete="off" {...p} />;
+  return <div className={`f${f.half ? '' : ' w'}${err ? ' bad' : ''}`}>{f.type !== 'switch' && <label htmlFor={['chips', 'image', 'custom'].includes(f.type) ? undefined : id}>{f.label}{f.opt && <small>optional</small>}</label>}{in_}{f.list && <datalist id={id + '-l'}>{f.list.map(x => <option key={x} value={x} />)}</datalist>}{f.help && <p className="mut hp">{f.help}</p>}{err && <p className="er" id={id + '-e'}>{err}</p>}</div>;
+}
+// One form for everything: answers on the left, the real page on the right, publish at the bottom.
+export function Editor({ title, sub, kind, id = null, start, fields, publish = 'Publish', done, back, canDrop, said, preview = true, extra, map = x => x }) {
+  const app = useApp(), [v, setV] = useState(start), [saved, setSaved] = useState(JSON.stringify(start)), [err, setErr] = useState({}), [busy, setBusy] = useState(false), [ask, setAsk] = useState(false), form = useRef(null), k = JSON.stringify(v), dirty = k !== saved;
+  useEffect(() => { app.dirty(dirty); return () => app.dirty(false); }, [dirty]);
+  const set = (f, x) => { setV(o => ({ ...o, [f]: x, ...(fields.find(y => y.k === f)?.also?.(x, o) || {}) })); if (err[f]) setErr(({ [f]: _, ...o }) => o); };
+  const save = async () => { setBusy(true); setErr({}); try { const r = await call('save', { kind, id, values: map(v) }); app.dirty(false); setSaved(k); app.say(said || 'Published. It is on the website now.', r.change); done?.(r); } catch (e) { if (e.errors) { setErr(e.errors); requestAnimationFrame(() => form.current?.querySelector('.bad input,.bad select,.bad textarea,.bad button')?.focus()); } app.fail(e); } setBusy(false); };
+  const drop = async () => { setAsk(false); try { const r = await call('drop', { kind, id }); app.dirty(false); app.say('Deleted. It stays in the bin for 30 days.', r.change); go(back); } catch (e) { app.fail(e); } };
+  return <><Top title={title} sub={sub}><Btn to={back} icon="back">Back</Btn></Top><form className={`ed${preview ? '' : ' solo'}`} ref={form} noValidate onSubmit={e => { e.preventDefault(); save(); }}><div className="pn fs">{fields.filter(f => !f.if || f.if(v)).map(f => <Field key={f.k} f={f} v={v[f.k]} all={{ v, set }} set={x => set(f.k, x)} err={err[f.k]} />)}{extra?.(v, set)}</div>{preview && <Preview kind={kind} id={id} values={map(v)} live={!dirty && id !== null && v.visible !== false} />}
+    <div className="act">{canDrop && id !== null && <Btn r onClick={() => setAsk(true)}>Delete</Btn>}<button className="btn y" disabled={busy || (!dirty && id !== null)}>{busy ? 'Saving' : dirty || id === null ? typeof publish === 'function' ? publish(v) : publish : 'Saved'}</button></div></form>
+    {ask && <Pop title="Delete this?" onClose={() => setAsk(false)}><p>It leaves the website straight away. You can bring it back from the bin for 30 days.</p><div className="pa"><Btn onClick={() => setAsk(false)}>Keep it</Btn><Btn r onClick={drop}>Delete</Btn></div></Pop>}</>;
+}

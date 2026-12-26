@@ -179,3 +179,6 @@ table.wk{display:block}.wk thead{display:none}.wk tbody{margin:0;gap:18px}.wk tr
 @media(max-width:1180px) and (min-width:801px){.duel .rf .cr{height:230px}.mc{padding-left:220px}}
 @media(max-width:980px) and (min-width:801px){.jn .cl2 img{height:640px;margin-left:-130px;bottom:-90px}}
 @media(max-width:800px){.cts b{font-size:17px}.ty .bx h2{font-size:32px}}
+
+.ld1 .cl2 img.full{position:absolute;inset:0;width:100%!important;height:100%!important;max-height:none;object-fit:cover;filter:none;border-radius:inherit}.ld1 .cl2:has(.full){inset:0;border-radius:inherit}.ld-in:has(.full):after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(0deg,rgba(36,35,31,.94),rgba(36,35,31,.35) 60%,transparent)}.ld-in:has(.full) .bo{z-index:3;color:#FBF7E8}
+.see-now{outline:3px dashed #B78C00;outline-offset:4px}

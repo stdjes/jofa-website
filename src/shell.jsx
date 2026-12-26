@@ -1,7 +1,7 @@
 // The frame around every page: menu, search, footer and the phone's bottom bar.
 import { useEffect, useRef, useState } from 'react';
 import { Ico, Crest, Arrow, Chev } from './icons.jsx';
-import { Dialog, Logo } from './tools.jsx';
+import { Dialog, Logo, useSite, tel } from './tools.jsx';
 import { LineUp } from './lineup.jsx';
 const FIX = [['ba', 'Fixtures', 'Who we play next', '/fixtures'], ['nw', 'Results', 'Scores and reports', '/fixtures#results'], ['ca', 'Training days', 'The weekly timetable', '/training']];
 const ABOUT = [['sta', 'Our story', 'Mission, vision and founder', '/about'], ['eye', 'Photos', 'Matches, training and events', '/photos'], ['med', 'Volunteer', 'Coach, scout or medical help', '/volunteer'], ['tel', 'Contact', 'Call, email or visit', '/contact']];
@@ -59,9 +59,9 @@ export function Search({ open, close, showMatch }) {
       {has.slice(1).filter(g => now === 'All' || g === now).map(g => <div key={g}><h4>{g}</h4>{r.filter(x => x.group === g).map((x, i) => <a className="rr" key={i} href={x.href} onClick={e => { if (x.match) { e.preventDefault(); showMatch(x.match); } }}><div className="im">{x.crest ? <Crest k={x.crest} /> : x.image ? <img src={x.image} alt="" /> : <Ico n={x.icon} />}</div><div><b><Mark text={x.title} q={q} /></b><span className="mut"><Mark text={x.sub} q={q} /></span></div><Ico n="arr" /></a>)}</div>)}</div>
   </div></div></Dialog>;
 }
-export const Footer = ({ teams }) => <footer className="w g"><div><Logo className="cl" /></div><div><b>Teams</b>{teams.map(t => <a key={t.slug} href={`/teams/${t.slug}`}>{t.name}</a>)}</div>
+export const Footer = ({ teams }) => { const c = useSite(), [who, host] = c.email.split('@'); return <footer className="w g"><div><Logo className="cl" /></div><div><b>Teams</b>{teams.map(t => <a key={t.slug} href={`/teams/${t.slug}`}>{t.name}</a>)}</div>
   <div><b>Academy</b>{[['Fixtures', '/fixtures'], ['Training days', '/training'], ['Meet the team', '/meet-the-team'], ['News', '/news'], ['Our story', '/about']].map(([t, h]) => <a key={t} href={h}>{t}</a>)}</div>
-  <div><b>Contact</b><a href="tel:+2348138419571">+234 813 841 9571</a><a href="mailto:Info@johnnyfootballacademy.com">Info@<wbr />johnnyfootballacademy.com</a><span className="so"><a href="https://www.facebook.com/share/1G3HXmGgKU/" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@jofaballers" rel="noopener">TikTok</a><a href="https://www.youtube.com/@JohnnyFootballAcademyTV" rel="noopener">YouTube</a></span><a href="/volunteer">Volunteer</a><a href="/partners">Partner with us</a><a href="/privacy">Privacy</a></div></footer>;
+  <div><b>Contact</b><a href={tel(c.phone)}>{c.phone}</a><a href={'mailto:' + c.email}>{who}@<wbr />{host}</a><span className="so"><a href="https://www.facebook.com/share/1G3HXmGgKU/" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@jofaballers" rel="noopener">TikTok</a><a href="https://www.youtube.com/@JohnnyFootballAcademyTV" rel="noopener">YouTube</a></span><a href="/volunteer">Volunteer</a><a href="/partners">Partner with us</a><a href="/privacy">Privacy</a></div></footer>; };
 export const TabBar = ({ at }) => <nav className="tb g" aria-label="Quick links">{[['ho', 'Home', '/'], ['ba', 'Fixtures', '/fixtures'], ['', 'Join', '/join'], ['ca', 'Training', '/training'], ['nw', 'News', '/news']].map(([i, t, h]) => <a key={t} href={h} className={i ? '' : 'j'} aria-current={at === h ? 'page' : undefined}>{i ? <><Ico n={i} />{t}</> : <b>{t}</b>}</a>)}</nav>;
 // Children may be a function: it is given the action that opens a match's line-up.
 export function Shell({ teams, at, children }) {

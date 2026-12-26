@@ -1,7 +1,7 @@
 // Draws any form from the shared list, checks it before sending, and says thank you.
 import { useEffect, useRef, useState } from 'react';
 import { FORMS, asked, check, ageOn } from '../lib/fields.js';
-import { Dialog } from './tools.jsx';
+import { Dialog, useSite } from './tools.jsx';
 const today = () => new Date(Date.now() + 36e5).toISOString().slice(0, 10);
 function Field({ f, id, v, set, err }) {
   const p = { id: `${id}-${f.k}`, name: f.k, value: v ?? '', onChange: e => set(f.k, e.target.value), 'aria-invalid': !!err || undefined, 'aria-describedby': err ? `${id}-${f.k}-e` : undefined, 'aria-required': !!f.req || undefined, autoComplete: f.auto || 'off' };
@@ -15,6 +15,7 @@ function Field({ f, id, v, set, err }) {
 }
 const AGES = [['starters', 5, 12], ['promise', 5, 12], ['talents', 10, 15], ['elites', 16, 90]];
 export function Form({ kind, pass, button, thanks, teams }) {
+  const c = useSite();
   const [v, setV] = useState({}), [err, setErr] = useState({}), [busy, setBusy] = useState(false), [say, setSay] = useState(''), [done, setDone] = useState(false), [bot, setBot] = useState(''), box = useRef(null), slip = useRef(pass), [day, setDay] = useState('');
   useEffect(() => setDay(today()), []);
   const set = (k, x) => { setV(o => ({ ...o, [k]: x })); if (err[k]) setErr(({ [k]: _, ...o }) => o); };
@@ -43,6 +44,6 @@ export function Form({ kind, pass, button, thanks, teams }) {
     {better && <p className="hintb" role="status">At {age}, {better.name} may suit this player better. <a href={`/teams/${better.slug}#form`}>See JOFA {better.name}</a></p>}
     <div className="hny" aria-hidden="true"><label htmlFor={`${id}-w`}>Website</label><input id={`${id}-w`} tabIndex="-1" autoComplete="off" value={bot} onChange={e => setBot(e.target.value)} /></div></div>
     <p className="say" role="alert">{say}</p><button className="btn k wide" disabled={busy}>{busy ? 'Sending' : button}</button><p className="mut pv">We only use these details to answer you. <a href="/privacy">How we look after them</a></p></form>
-    <noscript><p className="mut">This form needs JavaScript. You can also call +234 813 841 9571.</p></noscript>
+    <noscript><p className="mut">This form needs JavaScript. You can also call {c.phone}.</p></noscript>
     <Dialog open={done} onClose={close} className="s-ty" label="Thank you"><div className="ty" data-back="1"><div className="bx g"><div className="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.600 4.500L19 7.500" pathLength="1" /></svg></div><h2>Thank you, we've got your form</h2><p>{thanks}</p><button type="button" className="btn" autoFocus onClick={close}>Back to the site</button></div></div></Dialog></>;
 }
