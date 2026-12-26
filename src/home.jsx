@@ -36,7 +36,7 @@ function Today({ next, start }) {
   const gap = dayOf(n.at) - dayOf(now);
   return <a className="c3 gy" href="#training"><div className="ic"><Ico n="ca" /></div><div><b>{n.at <= now ? 'Training now' : gap === 0 ? 'Training today' : gap === 1 ? 'Training tomorrow' : `Next training, ${n.date.split(' ')[0]}`}</b><br />{names(n.titles)}, {n.time}</div></a>;
 }
-function NextTraining({ next, start }) {
+export function NextTraining({ next, start }) {
   const now = useNow(start), n = next.find(x => x.end > now); if (!n) return null;
   const left = Math.max(0, Math.ceil((n.at - now) / 6e4)), parts = [[Math.floor(left / 1440), 'day'], [Math.floor(left / 60) % 24, 'hour'], [left % 60, 'min']];
   return <div className="nx"><div><span className="nx-l">{n.at <= now ? 'Training now' : 'Next training day'}</span><h3>{n.date}</h3><div className="mut">{names(n.titles)}, {n.time}{n.place && `, ${n.place}`}</div></div>
@@ -46,10 +46,12 @@ const Hero = ({ d, open }) => <div className="hero"><div className="halo" /><Rib
   <div className="w"><div className="txt"><h1>We color football</h1><p>Training and matches for boys and girls from age five, in Okpanam, Delta State.</p><div className="bt"><a className="btn run" href="/join">Join JOFA</a><a className="btn o" href="/fixtures">See fixtures</a></div></div>
     <MatchCard list={d.fixtures.slice(0, 5)} open={open} /><Results list={d.results} /><Today next={d.next} start={d.now} /></div></div>;
 
+export const Fixture = ({ m, open }) => <div className="fr"><div className="dd"><b>{m.day}</b>{m.mon}</div><div className="cs"><Logo /><Crest k={m.crest} /></div><div><h3>{m.title}</h3><div className="mut">{m.venue}<span className="lu"><Ico n="kit" />See line-up</span></div><div className="tm-s">{m.time}</div></div><div className="tm">{m.time}</div><button type="button" className="hit" aria-label={`See line-up, ${m.title}, ${m.long}, ${m.time}`} onClick={() => open(m)} /></div>;
+export const TeamTabs = ({ teams, team, pick }) => <div className="tabs" role="group" aria-label="Choose a team">{[{ slug: '', name: 'All' }, ...teams].map(t => <button type="button" key={t.slug} aria-pressed={team === t.slug} className={team === t.slug ? 'on' : ''} onClick={() => pick(t.slug)}>{t.name}</button>)}</div>;
 function Fixtures({ d, open }) {
   const [team, pick] = useState(''), list = d.fixtures.filter(m => !team || m.team === team).slice(0, 4);
-  return <div className="pn g" id="fixtures"><div className="hd"><h2>Fixtures</h2><div className="tabs" role="group" aria-label="Choose a team">{[{ slug: '', name: 'All' }, ...d.teams.filter(t => d.fixtures.some(m => m.team === t.slug))].map(t => <button type="button" key={t.slug} aria-pressed={team === t.slug} className={team === t.slug ? 'on' : ''} onClick={() => pick(t.slug)}>{t.name}</button>)}</div></div>
-    <div className="fx">{list.map(m => <div key={m.id} className="fr"><div className="dd"><b>{m.day}</b>{m.mon}</div><div className="cs"><Logo /><Crest k={m.crest} /></div><div><h3>{m.title}</h3><div className="mut">{m.venue}<span className="lu"><Ico n="kit" />See line-up</span></div><div className="tm-s">{m.time}</div></div><div className="tm">{m.time}</div><button type="button" className="hit" aria-label={`See line-up, ${m.title}, ${m.long}, ${m.time}`} onClick={() => open(m)} /></div>)}
+  return <div className="pn g" id="fixtures"><div className="hd"><h2>Fixtures</h2><TeamTabs teams={d.teams.filter(t => d.fixtures.some(m => m.team === t.slug))} team={team} pick={pick} /></div>
+    <div className="fx">{list.map(m => <Fixture key={m.id} m={m} open={open} />)}
       {!list.length && <p className="mut">No fixtures yet. New ones show here first.</p>}</div></div>;
 }
 function Training({ week, next, start }) {
@@ -59,22 +61,24 @@ function Training({ week, next, start }) {
       {!d.sessions.length && <div className="ss"><div className="ic"><Ico n="ca" /></div><div><h3>Rest day</h3><div className="mut">No training on {d.long}</div></div></div>}</div>
     <a className="btn o wide" href="/training">See the whole week</a></div>;
 }
+export const Tiles = ({ teams, on, form }) => <div className="tms">{teams.map(t => <a className={`t t-${t.slug}${on === t.slug ? ' h' : on ? ' dim' : ''}`} key={t.slug} href={`/teams/${t.slug}${form ? '#form' : ''}`}><div className="im"><img src={t.image} alt="" loading="lazy" /></div><div className={`lb ${on === t.slug ? 'gy' : 'g'}`}><div><h3>{t.name}</h3>{t.ages}</div><Arrow /></div></a>)}</div>;
 const Teams = ({ teams }) => <section id="teams" className="slab lite"><Pitch c="p-teams" /><div className="w"><div className="hd col"><div><h2>Find your team</h2><p className="mut">Open a team to see its coach, fixtures and form to join.</p></div><a className="btn o s" href="/join">Help me choose</a></div>
-  <div className="tms">{teams.map(t => <a className={`t t-${t.slug}`} key={t.slug} href={`/teams/${t.slug}`}><div className="im"><img src={t.image} alt="" loading="lazy" /></div><div className="lb g"><div><h3>{t.name}</h3>{t.ages}</div><Arrow /></div></a>)}</div></div></section>;
+  <Tiles teams={teams} /></div></section>;
 function Ellas({ m, open }) {
   return <section id="ellas" className="slab yel elx"><Run c="r-ellas" /><div className="cut"><img src="/people/ellas-cut.webp" alt="" loading="lazy" /></div><div className="w"><div className="tx"><h2>JOFA Ellas</h2><p>Our girls' team, with its own squad, training days and fixtures. New players are welcome.</p><a className="btn k" href="/teams/ellas">See the Ellas page</a></div>
     {m && <div className="f gw"><div className="cs"><Logo on="dark" /><Versus small /><Crest k={m.crest} /></div><b>Next match</b><div className="big">Ellas v {m.club.replace(/ FC$/, '')}</div><span className="mut">{m.long}, {m.time}</span><button type="button" className="hit" aria-label={`Match details, ${m.title}`} onClick={() => open(m)} /></div>}</div></section>;
 }
-function News({ list }) {
+export function NewsBlock({ list }) {
   const [i, go, box] = useTurn(list.length, 7000), n = list[i]; if (!n) return null;
   const rest = Array.from({ length: Math.min(4, list.length - 1) }, (_, k) => list[(i + k + 1) % list.length]);
-  return <section id="news" className="slab lite"><Run c="r-news" /><div className="w"><div className="hd"><h2>Latest news</h2><a className="btn o s" href="/news">All news</a></div><div className="ng" ref={box}>
+  return <div className="ng" ref={box}>
     <div className="ld1"><Pitch c="p-lead" /><div className="ld-in" key={n.slug}>{n.score && <div className="sc" aria-hidden="true">{n.score}</div>}<div className={`cl2${n.score ? '' : ' one'}`}><img src={n.cutout} alt="" loading="lazy" /></div><div className="bo"><span className="tg">{n.tag}</span><h3>{n.title}</h3><p>{n.intro}</p><a className="btn" href={`/news/${n.slug}`}>{n.tag === 'Match report' ? 'Read the report' : 'Read the story'}</a></div></div><Pips n={list.length} at={i} go={go} label="Story" /></div>
-    <div className="st">{rest.map((s, k) => <div className={`sr${k ? '' : ' h'}`} key={k}><div className="sr-in" key={s.slug}><img src={s.image} alt="" loading="lazy" /><div><span className="tg">{s.tag}</span><span className="mut">{s.published}</span><h3>{s.title}</h3></div></div><a className="hit" href={`/news/${s.slug}`} aria-label={s.title} /></div>)}</div></div></div></section>;
+    <div className="st">{rest.map((s, k) => <div className={`sr${k ? '' : ' h'}`} key={k}><div className="sr-in" key={s.slug}><img src={s.image} alt="" loading="lazy" /><div><span className="tg">{s.tag}</span><span className="mut">{s.published}</span><h3>{s.title}</h3></div></div><a className="hit" href={`/news/${s.slug}`} aria-label={s.title} /></div>)}</div></div>;
 }
+const News = ({ list }) => list.length > 0 && <section id="news" className="slab lite"><Run c="r-news" /><div className="w"><div className="hd"><h2>Latest news</h2><a className="btn o s" href="/news">All news</a></div><NewsBlock list={list} /></div></section>;
 // The middle clip plays its first five seconds while a line runs round its edge, then the next moves in.
 const SPOT = ['c0', 'b1', 'b2', 'a2', 'a1'], TURN = 5000;
-function Watch({ list }) {
+export function Watch({ list }) {
   const [i, set] = useState(0), [near, setNear] = useState(false), [run, setRun] = useState(false), [play, setPlay] = useState(null), box = useRef(null), vids = useRef([]), last = useRef(0);
   const n = list.length, step = d => set(x => (x + d + n) % n);
   useEffect(() => { const a = new IntersectionObserver(e => e[0].isIntersecting && setNear(true), { rootMargin: '600px' }), b = new IntersectionObserver(e => setRun(e[0].isIntersecting && !calm()), { threshold: .35 }); a.observe(box.current); b.observe(box.current); return () => { a.disconnect(); b.disconnect(); }; }, []);
@@ -96,16 +100,13 @@ function Photos({ list }) {
   const [i, , box] = useTurn(5, 3200), cols = Array.from({ length: 5 }, (_, c) => Array.from({ length: 4 }, (_, r) => list[(c * 3 + r) % list.length])); if (!list.length) return null;
   return <section id="photos" className="slab lite"><div className="w"><div className="hd"><h2>Photos</h2><a className="btn o s" href="/photos">Open the gallery</a></div><a className="wall" ref={box} href="/photos" aria-label="Open the photo gallery">{cols.map((c, k) => <div key={k}>{c.map((p, r) => <img key={r} className={`${p.wide ? 'w1' : ''}${r === 1 && k === [1, 0, 2, 3, 4][i] ? ' z' : ''}`} src={p.file} alt="" loading="lazy" />)}</div>)}</a></div></section>;
 }
-const Join = ({ teams }) => <section id="join" className="js"><div className="w"><div className="jn"><Pitch c="p-join" /><div className="tx"><h2>Your first session starts here</h2><p>Pick a team. You'll see its coach, training days and its own form to join.</p><a className="btn k" href="/join">Help me choose</a></div><div className="cl2"><img src="/people/group.webp" alt="" loading="lazy" /></div><div className="f gw"><b>Choose a team</b>{teams.map(t => <a className="pk" key={t.slug} href={`/teams/${t.slug}#form`}>{t.name}<span>{t.ages}</span></a>)}</div></div></div></section>;
+export const Join = ({ teams }) => <section id="join" className="js"><div className="w"><div className="jn"><Pitch c="p-join" /><div className="tx"><h2>Your first session starts here</h2><p>Pick a team. You'll see its coach, training days and its own form to join.</p><a className="btn k" href="/join">Help me choose</a></div><div className="cl2"><img src="/people/group.webp" alt="" loading="lazy" /></div><div className="f gw"><b>Choose a team</b>{teams.map(t => <a className="pk" key={t.slug} href={`/teams/${t.slug}#form`}>{t.name}<span>{t.ages}</span></a>)}</div></div></div></section>;
 
 export function Home({ data: d }) {
-  const [m, setM] = useState(null), [open, setOpen] = useState(false), show = x => { setM(x); setOpen(true); }, close = () => setOpen(false);
-  const byId = async id => { const k = [...d.fixtures, ...d.results].find(x => x.id === id); if (k) return show(k); try { const r = await fetch('/api/match?id=' + id); if (r.ok) show(await r.json()); } catch { /* the search stays usable */ } };
   const next = d.fixtures.find(x => x.lineup.length);
-  return <Shell teams={d.teams} at="/" popup={byId}>
-    <Hero d={d} open={show} /><section className="slab lite fxs"><Pitch c="p-fix" /><div className="w ben"><Fixtures d={d} open={show} /><Training week={d.week} next={d.next} start={d.now} /></div></section>
-    {next && <LineUp m={next} id="home" home />}<Teams teams={d.teams} /><Ellas m={d.fixtures.find(x => x.team === 'ellas')} open={show} /><News list={d.news} /><Watch list={d.clips} /><Photos list={d.photos} /><Join teams={d.teams} />
-    <a className="fab gy" href="/contact" aria-label="Contact JOFA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 20l1.3-4A8.500 8.500 0 1 1 8.500 19z" /></svg></a>
-    <Dialog open={open} onClose={close} className="s-lu" label={m ? m.title : 'Match'}>{m && <div className="lup" data-back="1"><div className="bx2"><button type="button" className="x" aria-label="Close" onClick={close}><Ico n="x" /></button><LineUp m={m} id="pop" /></div></div>}</Dialog></Shell>;
+  return <Shell teams={d.teams} at="/">{open => <>
+    <Hero d={d} open={open} /><section className="slab lite fxs"><Pitch c="p-fix" /><div className="w ben"><Fixtures d={d} open={open} /><Training week={d.week} next={d.next} start={d.now} /></div></section>
+    {next && <LineUp m={next} id="home" home />}<Teams teams={d.teams} /><Ellas m={d.fixtures.find(x => x.team === 'ellas')} open={open} /><News list={d.news} /><Watch list={d.clips} /><Photos list={d.photos} /><Join teams={d.teams} />
+    <a className="fab gy" href="/contact" aria-label="Contact JOFA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 20l1.3-4A8.500 8.500 0 1 1 8.500 19z" /></svg></a></>}</Shell>;
 }
-export const Plain = ({ view }) => <Shell teams={view.data.teams}><div className="soon"><Trail /><div className="w"><h1>{view.title}</h1><p>{view.name === 'missing' ? 'That page is not here. It may have moved, or the address has a typing mistake.' : 'This page is being built next.'}</p><a className="btn" href="/">Back to the homepage</a></div></div></Shell>;
+export const Plain = ({ view }) => <Shell teams={view.data.teams}><div className="soon"><Trail /><div className="w"><h1>{view.title}</h1><p>That page is not here. It may have moved, or the address has a typing mistake.</p><a className="btn" href="/">Back to the homepage</a></div></div></Shell>;

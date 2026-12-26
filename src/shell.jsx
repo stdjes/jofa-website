@@ -2,13 +2,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Ico, Crest, Arrow, Chev } from './icons.jsx';
 import { Dialog, Logo } from './tools.jsx';
+import { LineUp } from './lineup.jsx';
 const FIX = [['ba', 'Fixtures', 'Who we play next', '/fixtures'], ['nw', 'Results', 'Scores and reports', '/fixtures#results'], ['ca', 'Training days', 'The weekly timetable', '/training']];
 const ABOUT = [['sta', 'Our story', 'Mission, vision and founder', '/about'], ['eye', 'Photos', 'Matches, training and events', '/photos'], ['med', 'Volunteer', 'Coach, scout or medical help', '/volunteer'], ['tel', 'Contact', 'Call, email or visit', '/contact']];
 
-function Drop({ label, id, open, set, wide, children }) {
+function Drop({ label, id, open, set, wide, here, children }) {
   const box = useRef(null);
   return <div ref={box} className={open === id ? 'op1' : ''} onPointerEnter={e => e.pointerType === 'mouse' && set(id)} onPointerLeave={e => e.pointerType === 'mouse' && set('')} onBlur={e => !box.current.contains(e.relatedTarget) && set('')} onKeyDown={e => { if (e.key === 'Escape') { set(''); box.current.querySelector('button').focus(); } }}>
-    <button type="button" className={`it${open === id ? ' op' : ''}`} aria-expanded={open === id} onClick={e => set(e.detail === 0 || open !== id ? (open === id ? '' : id) : id)}>{label}<Chev /></button>
+    <button type="button" className={`it${open === id ? ' op' : here ? ' here' : ''}`} aria-expanded={open === id} onClick={e => set(e.detail === 0 || open !== id ? (open === id ? '' : id) : id)}>{label}<Chev /></button>
     <div className={`dd1${wide ? ' wide' : ''}`}>{children}</div></div>;
 }
 export function Theme() {
@@ -17,14 +18,14 @@ export function Theme() {
   const flip = () => { const l = !light; set(l); document.documentElement.classList.add('fading'); document.documentElement.classList.toggle('dark', !l); setTimeout(() => document.documentElement.classList.remove('fading'), 450); document.querySelector('meta[name=theme-color]').content = l ? '#F7F4EA' : '#24231F'; document.cookie = `jofa-theme=${l ? 'light' : 'dark'}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`; };
   return <button type="button" className="tog" role="switch" aria-checked={!!light} aria-label="Light theme" onClick={flip}><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2.5M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M5 19l1.700-1.700M17.300 6.700L19 5" /></svg></i><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z" /></svg></i></button>;
 }
-export function Header({ teams, find, menu, setMenu }) {
+export function Header({ teams, find, menu, setMenu, at = '' }) {
   const [open, set] = useState(''), [away, hide] = useState(false);
   useEffect(() => { let y = scrollY; const f = () => { const n = scrollY; if (Math.abs(n - y) > 8) { hide(n > y && n > 260); if (n > y) set(''); y = n; } }; addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
   return <header className={away && !menu ? 'away' : ''}><div className="w g"><a href="/" aria-label="JOFA home"><Logo className="cl" alt="" /></a>
-    <nav aria-label="Main"><Drop id="t" label="Teams" open={open} set={set} wide>{teams.map(t => <a key={t.slug} href={`/teams/${t.slug}`}><div className={`mi mi-${t.slug}`}><img src={t.image} alt="" loading="lazy" /></div>JOFA {t.name}<small>{t.ages}</small></a>)}</Drop>
-      <Drop id="f" label="Fixtures" open={open} set={set}>{FIX.map(([i, t, s, h]) => <a key={t} href={h}><span className="ics"><Ico n={i} /></span><span>{t}<small>{s}</small></span></a>)}</Drop>
-      <div><a className="it" href="/meet-the-team">Meet the team</a></div><div><a className="it" href="/news">News</a></div><div><a className="it" href="/partners">Partners</a></div>
-      <Drop id="a" label="About" open={open} set={set}>{ABOUT.map(([i, t, s, h]) => <a key={t} href={h}><span className="ics"><Ico n={i} /></span><span>{t}<small>{s}</small></span></a>)}</Drop></nav>
+    <nav aria-label="Main"><Drop id="t" label="Teams" open={open} set={set} wide here={at.startsWith('/teams')}>{teams.map(t => <a key={t.slug} href={`/teams/${t.slug}`}><div className={`mi mi-${t.slug}`}><img src={t.image} alt="" loading="lazy" /></div>JOFA {t.name}<small>{t.ages}</small></a>)}</Drop>
+      <Drop id="f" label="Fixtures" open={open} set={set} here={FIX.some(f => f[3] === at)}>{FIX.map(([i, t, s, h]) => <a key={t} href={h}><span className="ics"><Ico n={i} /></span><span>{t}<small>{s}</small></span></a>)}</Drop>
+      <div><a className={`it${at.startsWith('/meet-the-team') ? ' here' : ''}`} aria-current={at === '/meet-the-team' ? 'page' : undefined} href="/meet-the-team">Meet the team</a></div><div><a className={`it${at.startsWith('/news') ? ' here' : ''}`} aria-current={at === '/news' ? 'page' : undefined} href="/news">News</a></div><div><a className={`it${at.startsWith('/partners') ? ' here' : ''}`} aria-current={at === '/partners' ? 'page' : undefined} href="/partners">Partners</a></div>
+      <Drop id="a" label="About" open={open} set={set} here={ABOUT.some(f => f[3] === at)}>{ABOUT.map(([i, t, s, h]) => <a key={t} href={h}><span className="ics"><Ico n={i} /></span><span>{t}<small>{s}</small></span></a>)}</Drop></nav>
     <button type="button" className="sbt" aria-label="Search" onClick={find}><Ico n="sea" /></button><Theme /><a className="btn run" href="/join">Join JOFA</a>
     <button type="button" className="burger" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}><i /><i /></button></div></header>;
 }
@@ -42,7 +43,7 @@ function Mark({ text, q }) {
   const w = q.trim().split(/\s+/).filter(x => x.length > 1).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); if (!w.length) return text;
   return text.split(new RegExp(`(${w.join('|')})`, 'i')).map((s, i) => i % 2 ? <u key={i}>{s}</u> : s);
 }
-const GROUPS = ['All', 'People', 'Teams', 'Matches', 'Training', 'News', 'Photos'];
+const GROUPS = ['All', 'People', 'Teams', 'Matches', 'Training', 'News', 'Pages', 'Photos'];
 export function Search({ open, close, showMatch }) {
   const [q, setQ] = useState(''), [r, setR] = useState([]), [tab, setTab] = useState('All'), [state, setState] = useState('');
   useEffect(() => {
@@ -62,13 +63,17 @@ export const Footer = ({ teams }) => <footer className="w g"><div><Logo classNam
   <div><b>Academy</b>{[['Fixtures', '/fixtures'], ['Training days', '/training'], ['Meet the team', '/meet-the-team'], ['News', '/news'], ['Our story', '/about']].map(([t, h]) => <a key={t} href={h}>{t}</a>)}</div>
   <div><b>Contact</b><a href="tel:+2348138419571">+234 813 841 9571</a><a href="mailto:Info@johnnyfootballacademy.com">Info@<wbr />johnnyfootballacademy.com</a><span className="so"><a href="https://www.facebook.com/share/1G3HXmGgKU/" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@jofaballers" rel="noopener">TikTok</a><a href="https://www.youtube.com/@JohnnyFootballAcademyTV" rel="noopener">YouTube</a></span><a href="/volunteer">Volunteer</a><a href="/partners">Partner with us</a><a href="/privacy">Privacy</a></div></footer>;
 export const TabBar = ({ at }) => <nav className="tb g" aria-label="Quick links">{[['ho', 'Home', '/'], ['ba', 'Fixtures', '/fixtures'], ['', 'Join', '/join'], ['ca', 'Training', '/training'], ['nw', 'News', '/news']].map(([i, t, h]) => <a key={t} href={h} className={i ? '' : 'j'} aria-current={at === h ? 'page' : undefined}>{i ? <><Ico n={i} />{t}</> : <b>{t}</b>}</a>)}</nav>;
-export function Shell({ teams, at, children, popup }) {
-  const [menu, setMenu] = useState(false), [find, setFind] = useState(false);
+// Children may be a function: it is given the action that opens a match's line-up.
+export function Shell({ teams, at, children }) {
+  const [menu, setMenu] = useState(false), [find, setFind] = useState(false), [m, setM] = useState(null), [match, setMatch] = useState(false);
+  const show = x => { setM(x); setMatch(true); }, close = () => setMatch(false);
+  const popup = async id => { try { const r = await fetch('/api/match?id=' + id); if (r.ok) show(await r.json()); } catch { /* the search stays usable */ } };
   const look = () => { setMenu(false); setFind(true); };
   useEffect(() => { const k = e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !document.querySelector('dialog[open]')) { e.preventDefault(); look(); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
   return <div className={menu ? 'm-open' : ''}><a className="skip" href="#main">Skip to content</a><div className="amb" aria-hidden="true"><i /><i /></div><div className="scrim" />
-    <Header teams={teams} find={look} menu={menu} setMenu={setMenu} /><PhoneMenu teams={teams} find={look} open={menu} close={() => setMenu(false)} />
-    <main id="main">{children}</main><Footer teams={teams} /><TabBar at={at} />
-    <Search open={find} close={() => setFind(false)} showMatch={id => { setFind(false); setTimeout(() => popup?.(id), 320); }} /></div>;
+    <Header at={at} teams={teams} find={look} menu={menu} setMenu={setMenu} /><PhoneMenu teams={teams} find={look} open={menu} close={() => setMenu(false)} />
+    <main id="main">{typeof children === 'function' ? children(show) : children}</main><Footer teams={teams} /><TabBar at={at} />
+    <Search open={find} close={() => setFind(false)} showMatch={id => { setFind(false); setTimeout(() => popup(id), 320); }} />
+    <Dialog open={match} onClose={close} className="s-lu" label={m ? m.title : 'Match'}>{m && <div className="lup" data-back="1"><div className="bx2"><button type="button" className="x" aria-label="Close" onClick={close}><Ico n="x" /></button><LineUp m={m} id="pop" /></div></div>}</Dialog></div>;
 }
 export const Loader = () => <div className="ld" role="status" aria-label="Loading"><div className="g"><Logo className="ldc" alt="" /><div className="bar"><i /></div></div></div>;

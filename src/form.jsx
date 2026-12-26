@@ -1,0 +1,48 @@
+// Draws any form from the shared list, checks it before sending, and says thank you.
+import { useEffect, useRef, useState } from 'react';
+import { FORMS, asked, check, ageOn } from '../lib/fields.js';
+import { Dialog } from './tools.jsx';
+const today = () => new Date(Date.now() + 36e5).toISOString().slice(0, 10);
+function Field({ f, id, v, set, err }) {
+  const p = { id: `${id}-${f.k}`, name: f.k, value: v ?? '', onChange: e => set(f.k, e.target.value), 'aria-invalid': !!err || undefined, 'aria-describedby': err ? `${id}-${f.k}-e` : undefined, 'aria-required': !!f.req || undefined, autoComplete: f.auto || 'off' };
+  if (f.type === 'check') return <div className="ck"><input type="checkbox" id={p.id} checked={!!v} aria-invalid={p['aria-invalid']} aria-describedby={p['aria-describedby']} onChange={e => set(f.k, e.target.checked)} /><label htmlFor={p.id}>{f.label}{err && <span className="er" id={`${id}-${f.k}-e`}>{err}</span>}</label></div>;
+  return <div className={`fl${f.wide ? ' w2' : ''}${err ? ' bad' : ''}`}><label htmlFor={p.id}>{f.label}{!f.req && <small>optional</small>}</label>
+    {f.type === 'select' ? <select className={`in${v ? '' : ' ph'}`} {...p}><option value="">{f.hint}</option>{f.opts.map(o => <option key={o}>{o}</option>)}</select>
+      : f.type === 'area' ? <textarea className="in" rows="4" maxLength={f.max} placeholder={f.hint} {...p} />
+        : f.type === 'date' ? <input className="in" type="date" min="1930-01-01" max="2100-01-01" {...p} />
+          : <input className="in" type={{ tel: 'tel', email: 'email', url: 'url' }[f.type] || 'text'} maxLength={f.max} placeholder={f.hint} {...p} />}
+    {err && <span className="er" id={`${id}-${f.k}-e`}>{err}</span>}</div>;
+}
+const AGES = [['starters', 5, 12], ['promise', 5, 12], ['talents', 10, 15], ['elites', 16, 90]];
+export function Form({ kind, pass, button, thanks, teams }) {
+  const [v, setV] = useState({}), [err, setErr] = useState({}), [busy, setBusy] = useState(false), [say, setSay] = useState(''), [done, setDone] = useState(false), [bot, setBot] = useState(''), box = useRef(null), slip = useRef(pass), [day, setDay] = useState('');
+  useEffect(() => setDay(today()), []);
+  const set = (k, x) => { setV(o => ({ ...o, [k]: x })); if (err[k]) setErr(({ [k]: _, ...o }) => o); };
+  const list = asked(kind, v, day || '2026-01-01'), id = `f-${kind}`;
+  // A gentle pointer when the player's age suits another team better. It never blocks the form.
+  const age = day ? ageOn(v.dob, day) : null, rule = AGES.find(a => a[0] === kind), better = teams && rule && age !== null && age >= 5 && (age < rule[1] || age > rule[2]) ? teams.find(t => t.slug === (age <= 8 ? 'starters' : age <= 12 ? 'promise' : age <= 15 ? 'talents' : 'elites')) : null;
+  const wrong = e => { setErr(e); setSay('Some answers need another look.'); requestAnimationFrame(() => box.current.querySelector('[aria-invalid=true]')?.focus()); };
+  async function send(e) {
+    e.preventDefault(); if (busy) return; setSay('');
+    const { errors } = check(kind, v, today()); if (Object.keys(errors).length) return wrong(errors);
+    setBusy(true);
+    try {
+      for (let go = 0; go < 3; go++) {
+        const r = await fetch(`/api/form/${kind}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: slip.current, website: bot, values: v }) }), o = await r.json();
+        if (r.ok) { setDone(true); return; }
+        if (r.status === 409 && o.pass) { slip.current = o.pass; await new Promise(x => setTimeout(x, 2800)); continue; }
+        if (o.errors) return wrong(o.errors);
+        setSay(o.error || 'It did not send. Try again.'); return;
+      }
+      setSay('It did not send. Try again in a moment.');
+    } catch { setSay('It did not send. Check your connection and try again. Your answers are still here.'); } finally { setBusy(false); }
+  }
+  // A fresh pass comes with the next page, so a second entry starts from a clean form.
+  const close = () => { setDone(false); setV({}); setErr({}); slip.current = ''; };
+  return <><form className="fc gw" ref={box} noValidate onSubmit={send}><div className="g2">{list.map(f => <Field key={f.k} f={f} id={id} v={v[f.k]} set={set} err={err[f.k]} />)}
+    {better && <p className="hintb" role="status">At {age}, {better.name} may suit this player better. <a href={`/teams/${better.slug}#form`}>See JOFA {better.name}</a></p>}
+    <div className="hny" aria-hidden="true"><label htmlFor={`${id}-w`}>Website</label><input id={`${id}-w`} tabIndex="-1" autoComplete="off" value={bot} onChange={e => setBot(e.target.value)} /></div></div>
+    <p className="say" role="alert">{say}</p><button className="btn k wide" disabled={busy}>{busy ? 'Sending' : button}</button><p className="mut pv">We only use these details to answer you. <a href="/privacy">How we look after them</a></p></form>
+    <noscript><p className="mut">This form needs JavaScript. You can also call +234 813 841 9571.</p></noscript>
+    <Dialog open={done} onClose={close} className="s-ty" label="Thank you"><div className="ty" data-back="1"><div className="bx g"><div className="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.600 4.500L19 7.500" pathLength="1" /></svg></div><h2>Thank you, we've got your form</h2><p>{thanks}</p><button type="button" className="btn" autoFocus onClick={close}>Back to the site</button></div></div></Dialog></>;
+}

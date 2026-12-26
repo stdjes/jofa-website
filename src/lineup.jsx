@@ -37,7 +37,7 @@ export function LineUp({ m, id, home }) {
     <div className="w"><img className="big1" src={m.face} alt="" loading="lazy" />
       {on && <><Scene kind="dk" men={m.lineup} id={id} /><Scene kind="mb" men={m.lineup} id={id} /></>}
       <div className="ttl">{!home && <div className="cs"><Logo on="light" /><Versus small /><Crest k={m.crest} /></div>}
-        <h2>{home ? `Next line-up: ${m.name}` : m.title.replaceAll('JOFA ', '')}</h2><p className="mut">{home ? `Against ${m.club}, ${m.long}` : m.score ? `${m.score}, ${m.date}` : `${m.long}, ${m.time}`}</p>{!home && <p className="mut">{m.venue}</p>}
+        <h2>{home ? m.score ? 'Last starting eleven' : `Next line-up${home === 'team' ? '' : ': ' + m.name}` : m.title.replaceAll('JOFA ', '')}</h2><p className="mut">{home ? `Against ${m.club}, ${m.score ? m.date : m.long}` : m.score ? `${m.score}, ${m.date}` : `${m.long}, ${m.time}`}</p>{!home && <p className="mut">{m.venue}</p>}
         {!on && <p className="lu-wait g">The line-up shows here once the coach picks it.</p>}</div>
     </div></section>;
 }
