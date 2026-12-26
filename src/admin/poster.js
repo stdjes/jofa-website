@@ -1,11 +1,11 @@
 // Draws the line-up image a coach downloads: 1080 by 1350, the size of a tall social post.
-import { build } from '../lineup.jsx';
+import { build, TURF } from '../lineup.jsx';
 const W = 1080, H = 1350, FONT = '"Urbanist Variable"', VIEW = { yaw: 33, el: 47, w: W, h: H, S: 10.2, D: 190, cx: 500, cy: 800, sz: 146 };
 const loaded = new Map();
-const picture = src => { if (!loaded.has(src)) loaded.set(src, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { loaded.delete(src); no(new Error('A picture for the image did not load. Try again.')); }; i.src = src; })); return loaded.get(src); };
-async function badge(svg) { const s = svg.cloneNode(true); s.setAttribute('width', 200); s.setAttribute('height', 224); s.removeAttribute('class'); const u = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(s)], { type: 'image/svg+xml' })); try { return await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('The badge did not load. Try again.')); i.src = u; }); } finally { setTimeout(() => URL.revokeObjectURL(u), 1000); } }
+export const picture = src => { if (!loaded.has(src)) loaded.set(src, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { loaded.delete(src); no(new Error('A picture for the image did not load. Try again.')); }; i.src = src; })); return loaded.get(src); };
+export async function badge(svg) { const s = svg.cloneNode(true); s.setAttribute('width', 200); s.setAttribute('height', 224); s.removeAttribute('class'); const u = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(s)], { type: 'image/svg+xml' })); try { return await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('The badge did not load. Try again.')); i.src = u; }); } finally { setTimeout(() => URL.revokeObjectURL(u), 1000); } }
 // Finds the part of a cut-out that is not see-through. An ordinary photo has no see-through corners.
-function bounds(img) {
+export function bounds(img) {
   const k = Math.min(1, 300 / Math.max(img.width, img.height)), w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k)), c = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
   const d = x.getImageData(0, 0, w, h).data; let a = w, b = h, e = 0, f = 0, clear = 0; for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] > 24) { const p = i % w, q = i / w | 0; a = Math.min(a, p); e = Math.max(e, p); b = Math.min(b, q); f = Math.max(f, q); } else clear++;
   return { cut: clear > w * h * .06, x: a / k, y: b / k, w: (e - a + 1) / k, h: (f - b + 1) / k };
@@ -15,13 +15,13 @@ export async function poster({ title, sub, men, face, sponsor, crest }) {
   const [shirts, who, jofa, club, logo] = await Promise.all([Promise.all(men.map(m => picture(`/img/j-${m.shirt}.webp`))), picture(face), picture('/img/crest-light.webp'), badge(crest), sponsor ? picture(sponsor).catch(() => null) : null]);
   const c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d'), s = build(VIEW, men.map((m, i) => ({ ...m, img: shirts[i] })));
   const line = (p, shut) => { x.beginPath(); p.split(' ').forEach((q, i) => { const [a, b] = q.split(',').map(Number); if (i) x.lineTo(a, b); else x.moveTo(a, b); }); if (shut) x.closePath(); }, fill = (p, f) => { line(p, 1); x.fillStyle = f; x.fill(); };
-  const soft = (cx, cy, rx, ry, a) => { x.save(); x.translate(cx, cy); x.scale(rx, ry); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(255,206,40,${a})`); g.addColorStop(1, 'rgba(255,206,40,0)'); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore(); };
+  const soft = (cx, cy, rx, ry, a, rgb = '255,206,40') => { x.save(); x.translate(cx, cy); x.scale(rx, ry); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore(); };
   const shade = (color, blur, y = 0) => { x.shadowColor = color; x.shadowBlur = blur; x.shadowOffsetY = y; };
   const bg = x.createLinearGradient(160, 0, 760, H * .7); bg.addColorStop(0, '#4A4636'); bg.addColorStop(1, '#24231F'); x.fillStyle = bg; x.fillRect(0, 0, W, H); soft(734, 810, 620, 460, .32); soft(194, 972, 520, 620, .6);
   x.fillStyle = 'rgba(255,233,138,.1)'; x.fill(new Path2D('M180 0h110L60 1350h-420zM500 0h90l130 1350H370zM800 0h110l520 1350h-420z'));
   // the pitch
-  x.save(); shade('rgba(255,223,58,.55)', 70); fill(s.glow, '#7d6c22'); x.restore(); s.sides.forEach((p, i) => fill(p, i % 2 ? '#8A6A08' : '#B88E14')); fill(s.base, '#3B3828'); s.strips.forEach((p, i) => fill(p, i % 2 ? '#55502F' : '#46422B'));
-  x.save(); line(s.light, 1); x.clip(); soft(560, 850, 640, 620, .42); x.restore();
+  x.save(); shade('rgba(255,223,58,.55)', 70); fill(s.glow, '#7d6c22'); x.restore(); s.sides.forEach((p, i) => fill(p, TURF.side[i % 2])); fill(s.base, TURF.base); s.strips.forEach((p, i) => fill(p, TURF.strip[i % 2]));
+  x.save(); line(s.light, 1); x.clip(); soft(560, 850, 640, 620, .34, '143,162,255'); x.restore();
   x.lineJoin = x.lineCap = 'round'; x.save(); shade('#FFCE28', 16); x.strokeStyle = '#FFDF3A'; x.lineWidth = 3.4; s.marks.forEach(p => { line(p); x.stroke(); }); x.restore();
   for (const g of s.goals) { x.strokeStyle = 'rgba(255,255,255,.4)'; x.lineWidth = 1; g.net.forEach(p => { line(p); x.stroke(); }); x.strokeStyle = '#fff'; x.lineWidth = 4; line(g.post); x.stroke(); }
   for (const m of s.men) { x.save(); x.translate(m.X + m.W * .1, m.Y); x.scale(m.W * .52, m.W * .2); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(.3, 'rgba(13,12,8,.6)'); g.addColorStop(1, 'rgba(13,12,8,0)'); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore(); }

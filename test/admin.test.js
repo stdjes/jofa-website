@@ -112,6 +112,11 @@ test('every number has a shirt, and line-up pictures belong to those who pick li
   const a = await list(p); assert.ok(a.some(f => f.file === u.o.file)); assert.equal((await api(p, 'used', { team: 'elites', file: a[0].file })).status, 200); const b = await list(p); assert.equal(b.at(-1).file, a[0].file, 'the one just used goes to the back'); assert.notEqual(b[0].file, a[0].file); assert.equal((await api(p, 'used', { team: 'elites', file: '/data/key' })).status, 404);
   assert.equal((await api(p, 'drop', { kind: 'face', id: s.o.id })).status, 200); assert.ok(!(await list(p)).some(f => f.file === u.o.file));
 });
+test('the fixtures image gets only what the public site shows', async () => {
+  const r = await api(people.Fixer, 'list', { of: 'matches' }); assert.equal(r.status, 200, r.text); const { list, faces } = r.o.image; assert.ok(list.length > 0); assert.ok(faces.length > 0);
+  const day = new Date(Date.now() + 3600e3).toISOString().slice(0, 16); for (const m of list) { assert.ok(!('lineup' in m)); const x = db.prepare('SELECT kickoff, jofa FROM matches WHERE id=?').get(m.id); assert.equal(x.jofa, null); assert.ok(x.kickoff >= day); }
+  assert.equal((await api(people.Newsie, 'list', { of: 'matches' })).status, 403);
+});
 test('main admins give and take away, at once, and one always remains', async () => {
   reuse(main.id); await api(main, 'confirm', { code: codeFor(main.secret) });
   assert.equal((await api(main, 'allow', { id: main.id, main: false, perms: ['news'] })).status, 409); assert.equal((await api(main, 'allow', { id: main.id, main: true, active: false })).status, 409); assert.equal((await api(main, 'remove', { id: main.id })).status, 409);
