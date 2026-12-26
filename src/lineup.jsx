@@ -3,6 +3,8 @@ import { css, Logo } from './tools.jsx';
 import { Crest } from './icons.jsx';
 import { Versus } from './art.jsx';
 import { numberOn } from '../lib/shirts.js';
+// The pitch wears the kit colours. The downloaded image uses the same ones.
+export const TURF = { side: ['#B4EC00', '#7FA800'], base: '#18214C', strip: ['#26346F', '#1F2B5F'] };
 const { cos, sin, PI } = Math;
 export function build({ yaw, el, w, h, S, D, cx, cy, sz }, men) {
   const ya = yaw * PI / 180, e = el * PI / 180;
@@ -23,9 +25,9 @@ const VIEW = { dk: { yaw: 37, el: 47, w: 1000, h: 760, S: 6.9, D: 175, cx: 500, 
 function Scene({ kind, men, id }) {
   const v = VIEW[kind], s = build(v, men), g = `pg-${id}-${kind}`;
   return <div className={`sc3 ${kind}`}><svg viewBox={`0 0 ${v.w} ${v.h}`} aria-hidden="true">
-    <defs><radialGradient id={g} cx=".5" cy=".55" r=".6"><stop stopColor="#FFD83A" stopOpacity=".42" /><stop offset="1" stopColor="#FFD83A" stopOpacity="0" /></radialGradient></defs>
-    <polygon className="lu-glow" points={s.glow} />{s.sides.map((p, i) => <polygon key={i} points={p} fill={i % 2 ? '#8A6A08' : '#B88E14'} />)}<polygon points={s.base} fill="#3B3828" />
-    {s.strips.map((p, i) => <polygon key={i} points={p} fill={i % 2 ? '#55502F' : '#46422B'} />)}<polygon points={s.light} fill={`url(#${g})`} />
+    <defs><radialGradient id={g} cx=".5" cy=".55" r=".6"><stop stopColor="#8FA2FF" stopOpacity=".34" /><stop offset="1" stopColor="#8FA2FF" stopOpacity="0" /></radialGradient></defs>
+    <polygon className="lu-glow" points={s.glow} />{s.sides.map((p, i) => <polygon key={i} points={p} fill={TURF.side[i % 2]} />)}<polygon points={s.base} fill={TURF.base} />
+    {s.strips.map((p, i) => <polygon key={i} points={p} fill={TURF.strip[i % 2]} />)}<polygon points={s.light} fill={`url(#${g})`} />
     <g className="lu-marks">{s.marks.map((p, i) => <polyline key={i} points={p} />)}</g>
     {s.goals.map((q, i) => <g key={i}><g className="lu-net">{q.net.map((p, j) => <polyline key={j} points={p} />)}</g><polyline className="lu-post" points={q.post} /></g>)}
     {s.men.map(p => <ellipse key={p.name} className="lu-shade" cx={p.X + p.W * .1} cy={p.Y} rx={p.W * .42} ry={p.W * .15} />)}

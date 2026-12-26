@@ -182,3 +182,14 @@ table.wk{display:block}.wk thead{display:none}.wk tbody{margin:0;gap:18px}.wk tr
 
 .ld1 .cl2 img.full{position:absolute;inset:0;width:100%!important;height:100%!important;max-height:none;object-fit:cover;filter:none;border-radius:inherit}.ld1 .cl2:has(.full){inset:0;border-radius:inherit}.ld-in:has(.full):after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(0deg,rgba(36,35,31,.94),rgba(36,35,31,.35) 60%,transparent)}.ld-in:has(.full) .bo{z-index:3;color:#FBF7E8}
 .see-now{outline:3px dashed #B78C00;outline-offset:4px}
+/* ---------- The kit colours, lime and navy, as an accent ---------- */
+.slab.kit{--fg:#FBFCEB;--mut:#C6CDEA;--kit:#C4FA06;color:var(--fg);background:radial-gradient(760px 620px at 74% 34%,rgba(196,250,6,.34),transparent 72%),linear-gradient(125deg,#2B3A80,#1E2A5E 55%,#161F4A);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 40px 90px -50px rgba(30,42,94,.8)}
+.kit .ln{--lc:#C4FA06}.kit h2 em{font-style:normal;color:var(--kit)}.kit :focus-visible{outline-color:var(--kit)}
+.kit .btn.k{background:linear-gradient(180deg,#D6FF45,#B4EC00);color:#141B40;box-shadow:0 18px 34px -14px rgba(196,250,6,.5),inset 0 1px 0 rgba(255,255,255,.6)}
+.elx.kit .cut img{filter:drop-shadow(0 24px 34px rgba(8,12,34,.55))}.elx.kit .f{color:#141B40;--fg:#141B40;background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(240,250,205,.76))}.elx.kit .f .mut{color:#48506F}
+.ph1:has(.hi-sempres) .hal{background:radial-gradient(closest-side,rgba(196,250,6,.34),rgba(52,70,160,.42) 55%,transparent)}
+.dark .ph1:has(.hi-sempres) h1{background:linear-gradient(170deg,#FFFDF2 30%,#DDFF6B 66%,#B9F500);-webkit-background-clip:text;background-clip:text}
+.dark .ph1:has(.hi-sempres) .ln{--lc:#C4FA06;filter:drop-shadow(0 0 7px rgba(196,250,6,.6))}
+.nx-c span{background:linear-gradient(180deg,#2B3A80,#1A2453);color:#DCE3FF;box-shadow:0 12px 24px -14px rgba(20,27,64,.9)}.nx-c b{color:#C4FA06}
+.kit .fo .gw,.kit form{background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(246,250,226,.93));color:#141B40}
+@media(max-width:800px){.elx.kit{background:linear-gradient(180deg,#2B3A80,#1E2A5E 280px,#1E2A5E 60%,#161F4A)}.elx.kit .tx:before{background:linear-gradient(transparent,#1E2A5E 70%)}}
