@@ -1,0 +1,61 @@
+// Every inside page, every link on it, and every way someone might misuse the forms.
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jofa-')); process.env.DATA_DIR = dir; process.env.PORT = '4498';
+const HOST = '127.0.0.1:4498', NOW = Date.parse('2026-12-26T12:00:00Z');
+let server, db, forms, fields;
+const ask = (p, { method = 'GET', headers = {}, body } = {}) => new Promise((ok, no) => { const r = http.request({ port: 4498, host: '127.0.0.1', path: p, method, headers: { host: HOST, ...headers } }, x => { const b = []; x.on('data', d => b.push(d)); x.on('end', () => ok({ status: x.statusCode, headers: x.headers, text: Buffer.concat(b).toString() })); }); r.on('error', no); r.end(body); });
+const post = (kind, body, headers = {}) => ask('/api/form/' + kind, { method: 'POST', headers: { origin: `http://${HOST}`, 'content-type': 'application/json', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+before(async () => { const { listener } = await import('../lib/app.js'); ({ db } = await import('#platform')); forms = await import('../lib/forms.js'); fields = await import('../lib/fields.js'); server = http.createServer(listener); await new Promise(r => server.listen(4498, '127.0.0.1', r)); });
+after(() => server.close());
+const child = { name: 'Sample Child', dob: '2018-03-04', guardian: 'Sample Parent', relation: 'Mother', gphone: '0800 000 0000', collect: 'Sample Aunt, 0800 000 0001', medical: 'Peanut allergy', consent: true };
+const send = (kind, values, x = {}) => forms.receive(kind, { pass: forms.pass(NOW - 60e3), website: '', values, ...x }, NOW);
+const count = () => db.prepare('SELECT count(*) n FROM entries').get().n;
+
+test('every page opens, and every link and picture on it leads somewhere', async () => {
+  const seen = new Set(), todo = ['/'], files = new Set();
+  while (todo.length) {
+    const p = todo.pop(); if (seen.has(p)) continue; seen.add(p); const r = await ask(p); assert.equal(r.status, 200, p); if (!/html/.test(r.headers['content-type'])) continue;
+    assert.doesNotMatch(r.text, /<[^>]+\s(?:style|on[a-z]+)=/, p); assert.match(r.text, /<h1/, p); assert.equal(r.text.match(/<h1/g).length, 1, p + ' has one main heading'); assert.match(r.text, /<title>[^<]+<\/title>/);
+    for (const [, h] of r.text.matchAll(/href="(\/[^"#]*)(?:#[^"]*)?"/g)) if (!/^\/(assets|img|fonts)/.test(h)) todo.push(h.replaceAll('&amp;', '&'));
+    for (const [, s] of r.text.matchAll(/src="(\/img\/[^"]+)"/g)) files.add(s);
+  }
+  assert.ok(seen.size > 20, [...seen].join(' ')); for (const f of files) assert.equal((await ask(f)).status, 200, f);
+});
+test('unknown and awkward addresses are turned away', async () => { for (const p of ['/teams/nobody', '/teams/__proto__', '/news/none', '/news/..%2f..%2fdata%2fkey', '/data/key', '/constructor', '/api/form/contact']) assert.equal((await ask(p)).status, 404, p); });
+test('a child\'s form is stored locked, once, and can be opened only with the key', () => {
+  const p = forms.pass(NOW - 60e3), n = count(); assert.equal(send('starters', child, { pass: p }).status, 200); assert.equal(send('starters', child, { pass: p }).status, 200); assert.equal(count(), n + 1, 'sent twice, stored once');
+  const e = db.prepare('SELECT * FROM entries ORDER BY id DESC').get(), raw = Buffer.from(e.box).toString('latin1'); assert.doesNotMatch(raw, /Sample|Peanut|0800/); assert.equal(e.kind, 'starters');
+  const o = forms.unlock(e.box, `starters ${e.once}`); assert.equal(o.medical, 'Peanut allergy'); assert.equal(o.photos, false, 'no photo permission unless ticked');
+  assert.throws(() => forms.unlock(e.box, `elites ${e.once}`)); const bad = Buffer.from(e.box); bad[40] ^= 1; assert.throws(() => forms.unlock(bad, `starters ${e.once}`));
+  db.exec('PRAGMA wal_checkpoint'); for (const f of fs.readdirSync(dir)) assert.ok(!fs.readFileSync(path.join(dir, f)).includes('Peanut'), f); assert.equal(fs.statSync(path.join(dir, 'key')).mode & 0o077, 0, 'only the server may read the key');
+});
+test('under-18s need a parent, and consent is never assumed', () => {
+  const grown = { name: 'Sample Player', dob: '2000-01-01', position: 'Forward', phone: '08000000000', emergency: 'Sample, 0800', consent: true };
+  assert.equal(send('elites', grown).status, 200); assert.deepEqual(Object.keys(send('elites', { ...grown, dob: '2010-01-01' }).body.errors).sort(), ['gphone', 'guardian', 'relation']);
+  assert.ok(send('elites', { ...grown, dob: '2008-12-27' }).body.errors.guardian, '18 tomorrow'); assert.equal(send('elites', { ...grown, dob: '2008-12-26' }).status, 200, '18 today');
+  for (const c of [undefined, false, 'true', 1]) assert.ok(send('starters', { ...child, consent: c }).body.errors.consent, String(c));
+});
+test('wrong answers are refused and extra ones dropped', () => {
+  const n = count(); for (const [k, v] of [['name', '<script>alert(1)</script>'], ['name', { a: 1 }], ['dob', '2018-02-30'], ['dob', '2027-01-01'], ['dob', '2024-01-01'], ['dob', 'x'], ['relation', 'Boss'], ['gphone', '12'], ['gphone', 'call me'], ['gemail', 'no'], ['medical', 'a'.repeat(601)], ['guardian', '']]) assert.ok(send('starters', { ...child, [k]: v }).body.errors[k], `${k}: ${JSON.stringify(v)}`);
+  assert.equal(count(), n); send('starters', { ...child, admin: true, team_id: 5, __proto__: { x: 1 } }); const e = db.prepare('SELECT * FROM entries ORDER BY id DESC').get(), o = forms.unlock(e.box, `starters ${e.once}`); assert.ok(!('admin' in o) && !('team_id' in o));
+  assert.ok(fields.check('elites', { video: 'javascript:alert(1)' }, '2026-12-26').errors.video); assert.equal(fields.check('contact', { name: 'Ada\u202e Eze', reach: 'x', message: 'a\u0000b\nc' }, '2026-12-26').clean.message, 'a b\nc');
+});
+test('robots, forged passes and other websites store nothing', async () => {
+  const n = count(), v = { name: 'Sample Person', reach: '0800', message: 'Hello' }; assert.equal(send('contact', v, { website: 'spam.example' }).status, 200, 'told all is well');
+  for (const p of ['', null, {}, 'a.b.c', forms.pass(NOW), forms.pass(NOW - 2 * 864e5), forms.pass(NOW - 60e3).slice(0, -2) + 'AA']) assert.equal(send('contact', v, { pass: p }).status, 409, String(p));
+  const b = { pass: forms.pass(Date.now() - 60e3), values: v };
+  for (const h of [{ origin: 'https://evil.example' }, { origin: 'null' }, { origin: '' }, { 'sec-fetch-site': 'cross-site' }]) assert.equal((await post('contact', b, h)).status, 403, JSON.stringify(h));
+  assert.equal((await post('contact', b, { 'content-type': 'text/plain' })).status, 415); assert.equal((await post('contact', '{')).status, 400); assert.equal((await post('contact', '[]')).status, 400); assert.equal((await post('contact', 'a'.repeat(20000))).status, 413); assert.equal((await post('nothing', b)).status, 404); assert.equal((await post('constructor', b)).status, 404);
+  assert.equal(count(), n); assert.equal((await post('contact', b)).status, 200); assert.equal(count(), n + 1);
+  let last; for (let i = 0; i < 12; i++) last = await post('contact', '{'); assert.equal(last.status, 429, 'a flood is stopped');
+});
+test('calendar files are well formed and cannot be broken by a name', async () => {
+  db.exec("UPDATE matches SET venue='Field' || char(13) || char(10) || 'X-BAD:1; a, b', kickoff='2099-01-01T16:00' WHERE id=(SELECT min(id) FROM matches WHERE jofa IS NULL)"); const r = await ask('/matches.ics');
+  assert.match(r.headers['content-type'], /text\/calendar/); assert.match(r.text, /DTSTART:20990101T150000Z\r\n/); assert.doesNotMatch(r.text, /\r\nX-BAD/); assert.match(r.text, /a\\, b/); for (const l of r.text.split('\r\n')) assert.ok(Buffer.byteLength(l) <= 75, l);
+  assert.match((await ask('/training.ics')).text, /RRULE:FREQ=WEEKLY/);
+});
