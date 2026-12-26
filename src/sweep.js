@@ -1,6 +1,6 @@
-// Sends the light across every button once each two seconds. All share one beat, and each has its own fixed place in it,
+// Sends the light across every yellow button once each two seconds. All share one beat, and each has its own fixed place in it,
 // so neighbouring buttons never flash together, however long the page stays open.
-const BEAT = 2, ALL = '.btn,.fab,.tb .j';
+const BEAT = 2, ALL = '.btn:not(.o):not(.k):not(.run),.fab';
 const pace = el => {
   if (el.dataset.sw) return;
   const used = new Set([...document.querySelectorAll('[data-sw]')].map(x => +x.dataset.sw)); let k = 0; while (used.has(k)) k++;

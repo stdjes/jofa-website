@@ -25,7 +25,7 @@ export function Header({ teams, find, menu, setMenu }) {
       <Drop id="f" label="Fixtures" open={open} set={set}>{FIX.map(([i, t, s, h]) => <a key={t} href={h}><span className="ics"><Ico n={i} /></span><span>{t}<small>{s}</small></span></a>)}</Drop>
       <div><a className="it" href="/meet-the-team">Meet the team</a></div><div><a className="it" href="/news">News</a></div><div><a className="it" href="/partners">Partners</a></div>
       <Drop id="a" label="About" open={open} set={set}>{ABOUT.map(([i, t, s, h]) => <a key={t} href={h}><span className="ics"><Ico n={i} /></span><span>{t}<small>{s}</small></span></a>)}</Drop></nav>
-    <button type="button" className="sbt" aria-label="Search" onClick={find}><Ico n="sea" /></button><Theme /><a className="btn" href="/join">Join JOFA</a>
+    <button type="button" className="sbt" aria-label="Search" onClick={find}><Ico n="sea" /></button><Theme /><a className="btn run" href="/join">Join JOFA</a>
     <button type="button" className="burger" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}><i /><i /></button></div></header>;
 }
 export function PhoneMenu({ teams, find, open, close }) {
@@ -35,7 +35,7 @@ export function PhoneMenu({ teams, find, open, close }) {
     <div className="g"><div className="r1">Teams</div><div className="mt">{teams.map(t => <a key={t.slug} className={`mt-${t.slug}`} href={`/teams/${t.slug}`}>{t.name}<small>{t.ages}</small><img src={t.image} alt="" loading="lazy" /></a>)}</div></div>
     <div className="g"><div className="r1">Fixtures</div><div className="sb">{FIX.map(([i, t, , h]) => <a key={t} href={h}><Ico n={i} />{t === 'Training days' ? 'Training' : t}</a>)}</div></div>
     <div className="two">{[['ppl', 'Meet the team', '/meet-the-team'], ['nw', 'News', '/news'], ['cas', 'Partners', '/partners'], ...ABOUT.map(([i, t, , h]) => [i, t, h])].map(([i, t, h]) => <a className="g r1" key={t} href={h}><Ico n={i} />{t}</a>)}</div>
-    <a className="btn" href="/join">Join JOFA</a></div>;
+    <a className="btn run" href="/join">Join JOFA</a></div>;
 }
 // Shows which part of a result matched, as plain text pieces.
 function Mark({ text, q }) {
