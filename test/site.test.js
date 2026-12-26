@@ -1,0 +1,44 @@
+// Attempts to get things the site must not give. Run after "npm run build".
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jofa-')); process.env.DATA_DIR = dir; process.env.PORT = '4499';
+let server, db;
+const get = (p, o = {}) => new Promise((ok, no) => { const r = http.request({ port: 4499, host: '127.0.0.1', path: p, method: o.method || 'GET', headers: { host: '127.0.0.1:4499', ...o.headers } }, x => { const b = []; x.on('data', d => b.push(d)); x.on('end', () => ok({ status: x.statusCode, headers: x.headers, text: Buffer.concat(b).toString() })); }); r.on('error', no); r.end(); });
+before(async () => { const { listener } = await import('../lib/app.js'); ({ db } = await import('#platform')); server = http.createServer(listener); await new Promise(r => server.listen(4499, '127.0.0.1', r)); });
+after(() => server.close());
+test('the homepage opens with its content ready and the protective headers on', async () => {
+  const r = await get('/'); assert.equal(r.status, 200); assert.match(r.text, /We color football/); const c = r.headers['content-security-policy'];
+  assert.match(c, /default-src 'none'/); assert.doesNotMatch(c, /unsafe/); assert.match(c, /frame-ancestors 'none'/); assert.equal(r.headers['x-content-type-options'], 'nosniff'); assert.equal(r.headers['x-powered-by'], undefined);
+  assert.doesNotMatch(r.text, /<[^>]+\sstyle=/, 'no styles written in the page'); assert.doesNotMatch(r.text, /<[^>]+\son[a-z]+=/, 'no code written in the page');
+});
+test('surnames and hidden players never leave the server', async () => {
+  const last = db.prepare("SELECT id FROM teams WHERE slug='talents'").get().id; db.prepare("INSERT INTO players(team_id,first,last,visible) VALUES(?,'Zubifirst','Zubilast',1),(?,'Hiddenboy','X',0)").run(last, last);
+  assert.match((await get('/api/search?q=zubifirst')).text, /Zubifirst/);
+  for (const q of ['zubilast', 'zubifirst+zubilast', 'hiddenboy']) assert.deepEqual(JSON.parse((await get('/api/search?q=' + q)).text).results, [], q);
+  assert.doesNotMatch((await get('/')).text, /Zubilast|Hiddenboy/);
+});
+test('search treats attacks as ordinary text', async () => {
+  for (const q of ["' OR 1=1 --", '%', '__proto__', '<script>alert(1)</script>', '\u0000\u0000', "'; DROP TABLE teams;--", 'a'.repeat(1500)]) { const r = await get('/api/search?q=' + encodeURIComponent(q)); assert.equal(r.status, 200, q); assert.deepEqual(JSON.parse(r.text).results, [], q); }
+  assert.equal((await get('/')).status, 200);
+});
+test('a story title cannot break out of the page', async () => {
+  db.prepare("UPDATE news SET title='</script><img src=x onerror=alert(1)>' WHERE id=1").run(); const t = (await get('/')).text;
+  assert.doesNotMatch(t, /<img src=x/); assert.equal(t.match(/<\/script>/g).length, 2);
+});
+test('private files cannot be reached', async () => {
+  for (const p of ['/../package.json', '/..%2fpackage.json', '/%2e%2e/data/site.db', '/data/site.db', '/lib/app.js', '/seed/local.json', '/.git/config', '/.env', '/.vite/manifest.json', '/people/../../seed/local.json', '//evil.example/', '/teams/__proto__', '/constructor']) { const r = await get(p); assert.ok([400, 404].includes(r.status), p + ' ' + r.status); assert.doesNotMatch(r.text, /SQLite format|"dependencies"|import .* from/); }
+});
+test('unknown addresses, methods and match numbers are refused', async () => {
+  assert.equal((await get('/', { headers: { host: 'evil.example' } })).status, 421); for (const method of ['POST', 'PUT', 'DELETE', 'TRACE']) assert.equal((await get('/', { method })).status, 405, method);
+  for (const id of ['', '-1', '1e99', 'x', '1 OR 1=1', '999999']) assert.equal((await get('/api/match?id=' + encodeURIComponent(id))).status, 404, id);
+});
+test('old addresses lead to new pages', async () => { const r = await get('/about-us/'); assert.equal(r.status, 301); assert.equal(r.headers.location, '/about'); });
+test('a flood of searches is slowed down', async () => { let last; for (let i = 0; i < 95; i++) last = await get('/api/search?q=elites'); assert.equal(last.status, 429); });
+test('made-up entries never show on a public address', async () => {
+  const { execFileSync } = await import('node:child_process'); const d = fs.mkdtempSync(path.join(os.tmpdir(), 'jofa-live-'));
+  const n = execFileSync(process.execPath, ['-e', "import('./lib/content.js').then(async c=>{const {db}=await import('#platform');db.exec('UPDATE matches SET sample=1;UPDATE sessions SET sample=1');const h=c.home();console.log(h.fixtures.length+h.results.length+h.week.flatMap(d=>d.sessions).length)})"], { cwd: path.join(import.meta.dirname, '..'), env: { ...process.env, DATA_DIR: d, SITE_URL: 'https://jofa.example' } }).toString().trim(); assert.equal(n, '0');
+});
