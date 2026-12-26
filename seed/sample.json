@@ -5,35 +5,50 @@
    "name": "Starters",
    "ages": "Ages 5 to 12",
    "image": "/people/starters.webp",
-   "face": "/people/starters.webp"
+   "face": "/people/starters.webp",
+   "about": "A first taste of football for ages 5 to 12. Small groups, lots of touches and plenty of fun.",
+   "coach": "Sample Coach",
+   "ground": "Sample Field"
   },
   {
    "slug": "promise",
    "name": "Promise",
    "ages": "Under 13",
    "image": "/people/promise.webp",
-   "face": "/people/promise.webp"
+   "face": "/people/promise.webp",
+   "about": "Our under-13 team. Players learn a position, a shape and how to work for each other.",
+   "coach": "Sample Coach",
+   "ground": "Sample Field"
   },
   {
    "slug": "talents",
    "name": "Talents",
    "ages": "Under 16",
    "image": "/people/talents.webp",
-   "face": "/people/talents.webp"
+   "face": "/people/talents.webp",
+   "about": "Our under-16 team, now playing competitive matches around Asaba and Okpanam.",
+   "coach": "Sample Coach",
+   "ground": "Sample Field"
   },
   {
    "slug": "elites",
    "name": "Elites",
    "ages": "Senior boys",
    "image": "/people/elites.webp",
-   "face": "/people/s-don.webp"
+   "face": "/people/s-don.webp",
+   "about": "The senior boys. Fast, physical football for players who want to be seen.",
+   "coach": "Sample Coach",
+   "ground": "Sample Field"
   },
   {
    "slug": "ellas",
    "name": "Ellas",
    "ages": "Girls' team",
    "image": "/people/ellas-cut.webp",
-   "face": "/people/ellas-cut.webp"
+   "face": "/people/ellas-cut.webp",
+   "about": "Our girls' team, with its own squad, training days and fixtures. New players are welcome.",
+   "coach": "Sample Coach",
+   "ground": "Sample Field"
   }
  ],
  "clubs": [
@@ -176,9 +191,52 @@
  ],
  "staff": [
   {
-   "name": "Sample Coach",
-   "role": "Head coach",
-   "image": "/people/coach.webp"
+   "name": "Sample Founder",
+   "role": "Founder",
+   "image": "/people/founder.webp",
+   "cutout": "/people/founder.webp",
+   "area": "founder",
+   "bio": "Sample text about the founder."
+  },
+  {
+   "name": "Sample Coach 1",
+   "role": "Coach",
+   "image": "/people/coach.webp",
+   "cutout": "/people/coach.webp",
+   "area": "coach",
+   "bio": ""
+  },
+  {
+   "name": "Sample Coach 2",
+   "role": "Coach",
+   "image": "/people/coach.webp",
+   "cutout": "/people/coach.webp",
+   "area": "coach",
+   "bio": ""
+  },
+  {
+   "name": "Sample Coach 3",
+   "role": "Coach",
+   "image": "/people/coach.webp",
+   "cutout": "/people/coach.webp",
+   "area": "coach",
+   "bio": ""
+  },
+  {
+   "name": "Sample Manager 1",
+   "role": "Management",
+   "image": "/people/manager.webp",
+   "cutout": "/people/manager.webp",
+   "area": "management",
+   "bio": "Sample text about this role."
+  },
+  {
+   "name": "Sample Manager 2",
+   "role": "Management",
+   "image": "/people/manager.webp",
+   "cutout": "/people/manager.webp",
+   "area": "management",
+   "bio": "Sample text about this role."
   }
  ],
  "matches": [
@@ -516,7 +574,14 @@
    "cutout": "/people/s-egroup.webp",
    "score": "2–2",
    "published": "2025-04-28",
-   "lead": 1
+   "lead": 1,
+   "body": "This is sample text for the public copy of the code.\n\n## A sample heading\n\n> A sample quote.\n\nThe real stories are not in the code.",
+   "facts": [
+    [
+     "Ground",
+     "Sample Field"
+    ]
+   ]
   },
   {
    "slug": "sample-story-2",
@@ -527,7 +592,14 @@
    "cutout": "/people/chiedu.webp",
    "score": "",
    "published": "2025-06-25",
-   "lead": 0
+   "lead": 0,
+   "body": "This is sample text for the public copy of the code.\n\n## A sample heading\n\n> A sample quote.\n\nThe real stories are not in the code.",
+   "facts": [
+    [
+     "Ground",
+     "Sample Field"
+    ]
+   ]
   },
   {
    "slug": "sample-story-3",
@@ -538,7 +610,14 @@
    "cutout": "/people/talents.webp",
    "score": "",
    "published": "2025-06-28",
-   "lead": 0
+   "lead": 0,
+   "body": "This is sample text for the public copy of the code.\n\n## A sample heading\n\n> A sample quote.\n\nThe real stories are not in the code.",
+   "facts": [
+    [
+     "Ground",
+     "Sample Field"
+    ]
+   ]
   },
   {
    "slug": "sample-story-4",
@@ -549,7 +628,14 @@
    "cutout": "/people/coaches.webp",
    "score": "",
    "published": "2025-04-29",
-   "lead": 0
+   "lead": 0,
+   "body": "This is sample text for the public copy of the code.\n\n## A sample heading\n\n> A sample quote.\n\nThe real stories are not in the code.",
+   "facts": [
+    [
+     "Ground",
+     "Sample Field"
+    ]
+   ]
   },
   {
    "slug": "sample-story-5",
@@ -560,7 +646,14 @@
    "cutout": "/people/elites.webp",
    "score": "",
    "published": "2025-05-16",
-   "lead": 0
+   "lead": 0,
+   "body": "This is sample text for the public copy of the code.\n\n## A sample heading\n\n> A sample quote.\n\nThe real stories are not in the code.",
+   "facts": [
+    [
+     "Ground",
+     "Sample Field"
+    ]
+   ]
   }
  ],
  "clips": [
@@ -640,6 +733,14 @@
    "file": "/people/ellas-field.webp",
    "alt": "A JOFA Ellas player with the ball",
    "wide": 1
+  }
+ ],
+ "partners": [
+  {
+   "name": "Sample partner",
+   "about": "Sample text about a partner.",
+   "logo": "/people/partner.webp",
+   "url": ""
   }
  ]
 }

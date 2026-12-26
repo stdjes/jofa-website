@@ -12,5 +12,5 @@ export function seed(db) {
   put('players', c.players.map(({ team: t, ...p }) => ({ team_id: team[t], ...p })));
   put('staff', c.staff.map((s, i) => ({ ...s, sort: i })));
   for (const { team: t, club: k, lineup = [], ...m } of c.matches) { const [id] = put('matches', [{ team_id: team[t], club_id: club[k], ...m }]); put('lineup', lineup.map(([name, shirt, x, y]) => ({ match_id: id, name, shirt, x, y }))); }
-  put('sessions', c.sessions); put('news', c.news); put('clips', c.clips.map((x, i) => ({ ...x, sort: i }))); put('photos', c.photos.map((x, i) => ({ ...x, sort: i })));
+  put('sessions', c.sessions); put('partners', (c.partners || []).map((x, i) => ({ ...x, sort: i }))); put('news', c.news.map(n => ({ ...n, facts: JSON.stringify(n.facts || []) }))); put('clips', c.clips.map((x, i) => ({ ...x, sort: i }))); put('photos', c.photos.map((x, i) => ({ ...x, sort: i })));
 }
