@@ -1,0 +1,9 @@
+node_modules/
+dist/
+data/
+.wrangler/
+.dev.vars
+.env
+# Real people and content stay on the owner's computer
+public/people/
+seed/local.json

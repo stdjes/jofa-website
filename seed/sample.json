@@ -1,0 +1,645 @@
+{
+ "teams": [
+  {
+   "slug": "starters",
+   "name": "Starters",
+   "ages": "Ages 5 to 12",
+   "image": "/people/starters.webp",
+   "face": "/people/starters.webp"
+  },
+  {
+   "slug": "promise",
+   "name": "Promise",
+   "ages": "Under 13",
+   "image": "/people/promise.webp",
+   "face": "/people/promise.webp"
+  },
+  {
+   "slug": "talents",
+   "name": "Talents",
+   "ages": "Under 16",
+   "image": "/people/talents.webp",
+   "face": "/people/talents.webp"
+  },
+  {
+   "slug": "elites",
+   "name": "Elites",
+   "ages": "Senior boys",
+   "image": "/people/elites.webp",
+   "face": "/people/s-don.webp"
+  },
+  {
+   "slug": "ellas",
+   "name": "Ellas",
+   "ages": "Girls' team",
+   "image": "/people/ellas-cut.webp",
+   "face": "/people/ellas-cut.webp"
+  }
+ ],
+ "clubs": [
+  {
+   "name": "Lions FC",
+   "crest": "lead",
+   "sample": 1
+  },
+  {
+   "name": "Rovers",
+   "crest": "roy",
+   "sample": 1
+  },
+  {
+   "name": "Hilltop FC",
+   "crest": "vis",
+   "sample": 1
+  },
+  {
+   "name": "Riverside FC",
+   "crest": "riv",
+   "sample": 1
+  },
+  {
+   "name": "Queens FC",
+   "crest": "que",
+   "sample": 1
+  },
+  {
+   "name": "Northside",
+   "crest": "nor",
+   "sample": 1
+  },
+  {
+   "name": "Unity Stars",
+   "crest": "uni",
+   "sample": 1
+  }
+ ],
+ "players": [
+  {
+   "team": "elites",
+   "first": "Ade",
+   "last": "Sample",
+   "number": 1,
+   "position": "MF",
+   "visible": 1,
+   "sample": 1
+  },
+  {
+   "team": "elites",
+   "first": "Bola",
+   "last": "Sample",
+   "number": 2,
+   "position": "MF",
+   "visible": 1,
+   "sample": 1
+  },
+  {
+   "team": "elites",
+   "first": "Chidi",
+   "last": "Sample",
+   "number": 3,
+   "position": "MF",
+   "visible": 1,
+   "sample": 1
+  },
+  {
+   "team": "elites",
+   "first": "Dayo",
+   "last": "Sample",
+   "number": 4,
+   "position": "MF",
+   "visible": 1,
+   "sample": 1
+  },
+  {
+   "team": "elites",
+   "first": "Efe",
+   "last": "Sample",
+   "number": 5,
+   "position": "MF",
+   "visible": 1,
+   "sample": 1
+  },
+  {
+   "team": "elites",
+   "first": "Femi",
+   "last": "Sample",
+   "number": 6,
+   "position": "MF",
+   "visible": 1,
+   "sample": 1
+  },
+  {
+   "team": "elites",
+   "first": "Gozie",
+   "last": "Sample",
+   "number": 7,
+   "position": "MF",
+   "visible": 1,
+   "sample": 1
+  },
+  {
+   "team": "elites",
+   "first": "Hassan",
+   "last": "Sample",
+   "number": 8,
+   "position": "MF",
+   "visible": 1,
+   "sample": 1
+  },
+  {
+   "team": "elites",
+   "first": "Ike",
+   "last": "Sample",
+   "number": 9,
+   "position": "MF",
+   "visible": 1,
+   "sample": 1
+  },
+  {
+   "team": "elites",
+   "first": "Jide",
+   "last": "Sample",
+   "number": 10,
+   "position": "MF",
+   "visible": 1,
+   "sample": 1
+  },
+  {
+   "team": "elites",
+   "first": "Kola",
+   "last": "Sample",
+   "number": 11,
+   "position": "MF",
+   "visible": 1,
+   "sample": 1
+  }
+ ],
+ "staff": [
+  {
+   "name": "Sample Coach",
+   "role": "Head coach",
+   "image": "/people/coach.webp"
+  }
+ ],
+ "matches": [
+  {
+   "team": "elites",
+   "club": "riv",
+   "kickoff": "2027-01-09T16:00",
+   "home": 1,
+   "venue": "St. Mulumba Field",
+   "jofa": null,
+   "theirs": null,
+   "sample": 1,
+   "lineup": [
+    [
+     "Ade",
+     "1",
+     50,
+     93
+    ],
+    [
+     "Bola",
+     "13",
+     11,
+     71
+    ],
+    [
+     "Chidi",
+     "25",
+     37,
+     76
+    ],
+    [
+     "Dayo",
+     "3",
+     63,
+     76
+    ],
+    [
+     "Efe",
+     "18",
+     89,
+     71
+    ],
+    [
+     "Femi",
+     "30",
+     24,
+     52
+    ],
+    [
+     "Gozie",
+     "10",
+     50,
+     56
+    ],
+    [
+     "Hassan",
+     "24",
+     76,
+     52
+    ],
+    [
+     "Ike",
+     "11",
+     19,
+     30
+    ],
+    [
+     "Jide",
+     "9",
+     50,
+     23
+    ],
+    [
+     "Kola",
+     "22",
+     81,
+     30
+    ]
+   ]
+  },
+  {
+   "team": "ellas",
+   "club": "que",
+   "kickoff": "2027-01-10T15:00",
+   "home": 1,
+   "venue": "St. Mulumba Field",
+   "jofa": null,
+   "theirs": null,
+   "sample": 1,
+   "lineup": []
+  },
+  {
+   "team": "promise",
+   "club": "nor",
+   "kickoff": "2027-01-16T10:00",
+   "home": 0,
+   "venue": "Away",
+   "jofa": null,
+   "theirs": null,
+   "sample": 1,
+   "lineup": []
+  },
+  {
+   "team": "talents",
+   "club": "uni",
+   "kickoff": "2027-01-17T16:00",
+   "home": 1,
+   "venue": "HavenPoint",
+   "jofa": null,
+   "theirs": null,
+   "sample": 1,
+   "lineup": []
+  },
+  {
+   "team": "elites",
+   "club": "uni",
+   "kickoff": "2026-12-19T16:00",
+   "home": 1,
+   "venue": "St. Mulumba Field",
+   "jofa": 2,
+   "theirs": 1,
+   "sample": 1,
+   "lineup": []
+  },
+  {
+   "team": "ellas",
+   "club": "que",
+   "kickoff": "2026-12-12T15:00",
+   "home": 1,
+   "venue": "St. Mulumba Field",
+   "jofa": 1,
+   "theirs": 0,
+   "sample": 1,
+   "lineup": []
+  },
+  {
+   "team": "promise",
+   "club": "nor",
+   "kickoff": "2026-12-05T10:00",
+   "home": 1,
+   "venue": "St. Mulumba Field",
+   "jofa": 3,
+   "theirs": 1,
+   "sample": 1,
+   "lineup": []
+  },
+  {
+   "team": "talents",
+   "club": "lead",
+   "kickoff": "2025-04-27T16:00",
+   "home": 0,
+   "venue": "HavenPoint High School",
+   "jofa": 2,
+   "theirs": 2,
+   "sample": 1,
+   "lineup": [
+    [
+     "Ade",
+     "1",
+     50,
+     93
+    ],
+    [
+     "Bola",
+     "24",
+     11,
+     71
+    ],
+    [
+     "Chidi",
+     "51",
+     37,
+     76
+    ],
+    [
+     "Dayo",
+     "3",
+     63,
+     76
+    ],
+    [
+     "Efe",
+     "34",
+     89,
+     71
+    ],
+    [
+     "Femi",
+     "37",
+     35,
+     56
+    ],
+    [
+     "Gozie",
+     "88",
+     65,
+     56
+    ],
+    [
+     "Hassan",
+     "77",
+     19,
+     36.5
+    ],
+    [
+     "Ike",
+     "30",
+     50,
+     38.5
+    ],
+    [
+     "Jide",
+     "66",
+     81,
+     36.5
+    ],
+    [
+     "Kola",
+     "99",
+     50,
+     21
+    ]
+   ]
+  },
+  {
+   "team": "elites",
+   "club": "roy",
+   "kickoff": "2025-04-23T16:00",
+   "home": 0,
+   "venue": "Westend Mix Secondary School",
+   "jofa": 1,
+   "theirs": 3,
+   "sample": 1,
+   "lineup": []
+  }
+ ],
+ "sessions": [
+  {
+   "title": "Elites",
+   "weekday": 1,
+   "start": "16:00",
+   "minutes": 120,
+   "place": "Main field",
+   "sample": 1
+  },
+  {
+   "title": "Elites",
+   "weekday": 3,
+   "start": "16:00",
+   "minutes": 120,
+   "place": "Main field",
+   "sample": 1
+  },
+  {
+   "title": "Elites",
+   "weekday": 5,
+   "start": "16:00",
+   "minutes": 120,
+   "place": "Main field",
+   "sample": 1
+  },
+  {
+   "title": "Promise",
+   "weekday": 3,
+   "start": "16:00",
+   "minutes": 90,
+   "place": "Small pitch",
+   "sample": 1
+  },
+  {
+   "title": "Promise",
+   "weekday": 6,
+   "start": "09:00",
+   "minutes": 90,
+   "place": "Small pitch",
+   "sample": 1
+  },
+  {
+   "title": "Goalkeepers",
+   "weekday": 3,
+   "start": "17:30",
+   "minutes": 60,
+   "place": "All teams",
+   "sample": 1
+  },
+  {
+   "title": "Talents",
+   "weekday": 2,
+   "start": "16:00",
+   "minutes": 120,
+   "place": "Main field",
+   "sample": 1
+  },
+  {
+   "title": "Talents",
+   "weekday": 4,
+   "start": "16:00",
+   "minutes": 120,
+   "place": "Main field",
+   "sample": 1
+  },
+  {
+   "title": "Ellas",
+   "weekday": 2,
+   "start": "16:30",
+   "minutes": 90,
+   "place": "Small pitch",
+   "sample": 1
+  },
+  {
+   "title": "Ellas",
+   "weekday": 4,
+   "start": "16:30",
+   "minutes": 90,
+   "place": "Small pitch",
+   "sample": 1
+  },
+  {
+   "title": "Starters",
+   "weekday": 6,
+   "start": "08:00",
+   "minutes": 60,
+   "place": "Small pitch",
+   "sample": 1
+  }
+ ],
+ "news": [
+  {
+   "slug": "sample-story-1",
+   "title": "A draw on our debut",
+   "tag": "Match report",
+   "intro": "This is sample text for the public copy of the code.",
+   "image": "/people/p-ball.webp",
+   "cutout": "/people/s-egroup.webp",
+   "score": "2–2",
+   "published": "2025-04-28",
+   "lead": 1
+  },
+  {
+   "slug": "sample-story-2",
+   "title": "A new coach joins JOFA",
+   "tag": "Club news",
+   "intro": "This is sample text for the public copy of the code.",
+   "image": "/people/p-chiedu.webp",
+   "cutout": "/people/chiedu.webp",
+   "score": "",
+   "published": "2025-06-25",
+   "lead": 0
+  },
+  {
+   "slug": "sample-story-3",
+   "title": "Getting ready for the season",
+   "tag": "Talents",
+   "intro": "This is sample text for the public copy of the code.",
+   "image": "/people/p-coach3.webp",
+   "cutout": "/people/talents.webp",
+   "score": "",
+   "published": "2025-06-28",
+   "lead": 0
+  },
+  {
+   "slug": "sample-story-4",
+   "title": "Back on the training field",
+   "tag": "Training",
+   "intro": "This is sample text for the public copy of the code.",
+   "image": "/people/training.webp",
+   "cutout": "/people/coaches.webp",
+   "score": "",
+   "published": "2025-04-29",
+   "lead": 0
+  },
+  {
+   "slug": "sample-story-5",
+   "title": "The Elites prepare for matchday",
+   "tag": "Matchday",
+   "intro": "This is sample text for the public copy of the code.",
+   "image": "/people/p-vis.webp",
+   "cutout": "/people/elites.webp",
+   "score": "",
+   "published": "2025-05-16",
+   "lead": 0
+  }
+ ],
+ "clips": [
+  {
+   "title": "Sample clip 1",
+   "file": "/people/v-gym.mp4",
+   "cover": "/people/v-gym.webp"
+  },
+  {
+   "title": "Sample clip 2",
+   "file": "/people/v-pitch.mp4",
+   "cover": "/people/v-pitch.webp"
+  },
+  {
+   "title": "Sample clip 3",
+   "file": "/people/v-position.mp4",
+   "cover": "/people/v-position.webp"
+  },
+  {
+   "title": "Sample clip 4",
+   "file": "/people/v-care.mp4",
+   "cover": "/people/v-care.webp"
+  },
+  {
+   "title": "Sample clip 5",
+   "file": "/people/v-badge.mp4",
+   "cover": "/people/v-badge.webp"
+  }
+ ],
+ "photos": [
+  {
+   "file": "/people/p-ball.webp",
+   "alt": "Passing drill on the training field",
+   "wide": 1
+  },
+  {
+   "file": "/people/p-yellow.webp",
+   "alt": "A player kisses the badge on the yellow kit",
+   "wide": 0
+  },
+  {
+   "file": "/people/p-coach2.webp",
+   "alt": "A coach by the training field",
+   "wide": 0
+  },
+  {
+   "file": "/people/p-coach1.webp",
+   "alt": "A coach watches training",
+   "wide": 0
+  },
+  {
+   "file": "/people/gym.webp",
+   "alt": "Gym session",
+   "wide": 1
+  },
+  {
+   "file": "/people/training.webp",
+   "alt": "Players line up behind the training poles",
+   "wide": 1
+  },
+  {
+   "file": "/people/p-bikes.webp",
+   "alt": "Players on the gym bikes",
+   "wide": 0
+  },
+  {
+   "file": "/people/p-coach3.webp",
+   "alt": "A coach on the touchline",
+   "wide": 0
+  },
+  {
+   "file": "/people/p-flag.webp",
+   "alt": "The JOFA flag",
+   "wide": 1
+  },
+  {
+   "file": "/people/ellas-field.webp",
+   "alt": "A JOFA Ellas player with the ball",
+   "wide": 1
+  }
+ ]
+}
