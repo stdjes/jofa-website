@@ -114,7 +114,7 @@ export function Photos({ rest: [id] }) {
     <div className="pn"><div className="gl">{d.rows.map(x => <a key={x.id} href={'#photos/' + x.id}><img src={x.file} alt="" loading="lazy" /><span>{x.alt}</span></a>)}</div>{!d.rows.length && <None>No photos yet.</None>}</div></>;
 }
 
-const STATUS = { new: ['New', 3], read: ['Read', 5], called: ['Called', 2], accepted: ['Accepted', 1], closed: ['Closed', 5] }, GROUP = [['teams', 'Registrations', ['starters', 'promise', 'talents', 'elites', 'ellas']], ['volunteer', 'Volunteers', ['volunteer']], ['partner', 'Partners', ['partner']], ['contact', 'Messages', ['contact']]];
+const STATUS = { new: ['New', 3], read: ['Read', 5], called: ['Called', 2], accepted: ['Accepted', 1], closed: ['Closed', 5] }, GROUP = [['teams', 'Registrations', ['starters', 'promise', 'talents', 'elites', 'sempres']], ['volunteer', 'Volunteers', ['volunteer']], ['partner', 'Partners', ['partner']], ['contact', 'Messages', ['contact']]];
 export function Forms({ rest: [id] }) {
   const app = useApp(), [d, load] = useList('forms'), [g, setG] = useState('teams'), [t, setT] = useState(''), [ask, setAsk] = useState(false), e = d?.rows?.find(x => x.id === +id); useEffect(() => { if (e) setG(GROUP.find(x => x[2].includes(e.kind))[0]); }, [e?.id]); useEffect(() => { if (e?.status === 'new') call('save', { kind: 'entry', id: e.id, values: { status: 'read' } }).then(load, app.fail); }, [e?.id]);
   if (!d?.rows) return <Wait d={d} />; const kinds = GROUP.find(x => x[0] === g)[2], rows = d.rows.filter(x => kinds.includes(x.kind) && (!t || g !== 'teams' || x.kind === t)), v = e?.values, tel = v && (v.gphone || v.phone || (/^[+\d\s()-]{7,}$/.test(v.reach || '') ? v.reach : '')), fresh = l => l.filter(x => x.status === 'new').length;

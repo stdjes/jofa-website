@@ -48,7 +48,7 @@ function TeamPage({ data: d, at }) {
     <section id="form" className="slab yel"><Run c="r-form" /><div className="w fo"><div><h2>Join the {n}</h2><p>This form is only for the {n}. A coach calls back to arrange a first session.</p><div className={`im2 im-${t.slug}`}><img src={t.image} alt="" loading="lazy" /></div></div><Form kind={t.slug} pass={d.pass} teams={d.teams} button={`Send to the ${n} coach`} thanks={`The ${n} coach will call you to arrange a first session.`} /></div></section></>}</Shell>;
 }
 
-const PICK = [['5 to 8', 'starters', 'Starters is the place to begin: small groups and lots of touches.'], ['9 to 12', 'promise', 'Promise is our under-13 team. Players new to football can also begin with the Starters.'], ['13 to 15', 'talents', 'Talents is our under-16 team, and it plays competitive matches.'], ['16 and over', 'elites', 'Elites are the senior boys.'], ['A girl of any age', 'ellas', "Ellas is our girls' team. New players are welcome."]];
+const PICK = [['5 to 8', 'starters', 'Starters is the place to begin: small groups and lots of touches.'], ['9 to 12', 'promise', 'Promise is our under-13 team. Players new to football can also begin with the Starters.'], ['13 to 15', 'talents', 'Talents is our under-16 team, and it plays competitive matches.'], ['16 and over', 'elites', 'Elites are the senior boys.'], ['A girl of any age', 'sempres', "Sempres is our girls' team. New players are welcome."]];
 function JoinPage({ data: d, at }) {
   const [i, set] = useState(-1), p = PICK[i];
   return <Shell teams={d.teams} at={at}><Top title="Join JOFA" text="Each team has its own page and its own form. Start with the player's age." />

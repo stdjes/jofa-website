@@ -41,11 +41,11 @@
    "ground": "Sample Field"
   },
   {
-   "slug": "ellas",
-   "name": "Ellas",
+   "slug": "sempres",
+   "name": "Sempres",
    "ages": "Girls' team",
-   "image": "/people/ellas-cut.webp",
-   "face": "/people/ellas-cut.webp",
+   "image": "/people/sempres-cut.webp",
+   "face": "/people/sempres-cut.webp",
    "about": "Our girls' team, with its own squad, training days and fixtures. New players are welcome.",
    "coach": "Sample Coach",
    "ground": "Sample Field"
@@ -319,7 +319,7 @@
    ]
   },
   {
-   "team": "ellas",
+   "team": "sempres",
    "club": "que",
    "kickoff": "2027-01-10T15:00",
    "home": 1,
@@ -363,7 +363,7 @@
    "lineup": []
   },
   {
-   "team": "ellas",
+   "team": "sempres",
    "club": "que",
    "kickoff": "2026-12-12T15:00",
    "home": 1,
@@ -540,7 +540,7 @@
    "sample": 1
   },
   {
-   "title": "Ellas",
+   "title": "Sempres",
    "weekday": 2,
    "start": "16:30",
    "minutes": 90,
@@ -548,7 +548,7 @@
    "sample": 1
   },
   {
-   "title": "Ellas",
+   "title": "Sempres",
    "weekday": 4,
    "start": "16:30",
    "minutes": 90,
@@ -730,8 +730,8 @@
    "wide": 1
   },
   {
-   "file": "/people/ellas-field.webp",
-   "alt": "A JOFA Ellas player with the ball",
+   "file": "/people/sempres-field.webp",
+   "alt": "A JOFA Sempres player with the ball",
    "wide": 1
   }
  ],

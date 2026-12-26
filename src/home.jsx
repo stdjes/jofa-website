@@ -64,9 +64,9 @@ function Training({ week, next, start }) {
 export const Tiles = ({ teams, on, form }) => <div className="tms">{teams.map(t => <a className={`t t-${t.slug}${on === t.slug ? ' h' : on ? ' dim' : ''}`} key={t.slug} href={`/teams/${t.slug}${form ? '#form' : ''}`}><div className="im"><img src={t.image} alt="" loading="lazy" /></div><div className={`lb ${on === t.slug ? 'gy' : 'g'}`}><div><h3>{t.name}</h3>{t.ages}</div><Arrow /></div></a>)}</div>;
 const Teams = ({ teams }) => <section id="teams" className="slab lite"><Pitch c="p-teams" /><div className="w"><div className="hd col"><div><h2>Find your team</h2><p className="mut">Open a team to see its coach, fixtures and form to join.</p></div><a className="btn o s" href="/join">Help me choose</a></div>
   <Tiles teams={teams} /></div></section>;
-function Ellas({ m, open }) {
-  return <section id="ellas" className="slab yel elx"><Run c="r-ellas" /><div className="cut"><img src="/people/ellas-cut.webp" alt="" loading="lazy" /></div><div className="w"><div className="tx"><h2>JOFA Ellas</h2><p>Our girls' team, with its own squad, training days and fixtures. New players are welcome.</p><a className="btn k" href="/teams/ellas">See the Ellas page</a></div>
-    {m && <div className="f gw"><div className="cs"><Logo on="dark" /><Versus small /><Crest k={m.crest} /></div><b>Next match</b><div className="big">Ellas v {m.club.replace(/ FC$/, '')}</div><span className="mut">{m.long}, {m.time}</span><button type="button" className="hit" aria-label={`Match details, ${m.title}`} onClick={() => open(m)} /></div>}</div></section>;
+function Sempres({ m, open }) {
+  return <section id="sempres" className="slab yel elx"><Run c="r-sempres" /><div className="cut"><img src="/people/sempres-cut.webp" alt="" loading="lazy" /></div><div className="w"><div className="tx"><h2>JOFA Sempres</h2><p>Our girls' team, with its own squad, training days and fixtures. New players are welcome.</p><a className="btn k" href="/teams/sempres">See the Sempres page</a></div>
+    {m && <div className="f gw"><div className="cs"><Logo on="dark" /><Versus small /><Crest k={m.crest} /></div><b>Next match</b><div className="big">Sempres v {m.club.replace(/ FC$/, '')}</div><span className="mut">{m.long}, {m.time}</span><button type="button" className="hit" aria-label={`Match details, ${m.title}`} onClick={() => open(m)} /></div>}</div></section>;
 }
 export function NewsBlock({ list }) {
   const [i, go, box] = useTurn(list.length, 7000), n = list[i]; if (!n) return null;
@@ -106,7 +106,7 @@ export function Home({ data: d }) {
   const next = d.fixtures.find(x => x.lineup.length);
   return <Shell teams={d.teams} at="/">{open => <>
     <Hero d={d} open={open} /><section className="slab lite fxs"><Pitch c="p-fix" /><div className="w ben"><Fixtures d={d} open={open} /><Training week={d.week} next={d.next} start={d.now} /></div></section>
-    {next && <LineUp m={next} id="home" home />}<Teams teams={d.teams} /><Ellas m={d.fixtures.find(x => x.team === 'ellas')} open={open} /><News list={d.news} /><Watch list={d.clips} /><Photos list={d.photos} /><Join teams={d.teams} />
+    {next && <LineUp m={next} id="home" home />}<Teams teams={d.teams} /><Sempres m={d.fixtures.find(x => x.team === 'sempres')} open={open} /><News list={d.news} /><Watch list={d.clips} /><Photos list={d.photos} /><Join teams={d.teams} />
     <a className="fab gy" href="/contact" aria-label="Contact JOFA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 20l1.3-4A8.500 8.500 0 1 1 8.500 19z" /></svg></a></>}</Shell>;
 }
 export const Plain = ({ view }) => <Shell teams={view.data.teams}><div className="soon"><Trail /><div className="w"><h1>{view.title}</h1><p>That page is not here. It may have moved, or the address has a typing mistake.</p><a className="btn" href="/">Back to the homepage</a></div></div></Shell>;
