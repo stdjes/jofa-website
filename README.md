@@ -6,6 +6,8 @@ The website of Johnny Football Academy, Okpanam, Delta State. React pages prepar
     npm run build
     npm start
 
-Then open http://localhost:4400.
+Then open http://localhost:4400. The admin is at `/admin`; the first visit asks for the code in `data/first-code.txt`.
+
+    npm test
 
 This public copy has sample content and drawn placeholders. The academy's real photos, videos and names are kept out of it.
