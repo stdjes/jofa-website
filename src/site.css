@@ -193,3 +193,6 @@ table.wk{display:block}.wk thead{display:none}.wk tbody{margin:0;gap:18px}.wk tr
 .nx-c span{background:linear-gradient(180deg,#2B3A80,#1A2453);color:#DCE3FF;box-shadow:0 12px 24px -14px rgba(20,27,64,.9)}.nx-c b{color:#C4FA06}
 .kit .fo .gw,.kit form{background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(246,250,226,.93));color:#141B40}
 @media(max-width:800px){.elx.kit{background:linear-gradient(180deg,#2B3A80,#1E2A5E 280px,#1E2A5E 60%,#161F4A)}.elx.kit .tx:before{background:linear-gradient(transparent,#1E2A5E 70%)}}
+/* the seconds tick; on the home page the four boxes sit under the words */
+#training .nx{flex-direction:column;align-items:stretch;gap:14px}#training .nx-c span{flex:1}.nx-c span{overflow:hidden}
+@media(prefers-reduced-motion:no-preference){.nx-c span:last-child b{animation:tick .28s cubic-bezier(.16,1,.3,1)}}@keyframes tick{from{opacity:.2;translate:0 -9px}}

@@ -24,9 +24,14 @@ function Results({ list }) {
     <Pips n={list.length} at={i} go={go} label="Result" /></div>;
 }
 // The time now, starting from the server's so both draw the same page, then kept up to date.
-function useNow(start) {
+// The visitor's clock can be wrong, so time runs on from the server's. It ticks on the whole second and rests while the page is hidden.
+function useNow(start, every = 6e4) {
   const [now, set] = useState(start);
-  useEffect(() => { const go = () => set(Date.now()); go(); const t = setInterval(go, 15000); return () => clearInterval(t); }, []);
+  useEffect(() => {
+    const gap = start - Date.now(); let t;
+    const tick = () => { clearTimeout(t); const n = Date.now() + gap; set(n); if (!document.hidden) t = setTimeout(tick, every - n % every + 5); };
+    tick(); document.addEventListener('visibilitychange', tick); return () => { clearTimeout(t); document.removeEventListener('visibilitychange', tick); };
+  }, [start, every]);
   return now;
 }
 const names = a => a.length < 2 ? a[0] : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`;
@@ -37,10 +42,10 @@ function Today({ next, start }) {
   return <a className="c3 gy" href="#training"><div className="ic"><Ico n="ca" /></div><div><b>{n.at <= now ? 'Training now' : gap === 0 ? 'Training today' : gap === 1 ? 'Training tomorrow' : `Next training, ${n.date.split(' ')[0]}`}</b><br />{names(n.titles)}, {n.time}</div></a>;
 }
 export function NextTraining({ next, start }) {
-  const now = useNow(start), n = next.find(x => x.end > now); if (!n) return null;
-  const left = Math.max(0, Math.ceil((n.at - now) / 6e4)), parts = [[Math.floor(left / 1440), 'day'], [Math.floor(left / 60) % 24, 'hour'], [left % 60, 'min']];
+  const now = useNow(start, 1000), n = next.find(x => x.end > now); if (!n) return null;
+  const left = Math.max(0, Math.ceil((n.at - now) / 1000)), parts = [[Math.floor(left / 86400), 'day'], [Math.floor(left / 3600) % 24, 'hour'], [Math.floor(left / 60) % 60, 'min'], [left % 60, 'sec']];
   return <div className="nx"><div><span className="nx-l">{n.at <= now ? 'Training now' : 'Next training day'}</span><h3>{n.date}</h3><div className="mut">{names(n.titles)}, {n.time}{n.place && `, ${n.place}`}</div></div>
-    {n.at > now && <div className="nx-c" role="timer" aria-label={`Starts in ${parts.map(([v, u]) => `${v} ${u}${v === 1 ? '' : 's'}`).join(', ')}`}>{parts.map(([v, u]) => <span key={u} aria-hidden="true"><b>{v}</b>{u}{v === 1 ? '' : 's'}</span>)}</div>}</div>;
+    {n.at > now && <div className="nx-c" role="timer" aria-label={`Starts in ${parts.slice(0, 3).map(([v, u]) => `${v} ${u}${v === 1 ? '' : 's'}`).join(', ')}`}>{parts.map(([v, u]) => <span key={u} aria-hidden="true"><b key={u === 'sec' ? v : u}>{u === 'sec' ? String(v).padStart(2, '0') : v}</b>{u}{v === 1 ? '' : 's'}</span>)}</div>}</div>;
 }
 const Hero = ({ d, open }) => <div className="hero"><div className="halo" /><Ribbon /><Trail /><div className="plw"><img className="pl" src="/people/hero-cut.webp" alt="" width="760" height="1069" fetchPriority="high" /></div>
   <div className="w"><div className="txt"><h1>We color football</h1><p>Training and matches for boys and girls from age five, in Okpanam, Delta State.</p><div className="bt"><a className="btn run" href="/join">Join JOFA</a><a className="btn o" href="/fixtures">See fixtures</a></div></div>
