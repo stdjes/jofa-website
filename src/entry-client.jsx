@@ -6,6 +6,7 @@ import { hydrateRoot } from 'react-dom/client';
 import { useEffect } from 'react';
 import { App } from './app.jsx';
 import { startMotion } from './motion.js';
+import { startSweep } from './sweep.js';
 import { calm } from './tools.jsx';
 const view = JSON.parse(document.getElementById('view').textContent), root = document.getElementById('root'), t0 = performance.now();
 let begun = false;
@@ -15,7 +16,7 @@ async function begin() {
   const pic = document.querySelector('.hero .pl'), late = new Promise(r => setTimeout(r, 3000));
   await Promise.race([late, Promise.all([document.fonts.ready, pic?.decode?.().catch(() => {})])]);
   if (!calm()) await new Promise(r => setTimeout(r, Math.max(0, 650 - (performance.now() - t0))));
-  document.documentElement.classList.add('ready'); startMotion(root);
+  document.documentElement.classList.add('ready'); startMotion(root); startSweep(root);
 }
 const Start = () => { useEffect(() => { begin(); }, []); return <App view={view} />; };
 hydrateRoot(root, <Start />);
