@@ -2,8 +2,9 @@
 import { css, Logo } from './tools.jsx';
 import { Crest } from './icons.jsx';
 import { Versus } from './art.jsx';
+import { numberOn } from '../lib/shirts.js';
 const { cos, sin, PI } = Math;
-function build({ yaw, el, w, h, S, D, cx, cy, sz }, men) {
+export function build({ yaw, el, w, h, S, D, cx, cy, sz }, men) {
   const ya = yaw * PI / 180, e = el * PI / 180;
   const P = ([u, v, z = 0]) => { const x = u - 34, y = v - 52.5, X = x * cos(ya) + y * sin(ya), Y = y * cos(ya) - x * sin(ya), k = S * D / (D + Y * cos(e) - z * sin(e)); return [cx + X * k, cy - (Y * sin(e) + z * cos(e)) * k, k]; };
   const pts = q => q.map(p => P(p).slice(0, 2).map(n => n.toFixed(1)).join()).join(' ');
@@ -28,7 +29,7 @@ function Scene({ kind, men, id }) {
     <g className="lu-marks">{s.marks.map((p, i) => <polyline key={i} points={p} />)}</g>
     {s.goals.map((q, i) => <g key={i}><g className="lu-net">{q.net.map((p, j) => <polyline key={j} points={p} />)}</g><polyline className="lu-post" points={q.post} /></g>)}
     {s.men.map(p => <ellipse key={p.name} className="lu-shade" cx={p.X + p.W * .1} cy={p.Y} rx={p.W * .42} ry={p.W * .15} />)}
-  </svg>{s.men.map((p, i) => <div className="jp" key={p.name} ref={css({ left: p.X / v.w * 100 + '%', top: p.Y / v.h * 100 + '%', width: p.W / v.w * 100 + '%', '--i': i })}><img src={`/img/j-${p.shirt}.webp`} alt={`Number ${p.shirt}`} width="400" height="440" /><b>{p.name}</b></div>)}</div>;
+  </svg>{s.men.map((p, i) => <div className="jp" key={p.name} ref={css({ left: p.X / v.w * 100 + '%', top: p.Y / v.h * 100 + '%', width: p.W / v.w * 100 + '%', '--i': i })}><img src={`/img/j-${p.shirt}.webp`} alt={numberOn(p.shirt) ? `Number ${numberOn(p.shirt)}` : ''} width="400" height="440" /><b>{p.name}</b></div>)}</div>;
 }
 export function LineUp({ m, id, home }) {
   const on = m.lineup.length > 0;

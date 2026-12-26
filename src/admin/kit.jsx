@@ -22,7 +22,7 @@ export function useList(of, extra) { const app = useApp(), [d, set] = useState(n
 export const Wait = ({ d }) => <p className="mut wait" role="status">{d?.error || 'Loading'}</p>;
 export const Tabs = ({ list, at, pick, label }) => <div className="ch" role="group" aria-label={label}>{list.map(([k, n]) => <button type="button" key={k} className={k === at ? 'on' : ''} aria-pressed={k === at} onClick={() => pick(k)}>{n}</button>)}</div>;
 export const Switch = ({ on, set, children, id }) => <label className="sw" htmlFor={id}><input id={id} type="checkbox" role="switch" checked={!!on} onChange={e => set(e.target.checked)} /><i /><span>{children}</span></label>;
-export function Pop({ title, onClose, children }) { const d = useRef(null); useEffect(() => { d.current.showModal(); }, []); return <dialog ref={d} className="pop" aria-label={title} onCancel={e => { e.preventDefault(); onClose?.(); }}><h2>{title}</h2>{children}</dialog>; }
+export function Pop({ title, onClose, children, wide }) { const d = useRef(null); useEffect(() => { d.current.showModal(); }, []); return <dialog ref={d} className={`pop${wide ? ' wd' : ''}`} aria-label={title} onCancel={e => { e.preventDefault(); onClose?.(); }}><h2>{title}</h2>{children}</dialog>; }
 
 // Pictures are made smaller on the device before they are sent. The server checks them again.
 async function shrink(file) {
