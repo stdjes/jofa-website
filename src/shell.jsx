@@ -1,0 +1,74 @@
+// The frame around every page: menu, search, footer and the phone's bottom bar.
+import { useEffect, useRef, useState } from 'react';
+import { Ico, Crest, Arrow, Chev } from './icons.jsx';
+import { Dialog, Logo } from './tools.jsx';
+const FIX = [['ba', 'Fixtures', 'Who we play next', '/fixtures'], ['nw', 'Results', 'Scores and reports', '/fixtures#results'], ['ca', 'Training days', 'The weekly timetable', '/training']];
+const ABOUT = [['sta', 'Our story', 'Mission, vision and founder', '/about'], ['eye', 'Photos', 'Matches, training and events', '/photos'], ['med', 'Volunteer', 'Coach, scout or medical help', '/volunteer'], ['tel', 'Contact', 'Call, email or visit', '/contact']];
+
+function Drop({ label, id, open, set, wide, children }) {
+  const box = useRef(null);
+  return <div ref={box} className={open === id ? 'op1' : ''} onPointerEnter={e => e.pointerType === 'mouse' && set(id)} onPointerLeave={e => e.pointerType === 'mouse' && set('')} onBlur={e => !box.current.contains(e.relatedTarget) && set('')} onKeyDown={e => { if (e.key === 'Escape') { set(''); box.current.querySelector('button').focus(); } }}>
+    <button type="button" className={`it${open === id ? ' op' : ''}`} aria-expanded={open === id} onClick={e => set(e.detail === 0 || open !== id ? (open === id ? '' : id) : id)}>{label}<Chev /></button>
+    <div className={`dd1${wide ? ' wide' : ''}`}>{children}</div></div>;
+}
+export function Theme() {
+  const [light, set] = useState(null);
+  useEffect(() => set(!document.documentElement.classList.contains('dark')), []);
+  const flip = () => { const l = !light; set(l); document.documentElement.classList.add('fading'); document.documentElement.classList.toggle('dark', !l); setTimeout(() => document.documentElement.classList.remove('fading'), 450); document.querySelector('meta[name=theme-color]').content = l ? '#F7F4EA' : '#24231F'; document.cookie = `jofa-theme=${l ? 'light' : 'dark'}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`; };
+  return <button type="button" className="tog" role="switch" aria-checked={!!light} aria-label="Light theme" onClick={flip}><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2.5M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M5 19l1.700-1.700M17.300 6.700L19 5" /></svg></i><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z" /></svg></i></button>;
+}
+export function Header({ teams, find, menu, setMenu }) {
+  const [open, set] = useState(''), [away, hide] = useState(false);
+  useEffect(() => { let y = scrollY; const f = () => { const n = scrollY; if (Math.abs(n - y) > 8) { hide(n > y && n > 260); if (n > y) set(''); y = n; } }; addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
+  return <header className={away && !menu ? 'away' : ''}><div className="w g"><a href="/" aria-label="JOFA home"><Logo className="cl" alt="" /></a>
+    <nav aria-label="Main"><Drop id="t" label="Teams" open={open} set={set} wide>{teams.map(t => <a key={t.slug} href={`/teams/${t.slug}`}><div className={`mi mi-${t.slug}`}><img src={t.image} alt="" loading="lazy" /></div>JOFA {t.name}<small>{t.ages}</small></a>)}</Drop>
+      <Drop id="f" label="Fixtures" open={open} set={set}>{FIX.map(([i, t, s, h]) => <a key={t} href={h}><span className="ics"><Ico n={i} /></span><span>{t}<small>{s}</small></span></a>)}</Drop>
+      <div><a className="it" href="/meet-the-team">Meet the team</a></div><div><a className="it" href="/news">News</a></div><div><a className="it" href="/partners">Partners</a></div>
+      <Drop id="a" label="About" open={open} set={set}>{ABOUT.map(([i, t, s, h]) => <a key={t} href={h}><span className="ics"><Ico n={i} /></span><span>{t}<small>{s}</small></span></a>)}</Drop></nav>
+    <button type="button" className="sbt" aria-label="Search" onClick={find}><Ico n="sea" /></button><Theme /><a className="btn" href="/join">Join JOFA</a>
+    <button type="button" className="burger" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}><i /><i /></button></div></header>;
+}
+export function PhoneMenu({ teams, find, open, close }) {
+  const box = useRef(null);
+  useEffect(() => { document.body.classList.toggle('locked', open); if (!open) return; const k = e => { if (e.key === 'Escape') close(); }, m = matchMedia('(min-width:801px)'), w = () => m.matches && close(); addEventListener('keydown', k); m.addEventListener('change', w); return () => { removeEventListener('keydown', k); m.removeEventListener('change', w); }; }, [open]);
+  return <div className="mm" ref={box} inert={!open}><button type="button" className="ms" onClick={find}><Ico n="sea" />Search JOFA</button>
+    <div className="g"><div className="r1">Teams</div><div className="mt">{teams.map(t => <a key={t.slug} className={`mt-${t.slug}`} href={`/teams/${t.slug}`}>{t.name}<small>{t.ages}</small><img src={t.image} alt="" loading="lazy" /></a>)}</div></div>
+    <div className="g"><div className="r1">Fixtures</div><div className="sb">{FIX.map(([i, t, , h]) => <a key={t} href={h}><Ico n={i} />{t === 'Training days' ? 'Training' : t}</a>)}</div></div>
+    <div className="two">{[['ppl', 'Meet the team', '/meet-the-team'], ['nw', 'News', '/news'], ['cas', 'Partners', '/partners'], ...ABOUT.map(([i, t, , h]) => [i, t, h])].map(([i, t, h]) => <a className="g r1" key={t} href={h}><Ico n={i} />{t}</a>)}</div>
+    <a className="btn" href="/join">Join JOFA</a></div>;
+}
+// Shows which part of a result matched, as plain text pieces.
+function Mark({ text, q }) {
+  const w = q.trim().split(/\s+/).filter(x => x.length > 1).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); if (!w.length) return text;
+  return text.split(new RegExp(`(${w.join('|')})`, 'i')).map((s, i) => i % 2 ? <u key={i}>{s}</u> : s);
+}
+const GROUPS = ['All', 'People', 'Teams', 'Matches', 'Training', 'News', 'Photos'];
+export function Search({ open, close, showMatch }) {
+  const [q, setQ] = useState(''), [r, setR] = useState([]), [tab, setTab] = useState('All'), [state, setState] = useState('');
+  useEffect(() => {
+    if (q.trim().length < 2) { setR([]); setState(''); return; }
+    const c = new AbortController(), t = setTimeout(async () => { try { const a = await fetch('/api/search?q=' + encodeURIComponent(q.trim().slice(0, 60)), { signal: c.signal }), o = await a.json(); if (!a.ok) throw Error(o.error); setR(o.results); setState(o.results.length ? '' : 'Nothing found. Try a name, a team or an opponent.'); } catch (e) { if (e.name !== 'AbortError') { setR([]); setState('Search did not answer. Check your connection and try again.'); } } }, 180);
+    return () => { clearTimeout(t); c.abort(); };
+  }, [q]);
+  const has = GROUPS.filter(g => g === 'All' || r.some(x => x.group === g)), now = has.includes(tab) ? tab : 'All';
+  return <Dialog open={open} onClose={close} className="s-find" label="Search JOFA"><div className="fnd" data-back="1"><div className="bx3">
+    <form className="q" role="search" onSubmit={e => e.preventDefault()}><Ico n="sea" /><input autoFocus type="search" value={q} maxLength="60" placeholder="Search JOFA" aria-label="Search JOFA" autoComplete="off" spellCheck="false" enterKeyHint="search" onChange={e => setQ(e.target.value)} /><button type="button" className="x" aria-label="Close search" onClick={close}><Ico n="x" /></button></form>
+    {r.length > 0 && <div className="tbs">{has.map(g => <button type="button" key={g} className={g === now ? 'on' : ''} aria-pressed={g === now} onClick={() => setTab(g)}>{g}</button>)}</div>}
+    <div className="fnd-list" aria-live="polite">{!r.length && <p className="fnd-say">{state || 'Look for a player, coach, team, match or story.'}</p>}
+      {has.slice(1).filter(g => now === 'All' || g === now).map(g => <div key={g}><h4>{g}</h4>{r.filter(x => x.group === g).map((x, i) => <a className="rr" key={i} href={x.href} onClick={e => { if (x.match) { e.preventDefault(); showMatch(x.match); } }}><div className="im">{x.crest ? <Crest k={x.crest} /> : x.image ? <img src={x.image} alt="" /> : <Ico n={x.icon} />}</div><div><b><Mark text={x.title} q={q} /></b><span className="mut"><Mark text={x.sub} q={q} /></span></div><Ico n="arr" /></a>)}</div>)}</div>
+  </div></div></Dialog>;
+}
+export const Footer = ({ teams }) => <footer className="w g"><div><Logo className="cl" /></div><div><b>Teams</b>{teams.map(t => <a key={t.slug} href={`/teams/${t.slug}`}>{t.name}</a>)}</div>
+  <div><b>Academy</b>{[['Fixtures', '/fixtures'], ['Training days', '/training'], ['Meet the team', '/meet-the-team'], ['News', '/news'], ['Our story', '/about']].map(([t, h]) => <a key={t} href={h}>{t}</a>)}</div>
+  <div><b>Contact</b><a href="tel:+2348138419571">+234 813 841 9571</a><a href="mailto:Info@johnnyfootballacademy.com">Info@<wbr />johnnyfootballacademy.com</a><span className="so"><a href="https://www.facebook.com/share/1G3HXmGgKU/" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@jofaballers" rel="noopener">TikTok</a><a href="https://www.youtube.com/@JohnnyFootballAcademyTV" rel="noopener">YouTube</a></span><a href="/volunteer">Volunteer</a><a href="/partners">Partner with us</a><a href="/privacy">Privacy</a></div></footer>;
+export const TabBar = ({ at }) => <nav className="tb g" aria-label="Quick links">{[['ho', 'Home', '/'], ['ba', 'Fixtures', '/fixtures'], ['', 'Join', '/join'], ['ca', 'Training', '/training'], ['nw', 'News', '/news']].map(([i, t, h]) => <a key={t} href={h} className={i ? '' : 'j'} aria-current={at === h ? 'page' : undefined}>{i ? <><Ico n={i} />{t}</> : <b>{t}</b>}</a>)}</nav>;
+export function Shell({ teams, at, children, popup }) {
+  const [menu, setMenu] = useState(false), [find, setFind] = useState(false);
+  const look = () => { setMenu(false); setFind(true); };
+  useEffect(() => { const k = e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !document.querySelector('dialog[open]')) { e.preventDefault(); look(); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
+  return <div className={menu ? 'm-open' : ''}><a className="skip" href="#main">Skip to content</a><div className="amb" aria-hidden="true"><i /><i /></div><div className="scrim" />
+    <Header teams={teams} find={look} menu={menu} setMenu={setMenu} /><PhoneMenu teams={teams} find={look} open={menu} close={() => setMenu(false)} />
+    <main id="main">{children}</main><Footer teams={teams} /><TabBar at={at} />
+    <Search open={find} close={() => setFind(false)} showMatch={id => { setFind(false); setTimeout(() => popup?.(id), 320); }} /></div>;
+}
+export const Loader = () => <div className="ld" role="status" aria-label="Loading"><div className="g"><Logo className="ldc" alt="" /><div className="bar"><i /></div></div></div>;
