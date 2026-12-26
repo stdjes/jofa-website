@@ -101,9 +101,9 @@ footer{margin-bottom:calc(110px + env(safe-area-inset-bottom))}footer a{line-hei
 @keyframes glint{0%{transform:translateX(-101%)}48%,100%{transform:translateX(101%)}}
 /* phone: the player's face stays clear between the buttons and the match card */
 @media(max-width:800px){.hero{height:max(760px,calc(100svh - 92px - env(safe-area-inset-top)))}.hero .pl{height:clamp(400px,calc(100svh - 444px),470px);right:-54px}}
-/* fixtures: two creams take turns, the highlighted match stays strong yellow */
-.fx .fr:not(.h):nth-child(odd){background:linear-gradient(120deg,#FFFDF3,#FFF7DC);border-color:rgba(214,176,40,.16);color:#2B2616}.fx .fr:not(.h):nth-child(even){background:linear-gradient(120deg,#FFF3C2,#FFE9A0);border-color:rgba(214,176,40,.3);color:#2B2616}
-.fx .fr:not(.h):nth-child(odd) .dd{background:#FFF0B8}.fx .fr:not(.h):nth-child(even) .dd{background:rgba(255,255,255,.78)}.fx .fr:not(.h) .mut{color:#665E48}
+/* fixtures: two faint creams take turns, and every row floats */
+.fx{gap:14px}.fx .fr{color:#2B2616;border-color:rgba(255,255,255,.9);box-shadow:0 18px 32px -18px rgba(110,88,14,.42),0 4px 10px -5px rgba(110,88,14,.16),inset 0 1px 0 #fff}.fx .fr:nth-child(odd){background:linear-gradient(120deg,#FFFFFB,#FFFCF0)}.fx .fr:nth-child(even){background:linear-gradient(120deg,#FFFAE6,#FFF6D8)}
+.fx .fr .dd{background:#FFF3C4}.fx .fr:nth-child(even) .dd{background:#fff}.fx .fr .mut{color:#665E48}@media(hover:hover){.fx .fr:hover{box-shadow:0 28px 44px -20px rgba(110,88,14,.5),0 6px 14px -6px rgba(110,88,14,.2),inset 0 1px 0 #fff}}
 /* next training day, with the time left */
 .nx{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:-4px 0 20px;padding:18px 20px;border-radius:20px;border:2px solid #F2C21B;background:linear-gradient(120deg,rgba(255,238,140,.55),rgba(255,250,226,.7));color:#2B2616}.nx-l{font-weight:700;font-size:14.5px;color:#6E5600}.nx h3{margin:2px 0 3px;font-size:23px;line-height:1.1}.nx .mut{color:#5C543E;font-size:15px}
 .nx-c{display:flex;gap:7px;flex:none}.nx-c span{display:grid;place-content:center;justify-items:center;min-width:58px;height:64px;border-radius:15px;background:linear-gradient(180deg,#45423A,#2C2A25);color:#F3E6B4;font-size:12.5px;line-height:1.2;box-shadow:0 12px 24px -14px rgba(50,42,6,.8)}.nx-c b{font:800 25px/1 'Urbanist Variable';color:#FFE04A;font-variant-numeric:tabular-nums}

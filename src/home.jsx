@@ -47,10 +47,10 @@ const Hero = ({ d, open }) => <div className="hero"><div className="halo" /><Rib
     <MatchCard list={d.fixtures.slice(0, 5)} open={open} /><Results list={d.results} /><Today next={d.next} start={d.now} /></div></div>;
 
 function Fixtures({ d, open }) {
-  const [team, pick] = useState(''), list = d.fixtures.filter(m => !team || m.team === team).slice(0, 4), [i, go, box] = useTurn(list.length, 4500);
-  return <div className="pn g" id="fixtures" ref={box}><div className="hd"><h2>Fixtures</h2><div className="tabs" role="group" aria-label="Choose a team">{[{ slug: '', name: 'All' }, ...d.teams.filter(t => d.fixtures.some(m => m.team === t.slug))].map(t => <button type="button" key={t.slug} aria-pressed={team === t.slug} className={team === t.slug ? 'on' : ''} onClick={() => { pick(t.slug); go(0); }}>{t.name}</button>)}</div></div>
-    <div className="fx">{list.map((m, k) => <div key={m.id} className={`fr${k === i ? ' h' : ''}`}><div className="dd"><b>{m.day}</b>{m.mon}</div><div className="cs"><Logo /><Crest k={m.crest} /></div><div><h3>{m.title}</h3><div className="mut">{m.venue}<span className="lu"><Ico n="kit" />See line-up</span></div><div className="tm-s">{m.time}</div></div><div className="tm">{m.time}</div><button type="button" className="hit" aria-label={`See line-up, ${m.title}, ${m.long}, ${m.time}`} onClick={() => open(m)} /></div>)}
-      {!list.length && <p className="mut">No fixtures yet. New ones show here first.</p>}</div><Pips n={list.length} at={i} go={go} label="Fixture" /></div>;
+  const [team, pick] = useState(''), list = d.fixtures.filter(m => !team || m.team === team).slice(0, 4);
+  return <div className="pn g" id="fixtures"><div className="hd"><h2>Fixtures</h2><div className="tabs" role="group" aria-label="Choose a team">{[{ slug: '', name: 'All' }, ...d.teams.filter(t => d.fixtures.some(m => m.team === t.slug))].map(t => <button type="button" key={t.slug} aria-pressed={team === t.slug} className={team === t.slug ? 'on' : ''} onClick={() => pick(t.slug)}>{t.name}</button>)}</div></div>
+    <div className="fx">{list.map(m => <div key={m.id} className="fr"><div className="dd"><b>{m.day}</b>{m.mon}</div><div className="cs"><Logo /><Crest k={m.crest} /></div><div><h3>{m.title}</h3><div className="mut">{m.venue}<span className="lu"><Ico n="kit" />See line-up</span></div><div className="tm-s">{m.time}</div></div><div className="tm">{m.time}</div><button type="button" className="hit" aria-label={`See line-up, ${m.title}, ${m.long}, ${m.time}`} onClick={() => open(m)} /></div>)}
+      {!list.length && <p className="mut">No fixtures yet. New ones show here first.</p>}</div></div>;
 }
 function Training({ week, next, start }) {
   const [i, set] = useState(week.findIndex(d => d.today)), d = week[i];
