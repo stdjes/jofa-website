@@ -42,3 +42,10 @@ test('made-up entries never show on a public address', async () => {
   const { execFileSync } = await import('node:child_process'); const d = fs.mkdtempSync(path.join(os.tmpdir(), 'jofa-live-'));
   const n = execFileSync(process.execPath, ['-e', "import('./lib/content.js').then(async c=>{const {db}=await import('#platform');db.exec('UPDATE matches SET sample=1;UPDATE sessions SET sample=1');const h=c.home();console.log(h.fixtures.length+h.results.length+h.week.flatMap(d=>d.sessions).length)})"], { cwd: path.join(import.meta.dirname, '..'), env: { ...process.env, DATA_DIR: d, SITE_URL: 'https://jofa.example' } }).toString().trim(); assert.equal(n, '0');
 });
+test('the next training day is the soonest one still to finish, in Lagos time', async () => {
+  const { nextTraining } = await import('../lib/content.js'); db.exec("DELETE FROM sessions; INSERT INTO sessions(title,weekday,start,minutes) VALUES('A',6,'08:00',60),('B',6,'08:00',90),('C',2,'16:00',120)");
+  const n = t => nextTraining(new Date(t))[0], sat = n('2026-12-26T06:00:00Z');
+  assert.deepEqual(sat.titles, ['A', 'B']); assert.equal(sat.date, 'Saturday 26 December'); assert.equal(sat.at, Date.parse('2026-12-26T07:00:00Z'));
+  assert.equal(n('2026-12-26T08:15:00Z').date, 'Saturday 26 December', 'still on'); assert.equal(n('2026-12-26T08:31:00Z').date, 'Tuesday 29 December');
+  assert.equal(n('2026-12-29T23:30:00Z').date, 'Saturday 2 January', 'after midnight in Lagos'); db.exec('DELETE FROM sessions'); assert.deepEqual(nextTraining(new Date()), []);
+});

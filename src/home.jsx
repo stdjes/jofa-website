@@ -23,14 +23,28 @@ function Results({ list }) {
       {rest.map(r => <div className="rl" key={r.id}><Crest k={r.crest} /><span>{r.name} v {r.club}<small>{r.date}</small></span><b>{r.score}</b></div>)}</div>
     <Pips n={list.length} at={i} go={go} label="Result" /></div>;
 }
-function Today({ week }) {
-  const t = week.findIndex(d => d.today), ord = [...week.slice(t), ...week.slice(0, t)], d = ord.find(x => x.sessions.length); if (!d) return null;
-  const s = d.sessions.filter(x => x.time === d.sessions[0].time).map(x => x.title);
-  return <a className="c3 gy" href="#training"><div className="ic"><Ico n="ca" /></div><div><b>{d.today ? 'Training today' : `Next training, ${d.long}`}</b><br />{s.join(' and ')}, {d.sessions[0].time}</div></a>;
+// The time now, starting from the server's so both draw the same page, then kept up to date.
+function useNow(start) {
+  const [now, set] = useState(start);
+  useEffect(() => { const go = () => set(Date.now()); go(); const t = setInterval(go, 15000); return () => clearInterval(t); }, []);
+  return now;
+}
+const names = a => a.length < 2 ? a[0] : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`;
+const dayOf = ms => Math.floor((ms + 36e5) / 864e5); // Lagos is one hour ahead all year
+function Today({ next, start }) {
+  const now = useNow(start), n = next.find(x => x.end > now); if (!n) return null;
+  const gap = dayOf(n.at) - dayOf(now);
+  return <a className="c3 gy" href="#training"><div className="ic"><Ico n="ca" /></div><div><b>{n.at <= now ? 'Training now' : gap === 0 ? 'Training today' : gap === 1 ? 'Training tomorrow' : `Next training, ${n.date.split(' ')[0]}`}</b><br />{names(n.titles)}, {n.time}</div></a>;
+}
+function NextTraining({ next, start }) {
+  const now = useNow(start), n = next.find(x => x.end > now); if (!n) return null;
+  const left = Math.max(0, Math.ceil((n.at - now) / 6e4)), parts = [[Math.floor(left / 1440), 'day'], [Math.floor(left / 60) % 24, 'hour'], [left % 60, 'min']];
+  return <div className="nx"><div><span className="nx-l">{n.at <= now ? 'Training now' : 'Next training day'}</span><h3>{n.date}</h3><div className="mut">{names(n.titles)}, {n.time}{n.place && `, ${n.place}`}</div></div>
+    {n.at > now && <div className="nx-c" role="timer" aria-label={`Starts in ${parts.map(([v, u]) => `${v} ${u}${v === 1 ? '' : 's'}`).join(', ')}`}>{parts.map(([v, u]) => <span key={u} aria-hidden="true"><b>{v}</b>{u}{v === 1 ? '' : 's'}</span>)}</div>}</div>;
 }
 const Hero = ({ d, open }) => <div className="hero"><div className="halo" /><Ribbon /><Trail /><div className="plw"><img className="pl" src="/people/hero-cut.webp" alt="" width="760" height="1069" fetchPriority="high" /></div>
-  <div className="w"><div className="txt"><h1>We color football</h1><p>Training and matches for boys and girls from age five, in Okpanam, Delta State.</p><div className="bt"><a className="btn" href="/join">Join JOFA</a><a className="btn o" href="/fixtures">See fixtures</a></div></div>
-    <MatchCard list={d.fixtures.slice(0, 5)} open={open} /><Results list={d.results} /><Today week={d.week} /></div></div>;
+  <div className="w"><div className="txt"><h1>We color football</h1><p>Training and matches for boys and girls from age five, in Okpanam, Delta State.</p><div className="bt"><a className="btn run" href="/join">Join JOFA</a><a className="btn o" href="/fixtures">See fixtures</a></div></div>
+    <MatchCard list={d.fixtures.slice(0, 5)} open={open} /><Results list={d.results} /><Today next={d.next} start={d.now} /></div></div>;
 
 function Fixtures({ d, open }) {
   const [team, pick] = useState(''), list = d.fixtures.filter(m => !team || m.team === team).slice(0, 4), [i, go, box] = useTurn(list.length, 4500);
@@ -38,9 +52,9 @@ function Fixtures({ d, open }) {
     <div className="fx">{list.map((m, k) => <div key={m.id} className={`fr${k === i ? ' h' : ''}`}><div className="dd"><b>{m.day}</b>{m.mon}</div><div className="cs"><Logo /><Crest k={m.crest} /></div><div><h3>{m.title}</h3><div className="mut">{m.venue}<span className="lu"><Ico n="kit" />See line-up</span></div><div className="tm-s">{m.time}</div></div><div className="tm">{m.time}</div><button type="button" className="hit" aria-label={`See line-up, ${m.title}, ${m.long}, ${m.time}`} onClick={() => open(m)} /></div>)}
       {!list.length && <p className="mut">No fixtures yet. New ones show here first.</p>}</div><Pips n={list.length} at={i} go={go} label="Fixture" /></div>;
 }
-function Training({ week }) {
+function Training({ week, next, start }) {
   const [i, set] = useState(week.findIndex(d => d.today)), d = week[i];
-  return <div className="pn g" id="training"><div className="hd"><h2>Training days</h2></div><div className="days">{week.map((x, k) => <button type="button" key={x.label} className={k === i ? 'on' : ''} aria-pressed={k === i} aria-label={`${x.long} ${x.day}`} onClick={() => set(k)}>{x.label}<b>{x.day}</b></button>)}</div>
+  return <div className="pn g" id="training"><div className="hd"><h2>Training days</h2></div><NextTraining next={next} start={start} /><div className="days">{week.map((x, k) => <button type="button" key={x.label} className={k === i ? 'on' : ''} aria-pressed={k === i} aria-label={`${x.long} ${x.day}`} onClick={() => set(k)}>{x.label}<b>{x.day}</b></button>)}</div>
     <div className="day-in" key={i}>{d.sessions.map(s => <div className="ss" key={s.title}><div className="ic"><Ico n={s.title === 'Goalkeepers' ? 'tar' : 'ba'} /></div><div><h3>{s.title}</h3><div className="mut">{s.place}</div></div><div><b>{s.time}</b><div className="mut">{s.length}</div></div></div>)}
       {!d.sessions.length && <div className="ss"><div className="ic"><Ico n="ca" /></div><div><h3>Rest day</h3><div className="mut">No training on {d.long}</div></div></div>}</div>
     <a className="btn o wide" href="/training">See the whole week</a></div>;
@@ -89,7 +103,7 @@ export function Home({ data: d }) {
   const byId = async id => { const k = [...d.fixtures, ...d.results].find(x => x.id === id); if (k) return show(k); try { const r = await fetch('/api/match?id=' + id); if (r.ok) show(await r.json()); } catch { /* the search stays usable */ } };
   const next = d.fixtures.find(x => x.lineup.length);
   return <Shell teams={d.teams} at="/" popup={byId}>
-    <Hero d={d} open={show} /><section className="slab lite fxs"><Pitch c="p-fix" /><div className="w ben"><Fixtures d={d} open={show} /><Training week={d.week} /></div></section>
+    <Hero d={d} open={show} /><section className="slab lite fxs"><Pitch c="p-fix" /><div className="w ben"><Fixtures d={d} open={show} /><Training week={d.week} next={d.next} start={d.now} /></div></section>
     {next && <LineUp m={next} id="home" home />}<Teams teams={d.teams} /><Ellas m={d.fixtures.find(x => x.team === 'ellas')} open={show} /><News list={d.news} /><Watch list={d.clips} /><Photos list={d.photos} /><Join teams={d.teams} />
     <a className="fab gy" href="/contact" aria-label="Contact JOFA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 20l1.3-4A8.500 8.500 0 1 1 8.500 19z" /></svg></a>
     <Dialog open={open} onClose={close} className="s-lu" label={m ? m.title : 'Match'}>{m && <div className="lup" data-back="1"><div className="bx2"><button type="button" className="x" aria-label="Close" onClick={close}><Ico n="x" /></button><LineUp m={m} id="pop" /></div></div>}</Dialog></Shell>;
