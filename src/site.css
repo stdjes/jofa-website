@@ -190,7 +190,7 @@ table.wk{display:block}.wk thead{display:none}.wk tbody{margin:0;gap:18px}.wk tr
 .ph1:has(.hi-sempres) .hal{background:radial-gradient(closest-side,rgba(196,250,6,.34),rgba(52,70,160,.42) 55%,transparent)}
 .dark .ph1:has(.hi-sempres) h1{background:linear-gradient(170deg,#FFFDF2 30%,#DDFF6B 66%,#B9F500);-webkit-background-clip:text;background-clip:text}
 .dark .ph1:has(.hi-sempres) .ln{--lc:#C4FA06;filter:drop-shadow(0 0 7px rgba(196,250,6,.6))}
-.nx-c span{background:linear-gradient(180deg,#2B3A80,#1A2453);color:#DCE3FF;box-shadow:0 12px 24px -14px rgba(20,27,64,.9)}.nx-c b{color:#C4FA06}
+.nx-c span{background:linear-gradient(180deg,#2E2C26,#171611);color:#F4F1E4;box-shadow:0 12px 24px -14px rgba(20,18,8,.9)}.nx-c b{color:#C4FA06}
 .kit .fo .gw,.kit form{background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(246,250,226,.93));color:#141B40}
 @media(max-width:800px){.elx.kit{background:linear-gradient(180deg,#2B3A80,#1E2A5E 280px,#1E2A5E 60%,#161F4A)}.elx.kit .tx:before{background:linear-gradient(transparent,#1E2A5E 70%)}}
 /* the seconds tick; on the home page the four boxes sit under the words */
