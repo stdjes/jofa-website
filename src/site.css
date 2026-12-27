@@ -303,3 +303,8 @@ p,h1,h2,h3{overflow-wrap:break-word}
 /* YouTube's own red, with its white play sign */
 html .btn.o.yt.yt.yt{background:#D90B0B;color:#fff;border-color:transparent;box-shadow:0 12px 24px -12px rgba(190,10,10,.75)}html .btn.o.yt.yt.yt:hover{background:#BF0808}.yt svg{width:25px;flex:none}
 .p3s{max-width:100%;justify-content:center}.p3s img{min-width:0;flex:0 1 auto;height:auto;object-fit:contain}
+
+/* The line-up stage is dark in both modes, so its panels keep the dark mode colours */
+html:not(.dark) .stage{--fg:#F5F1E4;--mut:#C9C3B2;--gl:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.06));--gb:rgba(255,255,255,.2);--gs:0 20px 50px -26px rgba(0,0,0,.6)}
+.stage .lu-wait{display:inline-block;width:auto;padding:12px 20px;border-radius:18px;font:750 18px/1.3 'Urbanist Variable';color:#FFF3B8}.fr .lu.off{opacity:.8}
+.lup .stage .ttl .mut{color:#EFEADB}
