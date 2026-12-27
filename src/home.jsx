@@ -69,7 +69,7 @@ function Training({ week, next, start }) {
     <a className="btn o wide" href="/training">See the whole week</a></div>;
 }
 export const Tiles = ({ teams, on, form }) => <div className="tms">{teams.map(t => <a className={`t t-${t.slug}${on === t.slug ? ' h' : on ? ' dim' : ''}`} key={t.slug} href={`/teams/${t.slug}${form ? '#form' : ''}`}><div className="im"><img src={t.image} alt="" loading="lazy" /></div><div className={`lb ${on === t.slug ? 'gy' : 'g'}`}><div><h3>{t.name}</h3>{t.ages}</div><Arrow /></div></a>)}</div>;
-const Teams = ({ teams }) => <section id="teams" className="slab lite"><Pitch c="p-teams" /><div className="w"><div className="hd col"><div><h2>Find your team</h2><p className="mut">Open a team to see its coach, fixtures and form to join.</p></div><a className="btn o s" href="/join">Help me choose</a></div>
+const Teams = ({ teams }) => <section id="teams" className="slab coal find-t"><Pitch c="p-teams" /><div className="w"><div className="hd col"><div><h2>Find your team</h2><p className="mut">Open a team to see its coach, fixtures and form to join.</p></div><a className="btn o s" href="/join">Help me choose</a></div>
   <Tiles teams={teams} /></div></section>;
 function Sempres({ m, open }) {
   return <section id="sempres" className="slab kit elx"><Run c="r-sempres" /><div className="cut"><img src="/people/sempres-ball-cut.webp" alt="" loading="lazy" /></div><div className="w"><div className="tx"><h2>JOFA <em>Sempres</em></h2><p>Our girls' team, with its own squad, training days and fixtures. New players are welcome.</p><a className="btn k" href="/teams/sempres">See the Sempres page</a></div>

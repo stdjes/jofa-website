@@ -338,3 +338,5 @@ html:not(.dark) .stage{--fg:#F5F1E4;--mut:#C9C3B2;--gl:linear-gradient(145deg,rg
 .ld{background:var(--bg)}.ld .g.g{padding:0;gap:18px;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none}.ld .g.g:before,.ld .g.g:after{content:none}
 .ld .lg.ldc{height:72px}.ld .lg.ldc img{height:100%;filter:none}
 .ld .g .bar{width:96px;height:3px;background:var(--row);box-shadow:none;overflow:hidden}.ld .g .bar i{box-shadow:none;background:#FFD02E}html:not(.dark) .ld .g .bar i{background:#3A372F}
+/* Find your team: a dark card in dark mode, the same cream card as before in light mode */
+html:not(.dark) .slab.find-t{background:radial-gradient(900px 520px at 92% 0,rgba(255,221,84,.3),transparent),linear-gradient(180deg,#FBF9F1,#F1EDE0);box-shadow:inset 0 1px 0 #fff}
