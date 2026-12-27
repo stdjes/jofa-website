@@ -10,7 +10,7 @@ function Field({ f, id, v, set, err }) {
   return <div className={`fl${f.wide ? ' w2' : ''}${err ? ' bad' : ''}`}><label htmlFor={p.id}>{f.label}{!f.req && <small>optional</small>}</label>
     {f.type === 'select' ? <select className={`in${v ? '' : ' ph'}`} {...p}><option value="">{f.hint}</option>{f.opts.map(o => <option key={o}>{o}</option>)}</select>
       : f.type === 'area' ? <textarea className="in" rows="4" maxLength={f.max} placeholder={f.hint} {...p} />
-        : f.type === 'date' ? <input className="in" type="date" min="1930-01-01" max="2100-01-01" {...p} />
+        : f.type === 'date' ? <input className={`in${v ? '' : ' ph'}`} type="date" min="1930-01-01" max="2100-01-01" {...p} />
           : <input className="in" type={{ tel: 'tel', email: 'email', url: 'url' }[f.type] || 'text'} maxLength={f.max} placeholder={f.hint} {...p} />}
     {err && <span className="er" id={`${id}-${f.k}-e`}>{err}</span>}</div>;
 }
