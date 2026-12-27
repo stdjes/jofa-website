@@ -36,3 +36,5 @@ export function Dialog({ open, onClose, className, label, children }) {
   }, [open]);
   return <dialog ref={d} className={`dlg ${className}`} aria-label={label} onCancel={e => { e.preventDefault(); onClose(); }} onClick={e => { if (e.target.dataset.back) onClose(); }}>{(open || shown) && children}</dialog>;
 }
+// Opens a place in the phone's own maps app, or on the web.
+export const maps = place => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${place}, Delta State, Nigeria`);

@@ -27,7 +27,7 @@ test('search treats attacks as ordinary text', async () => {
 });
 test('a story title cannot break out of the page', async () => {
   db.prepare("UPDATE news SET title='</script><img src=x onerror=alert(1)>' WHERE id=1").run(); const t = (await get('/')).text;
-  assert.doesNotMatch(t, /<img src=x/); assert.equal(t.match(/<\/script>/g).length, 3);
+  assert.doesNotMatch(t, /<img src=x/); assert.equal(t.match(/<\/script>/g).length, 4); // two page scripts, the content, and the facts for search engines
 });
 test('private files cannot be reached', async () => {
   for (const p of ['/../package.json', '/..%2fpackage.json', '/%2e%2e/data/site.db', '/data/site.db', '/lib/app.js', '/seed/local.json', '/.git/config', '/.env', '/.vite/manifest.json', '/people/../../seed/local.json', '//evil.example/', '/teams/__proto__', '/constructor']) { const r = await get(p); assert.ok([400, 404].includes(r.status), p + ' ' + r.status); assert.doesNotMatch(r.text, /SQLite format|"dependencies"|import .* from/); }
@@ -48,4 +48,13 @@ test('the next training day is the soonest one still to finish, in Lagos time', 
   assert.deepEqual(sat.titles, ['A', 'B']); assert.equal(sat.date, 'Saturday 26 December'); assert.equal(sat.at, Date.parse('2026-12-26T07:00:00Z'));
   assert.equal(n('2026-12-26T08:15:00Z').date, 'Saturday 26 December', 'still on'); assert.equal(n('2026-12-26T08:31:00Z').date, 'Tuesday 29 December');
   assert.equal(n('2026-12-29T23:30:00Z').date, 'Saturday 2 January', 'after midnight in Lagos'); db.exec('DELETE FROM sessions'); assert.deepEqual(nextTraining(new Date()), []);
+});
+
+test('search engines are kept out of the test site, and shared links have a picture', async () => {
+  const r = await get('/robots.txt'); assert.equal(r.status, 200); assert.match(r.text, /Disallow: \//); const m = await get('/sitemap.xml'); assert.equal(m.status, 200); assert.match(m.headers['content-type'], /xml/); assert.match(m.text, /\/events<\/loc>/); assert.doesNotMatch(m.text, /admin/);
+  const w = await get('/site.webmanifest'); assert.match(w.headers['content-type'], /manifest\+json/); for (const i of JSON.parse(w.text).icons) assert.equal((await get(i.src)).status, 200); const t = (await get('/')).text; assert.match(t, /og:image" content="[^"]+share\.png/); assert.equal((await get('/img/share.png')).status, 200);
+});
+test('every match has its own page, and the wrong number gets none', async () => {
+  const id = db.prepare('SELECT id FROM matches LIMIT 1').get().id; assert.equal((await get('/matches/' + id)).status, 200); for (const x of ['999999', '0', 'x', '-1', '1%27', '9999999999']) assert.equal((await get('/matches/' + x)).status, 404, x);
+  const c = (await get('/matches.ics?match=' + db.prepare('SELECT id FROM matches WHERE jofa IS NULL LIMIT 1').get().id)).text; assert.equal(c.match(/BEGIN:VEVENT/g).length, 1);
 });

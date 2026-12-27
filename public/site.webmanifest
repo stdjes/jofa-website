@@ -1,0 +1,39 @@
+{
+ "name": "Johnny Football Academy",
+ "short_name": "JOFA",
+ "description": "Fixtures, training days, teams and news from Johnny Football Academy.",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#24231F",
+ "theme_color": "#24231F",
+ "lang": "en",
+ "icons": [
+  {
+   "src": "/img/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/img/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/img/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Fixtures",
+   "url": "/fixtures"
+  },
+  {
+   "name": "Training days",
+   "url": "/training"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 // The starting eleven on a pitch seen from above at an angle, with JOFA shirts from behind.
 import { css, Logo } from './tools.jsx';
-import { Crest, Ico } from './icons.jsx';
+import { Crest, Ico, Arrow } from './icons.jsx';
 import { Versus } from './art.jsx';
 import { numberOn } from '../lib/shirts.js';
 // The pitch wears the kit colours. The downloaded image uses the same ones.
@@ -30,8 +30,8 @@ function Scene({ kind, men, id }) {
     {s.strips.map((p, i) => <polygon key={i} points={p} fill={TURF.strip[i % 2]} />)}<polygon points={s.light} fill={`url(#${g})`} />
     <g className="lu-marks">{s.marks.map((p, i) => <polyline key={i} points={p} />)}</g>
     {s.goals.map((q, i) => <g key={i}><g className="lu-net">{q.net.map((p, j) => <polyline key={j} points={p} />)}</g><polyline className="lu-post" points={q.post} /></g>)}
-    {s.men.map(p => <ellipse key={p.name} className="lu-shade" cx={p.X + p.W * .1} cy={p.Y} rx={p.W * .42} ry={p.W * .15} />)}
-  </svg>{s.men.map((p, i) => <div className="jp" key={p.name} ref={css({ left: p.X / v.w * 100 + '%', top: p.Y / v.h * 100 + '%', width: p.W / v.w * 100 + '%', '--i': i })}><img src={`/img/j-${p.shirt}.webp`} alt={numberOn(p.shirt) ? `Number ${numberOn(p.shirt)}` : ''} width="400" height="440" /><b>{p.name}</b></div>)}</div>;
+    {s.men.map((p, i) => <ellipse key={i} className="lu-shade" cx={p.X + p.W * .1} cy={p.Y} rx={p.W * .42} ry={p.W * .15} />)}
+  </svg>{s.men.map((p, i) => <div className="jp" key={i} ref={css({ left: p.X / v.w * 100 + '%', top: p.Y / v.h * 100 + '%', width: p.W / v.w * 100 + '%', '--i': i })}><img src={`/img/j-${p.shirt}.webp`} alt={numberOn(p.shirt) ? `Number ${numberOn(p.shirt)}` : ''} width="400" height="440" />{p.name && <b>{p.name}</b>}</div>)}</div>;
 }
 export function LineUp({ m, id, home }) {
   const on = m.lineup.length > 0;
@@ -40,7 +40,7 @@ export function LineUp({ m, id, home }) {
     <div className="w"><img className="big1" src={m.face} alt="" loading="lazy" />
       {on && <><Scene kind="dk" men={m.lineup} id={id} /><Scene kind="mb" men={m.lineup} id={id} /></>}
       <div className="ttl">{!home && <div className="cs"><Logo on="light" /><Versus small /><Crest k={m.crest} /></div>}
-        <h2>{home ? m.score ? 'Last starting eleven' : `Next line-up${home === 'team' ? '' : ': ' + m.name}` : m.title.replaceAll('JOFA ', '')}</h2><p className="mut">{home ? `Against ${m.club}, ${m.score ? m.date : m.long}` : m.score ? `${m.score}, ${m.date}` : `${m.long}, ${m.time}`}</p>{!home && <p className="mut">{m.venue}</p>}
+        <h2>{home ? home === 'match' ? 'The line-up' : m.score ? 'Last starting eleven' : `Next line-up${home === 'team' ? '' : ': ' + m.name}` : m.title.replaceAll('JOFA ', '')}</h2><p className="mut">{home ? `Against ${m.club}, ${m.score ? m.date : m.long}` : m.score ? `${m.score}, ${m.date}` : `${m.long}, ${m.time}`}</p>{!home && <p className="mut">{m.venue}</p>}{!home && id === 'pop' && <a className="lu-more" href={`/matches/${m.id}`}>Match page<Arrow /></a>}
         {!on && (m.score ? <p className="lu-wait g">No line-up for this match</p> : <div className="lu-wait g go"><Ico n="ba" /><p>Line-up loading</p><i className="ldb" /></div>)}</div>
     </div></section>;
 }

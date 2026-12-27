@@ -340,3 +340,20 @@ html:not(.dark) .stage{--fg:#F5F1E4;--mut:#C9C3B2;--gl:linear-gradient(145deg,rg
 .ld .g .bar{width:96px;height:3px;background:var(--row);box-shadow:none;overflow:hidden}.ld .g .bar i{box-shadow:none;background:#FFD02E}html:not(.dark) .ld .g .bar i{background:#3A372F}
 /* Find your team: a dark card in dark mode, the same cream card as before in light mode */
 html:not(.dark) .slab.find-t{background:radial-gradient(900px 520px at 92% 0,rgba(255,221,84,.3),transparent),linear-gradient(180deg,#FBF9F1,#F1EDE0);box-shadow:inset 0 1px 0 #fff}
+/* Phone header: the crest is as tall as the buttons beside it */
+@media(max-width:800px){header .lg.cl{height:36px}}
+/* Announcement: one glass line under the menu bar, gone once the page moves */
+.nt{display:flex;align-items:center;justify-content:center;gap:12px;width:max-content;max-width:min(760px,100% - 32px);margin:10px auto 0;padding:10px 20px;border-radius:22px;font-weight:650;font-size:16px;line-height:1.3;color:#FFFBEE;background:#3A372F;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 26px -14px rgba(0,0,0,.5);transition:opacity .25s,translate .35s cubic-bezier(.16,1,.3,1),visibility 0s}.nt .arw{width:18px;flex:none;color:#FFDF3A}
+.low .nt{opacity:0;visibility:hidden;translate:0 -14px;transition:opacity .2s,translate .25s,visibility 0s .25s}.has-nt main{padding-top:var(--nt,54px)}
+@media(max-width:800px){.nt{font-size:15px;padding:9px 16px}}
+/* Trials and events */
+.evs{display:grid;gap:16px}.evs.two2{grid-template-columns:1fr 1fr}.ev{display:flex;gap:24px;padding:26px 28px;border-radius:30px;align-items:start}.ev .dd{flex:none}.ev h3{font-size:28px;line-height:1.1;margin:8px 0}.ev p+p{margin-top:12px}.ev-t{min-width:0}.dir{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;font-weight:650;text-decoration:underline;text-underline-offset:3px}.dir .ico{width:20px;flex:none}
+.fa a{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+/* Questions */
+.faq{display:grid;gap:12px;max-width:900px}.faq details{border-radius:24px;padding:0 24px}.faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:66px;padding:14px 0;cursor:pointer;list-style:none;font:800 21px/1.25 'Urbanist Variable'}.faq summary::-webkit-details-marker{display:none}.faq summary .arw{width:22px;flex:none;rotate:90deg;transition:rotate .3s cubic-bezier(.16,1,.3,1)}.faq [open] summary .arw{rotate:-90deg}.faq p{padding-bottom:20px;max-width:68ch}
+/* A team's record */
+.rec{margin-top:24px}.rec h2{margin-bottom:18px}.rec dl{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:0}.rec dd{margin:0;font-size:46px;line-height:1.1}.rec p{margin-top:18px}
+.lu-more{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:#FFF3B8;font-weight:700;text-decoration:underline;text-underline-offset:4px}.lu-more .arw{width:18px}
+.mm .sb.sb{grid-template-columns:repeat(4,1fr)}
+@media(max-width:800px){.evs.two2{grid-template-columns:1fr}.ev{padding:20px 18px;gap:16px;border-radius:24px}.ev h3{font-size:24px}.faq details{padding:0 18px}.faq summary{font-size:19px}.rec{margin-top:14px}.rec dl{gap:6px}.rec dd{font-size:32px}.rec dt{font-size:14px}}
+.ev .dd{width:78px;padding:12px 0;border-radius:18px;text-align:center;font-weight:650;line-height:1.15;background:var(--row);box-shadow:inset 0 0 0 1px var(--ln)}.ev .dd b{display:block;font:900 34px/1 'Urbanist Variable'}@media(max-width:800px){.ev .dd{width:62px;padding:10px 0}.ev .dd b{font-size:27px}}

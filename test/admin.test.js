@@ -117,6 +117,37 @@ test('the fixtures image gets only what the public site shows', async () => {
   const day = new Date(Date.now() + 3600e3).toISOString().slice(0, 16); for (const m of list) { assert.ok(!('lineup' in m)); const x = db.prepare('SELECT kickoff, jofa FROM matches WHERE id=?').get(m.id); assert.equal(x.jofa, null); assert.ok(x.kickoff >= day); }
   assert.equal((await api(people.Newsie, 'list', { of: 'matches' })).status, 403);
 });
+test('events, questions and the announcement bar reach the site only when they should', async () => {
+  const page = async p => (await ask(p)).text, day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10), ev = { title: 'Camp Alpha', kind: 'Camp', day: day(9), start: '09:00', finish: '12:00', place: 'Example Ground', ages: 'Ages 5 to 9', about: 'Bring water.', visible: true };
+  await join('Planner', ['events']); const e = await api(people.Planner, 'save', { kind: 'event', id: null, values: ev }); assert.equal(e.status, 200, e.text); assert.match(await page('/events'), /Camp Alpha/); assert.match((await ask('/events.ics')).text, /Camp Alpha/);
+  assert.equal((await api(people.Planner, 'save', { kind: 'event', id: e.o.id, values: { ...ev, visible: false } })).status, 200); assert.doesNotMatch(await page('/events'), /Camp Alpha/); assert.doesNotMatch((await ask('/events.ics')).text, /Camp Alpha/);
+  for (const bad of [{ title: '' }, { kind: 'Party' }, { day: '2027-02-30' }, { finish: '08:00' }, { place: '' }]) assert.equal((await api(people.Planner, 'save', { kind: 'event', id: null, values: { ...ev, ...bad } })).status, 422, JSON.stringify(bad));
+  assert.equal((await api(people.Planner, 'save', { kind: 'event', id: null, values: { ...ev, title: 'Gone Camp', day: day(-5) } })).status, 200); assert.doesNotMatch(await page('/events'), /Gone Camp/, 'past ones leave by themselves');
+  const d = await api(people.Planner, 'drop', { kind: 'event', id: e.o.id }); assert.equal(d.status, 200, d.text); assert.equal((await api(people.Planner, 'undo', { id: d.o.change })).status, 200); assert.ok(db.prepare('SELECT 1 FROM events WHERE id=?').get(e.o.id));
+  const n = { text: 'No training on Saturday', link: '/training', until: day(2), visible: true }; assert.equal((await api(main, 'save', { kind: 'notice', id: 1, values: n })).status, 200); assert.match(await page('/'), /No training on Saturday/);
+  assert.equal((await api(main, 'save', { kind: 'notice', id: 1, values: { ...n, link: 'https://evil.example' } })).status, 422); assert.notEqual((await api(main, 'drop', { kind: 'notice', id: 1 })).status, 200); assert.notEqual((await api(main, 'save', { kind: 'notice', id: null, values: n })).status, 200);
+  assert.equal((await api(main, 'save', { kind: 'notice', id: 1, values: { ...n, until: day(-2) } })).status, 200); assert.doesNotMatch(await page('/'), /No training on Saturday/, 'it ends by itself');
+  const q = await api(main, 'save', { kind: 'faq', id: null, values: { q: 'Is there <b>parking</b>?', a: 'Yes.', visible: true } }); assert.equal(q.status, 200, q.text); const j = await page('/join'); assert.match(j, /parking/); assert.doesNotMatch(j, /<b>parking/); assert.doesNotMatch(j, /Write what JOFA charges/);
+  assert.equal((await api(people.Planner, 'save', { kind: 'faq', id: q.o.id, values: { q: 'x', a: 'y', visible: true } })).status, 403);
+});
+test('the register stays private and takes only the right names', async () => {
+  await join('Marker', ['register']); const l = (await api(people.Marker, 'list', { of: 'register' })).o, mine = l.players.filter(p => p.team === 'elites').map(p => p.id), other = l.players.find(p => p.team !== 'elites').id, day = new Date(Date.now() + 36e5).toISOString().slice(0, 10), v = { team: 'elites', day, here: mine.slice(0, 2) };
+  const r = await api(people.Marker, 'save', { kind: 'register', id: null, values: v }); assert.equal(r.status, 200, r.text); for (const bad of [{ here: [other] }, { here: ['1'] }, { here: 'all' }, { day: '2099-01-01' }, {}]) assert.equal((await api(people.Marker, 'save', { kind: 'register', id: null, values: { ...v, ...bad } })).status, 422, JSON.stringify(bad));
+  assert.equal((await api(people.Marker, 'save', { kind: 'register', id: r.o.id, values: { ...v, here: mine.slice(0, 1) } })).status, 200); assert.equal((await api(people.Planner, 'list', { of: 'register' })).status, 403); assert.equal((await api(people.Marker, 'list', { of: 'players' })).status, 403);
+  assert.equal((await api(people.Marker, 'drop', { kind: 'register', id: r.o.id })).status, 200);
+});
+test('scorers show by first name, and a hidden player leaves old matches', async () => {
+  const id = (await api(main, 'save', { kind: 'match', id: null, values: { ...match, date: '2026-10-10' } })).o.id, l = (await api(main, 'list', { of: 'matches' })).o, [a, b] = l.scorers.filter(p => p.team === 'elites'), x = l.scorers.find(p => p.team !== 'elites'), put = values => api(main, 'save', { kind: 'score', id, values });
+  assert.equal((await put({ jofa: 3, theirs: 1, goals: [[a.id, 2], [b.id, 1]], best: b.id })).status, 200); let t = (await ask('/matches/' + id)).text; assert.ok(t.includes(a.name) && t.includes(b.name)); const last = db.prepare('SELECT last FROM players WHERE id=?').get(a.id).last; if (last) assert.ok(!t.includes(last));
+  for (const bad of [{ jofa: 1, goals: [[a.id, 2]] }, { goals: [[x.id, 1]] }, { goals: [[a.id, 0]] }, { goals: [[a.id, 1], [a.id, 1]] }, { goals: 'x' }, { best: x.id }]) assert.equal((await put({ jofa: 3, theirs: 1, goals: [], ...bad })).status, 422, JSON.stringify(bad));
+  db.prepare('UPDATE players SET visible=0 WHERE id=?').run(a.id); t = (await (await ask('/api/match?id=' + id)).o); assert.ok(!JSON.stringify(t.goals).includes(a.name)); assert.equal((await put({ jofa: 4, theirs: 1, goals: [[a.id, 2], [b.id, 1]], best: b.id })).status, 200, 'the score can still be corrected'); db.prepare('UPDATE players SET visible=1 WHERE id=?').run(a.id);
+  assert.equal((await api(main, 'save', { kind: 'match', id, values: { ...match, date: '2026-10-10', team: x.team } })).status, 200); assert.equal(db.prepare('SELECT goals FROM matches WHERE id=?').get(id).goals, '[]', 'another team does not keep these scorers');
+});
+test('notes on a form are locked in the database and shown to those who read forms', async () => {
+  const e = db.prepare('SELECT id FROM entries LIMIT 1').get(), r = await api(main, 'save', { kind: 'entry', id: e.id, values: { status: 'called', note: 'Coming on Saturday' } }); assert.equal(r.status, 200, r.text);
+  assert.ok(!Buffer.from(db.prepare('SELECT note FROM entries WHERE id=?').get(e.id).note).toString('latin1').includes('Saturday')); assert.ok(!JSON.stringify(db.prepare('SELECT * FROM changes').all()).includes('Coming on Saturday'));
+  assert.equal((await api(main, 'save', { kind: 'entry', id: e.id, values: { status: 'read' } })).status, 200); assert.equal((await api(main, 'list', { of: 'forms' })).o.rows.find(x => x.id === e.id).note, 'Coming on Saturday');
+});
 test('main admins give and take away, at once, and one always remains', async () => {
   reuse(main.id); await api(main, 'confirm', { code: codeFor(main.secret) });
   assert.equal((await api(main, 'allow', { id: main.id, main: false, perms: ['news'] })).status, 409); assert.equal((await api(main, 'allow', { id: main.id, main: true, active: false })).status, 409); assert.equal((await api(main, 'remove', { id: main.id })).status, 409);

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Ico, Crest, Arrow } from './icons.jsx';
 import { Pitch, Run, Trail, Ribbon, Versus } from './art.jsx';
-import { useTurn, Pips, Logo, Dialog, css, calm } from './tools.jsx';
+import { useTurn, Pips, Logo, Dialog, css, calm, maps, useSite } from './tools.jsx';
 import { LineUp } from './lineup.jsx';
 import { Shell } from './shell.jsx';
 
@@ -107,13 +107,17 @@ function Photos({ list }) {
   const [i, , box] = useTurn(5, 3200), cols = Array.from({ length: 5 }, (_, c) => Array.from({ length: 4 }, (_, r) => list[(c * 3 + r) % list.length])); if (!list.length) return null;
   return <section id="photos" className="slab lite"><div className="w"><div className="hd"><h2>Photos</h2><a className="btn o s" href="/photos">Open the gallery</a></div><a className="wall" ref={box} href="/photos" aria-label="Open the photo gallery">{cols.map((c, k) => <div key={k}>{c.map((p, r) => <img key={r} className={`${p.wide ? 'w1' : ''}${r === 1 && k === [1, 0, 2, 3, 4][i] ? ' z' : ''}`} src={p.file} alt="" loading="lazy" />)}</div>)}</a></div></section>;
 }
+export const EventCard = ({ e }) => <div className="g ev" data-e={e.id}><div className="dd"><b>{e.day}</b>{e.mon}</div><div className="ev-t"><span className="tg">{e.kind}</span><h3>{e.title}</h3><p className="mut">{e.long}, {e.time}{e.ages && <><br />{e.ages}</>}</p>{e.about && <p>{e.about}</p>}<a className="dir" href={maps(e.place)} rel="noopener"><Ico n="pin" />{e.place}</a></div></div>;
+const Soon = ({ list }) => list.length > 0 && <section id="events" className="slab coal"><div className="w"><div className="hd"><h2>Trials and events</h2><a className="btn o s" href="/events">See all</a></div><div className={`evs${list.length > 1 ? ' two2' : ''}`}>{list.map(e => <EventCard key={e.id} e={e} />)}</div></div></section>;
 export const Join = ({ teams }) => <section id="join" className="js"><div className="w"><div className="jn"><Pitch c="p-join" /><div className="tx"><h2>Your first session starts here</h2><p>Pick a team. You'll see its coach, training days and its own form to join.</p><a className="btn k" href="/join">Help me choose</a></div><div className="cl2"><img src="/people/group.webp" alt="" loading="lazy" /></div><div className="f gw"><b>Choose a team</b>{teams.map(t => <a className="pk" key={t.slug} href={`/teams/${t.slug}#form`}>{t.name}<span>{t.ages}</span></a>)}</div></div></div></section>;
 
+// Opens WhatsApp once the academy has added its number; until then, the contact page.
+function Fab() { const n = useSite().whatsapp.replace(/\D/g, ''); return <a className="fab gy" href={n ? 'https://wa.me/' + n : '/contact'} rel="noopener" aria-label={n ? 'Message JOFA on WhatsApp' : 'Contact JOFA'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 20l1.3-4A8.500 8.500 0 1 1 8.500 19z" /></svg></a>; }
 export function Home({ data: d }) {
   const next = d.fixtures.find(x => x.lineup.length);
   return <Shell teams={d.teams} at="/">{open => <>
     <Hero d={d} open={open} /><section className="slab lite fxs"><Pitch c="p-fix" /><div className="w ben"><Fixtures d={d} open={open} /><Training week={d.week} next={d.next} start={d.now} /></div></section>
-    {next && <LineUp m={next} id="home" home />}<Teams teams={d.teams} /><Sempres m={d.fixtures.find(x => x.team === 'sempres')} open={open} /><News list={d.news} /><Watch list={d.clips} /><Photos list={d.photos} /><Join teams={d.teams} />
-    <a className="fab gy" href="/contact" aria-label="Contact JOFA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 20l1.3-4A8.500 8.500 0 1 1 8.500 19z" /></svg></a></>}</Shell>;
+    {next && <LineUp m={next} id="home" home />}<Soon list={d.events} /><Teams teams={d.teams} /><Sempres m={d.fixtures.find(x => x.team === 'sempres')} open={open} /><News list={d.news} /><Watch list={d.clips} /><Photos list={d.photos} /><Join teams={d.teams} />
+    <Fab /></>}</Shell>;
 }
 export const Plain = ({ view }) => <Shell teams={view.data.teams}><div className="soon"><Trail /><div className="w"><h1>{view.title}</h1><p>That page is not here. It may have moved, or the address has a typing mistake.</p><a className="btn" href="/">Back to the homepage</a></div></div></Shell>;

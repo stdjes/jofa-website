@@ -19,3 +19,19 @@ export function seed(db) {
   for (const { team: t, club: k, lineup = [], ...m } of c.matches) { const [id] = put('matches', [{ team_id: team[t], club_id: club[k], ...m }]); put('lineup', lineup.map(([name, shirt, x, y]) => ({ match_id: id, name, shirt, x, y }))); }
   put('sessions', c.sessions); put('partners', (c.partners || []).map((x, i) => ({ ...x, sort: i }))); put('news', c.news.map(n => ({ ...n, facts: JSON.stringify(n.facts || []) }))); put('clips', c.clips.map((x, i) => ({ ...x, sort: i }))); put('photos', c.photos.map((x, i) => ({ ...x, sort: i })));
 }
+// The first questions use only what the website already says. The one about cost waits, hidden, for the academy's own answer.
+const FAQS = [
+  ['What age can a child start?', 'From age five. The Starters are for ages 5 to 12, and the other teams follow by age.'],
+  ['Does my child need to have played before?', 'No. New players are welcome. The coach talks with you first, then arranges a first session.'],
+  ['Can girls join?', "Yes. Sempres is our girls' team, with its own squad, training days and fixtures."],
+  ['What should a player bring to training?', 'Boots, long socks, shin pads and a full bottle of water with their name on it. Wear JOFA kit or a plain black top.'],
+  ['Who fills in the form?', 'A parent or guardian fills it in for any player under 18.'],
+  ['Will photos of my child be on the website?', "Only if you agree. It is a separate choice on the form, and saying no does not affect your child's place. Young players are shown by first name only."],
+  ['What does it cost?', 'Write what JOFA charges here, then turn on "Show on the website".', 0],
+];
+export function seedExtras(db) {
+  FAQS.forEach(([q, a, visible = 1], i) => db.prepare('INSERT INTO faqs(q, a, visible, sort) VALUES(?,?,?,?)').run(q, a, visible, i));
+  const add = db.prepare('INSERT INTO events(title, kind, day, start, finish, place, ages, about, sample) VALUES(?,?,?,?,?,?,?,?,1)'); // samples never show on the live site
+  add.run('Open trial day', 'Trial day', '2027-01-23', '09:00', '12:00', 'St. Mulumba Field', 'Ages 9 to 15', 'Come and train with our coaches. Bring boots, shin pads and water, and a parent or guardian.');
+  add.run('Half-term football camp', 'Camp', '2027-02-18', '09:00', '13:00', 'St. Mulumba Field', 'Ages 5 to 12', 'Three mornings of small games and skills for young players.');
+}
