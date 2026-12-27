@@ -81,6 +81,8 @@ export function Shell({ teams, at, children }) {
   const popup = async id => { try { const r = await fetch('/api/match?id=' + id); if (r.ok) show(await r.json()); } catch { /* the search stays usable */ } };
   const look = () => { setMenu(false); setFind(true); };
   useEffect(() => { const k = e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !document.querySelector('dialog[open]')) { e.preventDefault(); look(); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
+  // The phone's Back button can bring a page back exactly as it was left. Close whatever was open.
+  useEffect(() => { const b = e => { if (e.persisted) { setMenu(false); setFind(false); setMatch(false); } }; addEventListener('pageshow', b); return () => removeEventListener('pageshow', b); }, []);
   const note = useSite().notice;
   return <div className={`${menu ? 'm-open' : ''}${note ? ' has-nt' : ''}`}><a className="skip" href="#main">Skip to content</a><div className="amb" aria-hidden="true"><i /><i /></div><div className="scrim" />
     <Header at={at} teams={teams} find={look} menu={menu} setMenu={setMenu} /><PhoneMenu teams={teams} find={look} open={menu} close={() => setMenu(false)} />

@@ -39,3 +39,5 @@ thead{display:none}table,tbody{display:block}tr{display:grid;grid-template-colum
 .q-register i{background:#6A3FA0}.q-events i{background:#A3195B}
 .gls{display:grid;gap:8px;margin-bottom:10px}.gls>div{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:8px}.gls .btn{min-width:46px;justify-content:center;padding:0 12px}.gls strong{min-width:26px;text-align:center;font-size:19px}
 .pr2{width:100%;border-collapse:collapse}.nte{margin:16px 0}.nte .btn{margin-top:10px}
+@media(max-width:800px){main .sg button,main .fsel button,main .bar button,main .ch button{min-height:44px}main .lnk{min-height:44px;padding:0 4px}}
+@media(max-width:800px){.tw{top:calc(10px + env(safe-area-inset-top));bottom:auto}}
