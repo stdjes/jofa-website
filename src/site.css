@@ -310,3 +310,15 @@ html .btn.o.yt.yt.yt{background:#D90B0B;color:#fff;border-color:transparent;box-
 html:not(.dark) .stage{--fg:#F5F1E4;--mut:#C9C3B2;--gl:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.06));--gb:rgba(255,255,255,.2);--gs:0 20px 50px -26px rgba(0,0,0,.6)}
 .stage .lu-wait{display:inline-block;width:auto;padding:12px 20px;border-radius:18px;font:750 18px/1.3 'Urbanist Variable';color:#FFF3B8}.fr .lu.off{opacity:.8}
 .lup .stage .ttl .mut{color:#EFEADB}
+
+/* A line-up the coach has not picked yet: a rolling ball and a bar that keeps running */
+.stage .lu-wait.go{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px 12px;width:min(270px,100%);padding:16px 20px 18px}
+.lu-wait.go svg{width:30px;height:30px;color:#FFDF3A;animation:roll 1.8s linear infinite}.lu-wait .ldb{grid-column:1/-1;height:6px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.18)}
+.lu-wait .ldb:before{content:"";display:block;width:42%;height:100%;border-radius:9px;background:linear-gradient(90deg,#F5C51C,#FFF0A0);box-shadow:0 0 14px rgba(255,214,48,.7);animation:run 1.8s cubic-bezier(.45,.05,.35,1) infinite}
+.fr .lu.off svg{animation:roll 2.4s linear infinite}@keyframes roll{to{rotate:360deg}}@keyframes run{from{transform:translateX(-105%)}to{transform:translateX(245%)}}
+@media(max-width:800px){.lup .stage.none .big1{height:min(60%,100% - 306px)}}.lup .stage.none .big1{bottom:-32px}
+/* Close buttons: slim clear glass, with a tap area larger than they look */
+:is(.lup,.vp-in,.pho) .x.x{width:40px;height:40px;right:18px;top:18px;color:#FFFBEE;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);box-shadow:none;backdrop-filter:blur(14px);transition:background .25s,rotate .35s cubic-bezier(.16,1,.3,1)}
+:is(.lup,.vp-in,.pho) .x.x svg{width:17px;height:17px;stroke-width:2.2}:is(.lup,.vp-in,.pho) .x.x:after{content:"";position:absolute;inset:-7px;border-radius:50%}
+@media(hover:hover){:is(.lup,.vp-in,.pho) .x.x:hover{background:rgba(255,255,255,.24);rotate:90deg}}
+:is(.lup,.vp-in,.pho) .x.x{position:absolute;display:grid;place-items:center;border-radius:50%;z-index:9}:is(.lup,.vp-in,.pho) .x.x svg{fill:none;stroke:currentColor;stroke-linecap:round}.pho .x.x{top:calc(18px + env(safe-area-inset-top));right:calc(18px + env(safe-area-inset-right))}

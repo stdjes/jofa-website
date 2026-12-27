@@ -1,6 +1,6 @@
 // The starting eleven on a pitch seen from above at an angle, with JOFA shirts from behind.
 import { css, Logo } from './tools.jsx';
-import { Crest } from './icons.jsx';
+import { Crest, Ico } from './icons.jsx';
 import { Versus } from './art.jsx';
 import { numberOn } from '../lib/shirts.js';
 // The pitch wears the kit colours. The downloaded image uses the same ones.
@@ -41,6 +41,6 @@ export function LineUp({ m, id, home }) {
       {on && <><Scene kind="dk" men={m.lineup} id={id} /><Scene kind="mb" men={m.lineup} id={id} /></>}
       <div className="ttl">{!home && <div className="cs"><Logo on="light" /><Versus small /><Crest k={m.crest} /></div>}
         <h2>{home ? m.score ? 'Last starting eleven' : `Next line-up${home === 'team' ? '' : ': ' + m.name}` : m.title.replaceAll('JOFA ', '')}</h2><p className="mut">{home ? `Against ${m.club}, ${m.score ? m.date : m.long}` : m.score ? `${m.score}, ${m.date}` : `${m.long}, ${m.time}`}</p>{!home && <p className="mut">{m.venue}</p>}
-        {!on && <p className="lu-wait g">{m.score ? 'No line-up for this match' : 'Awaiting line-up'}</p>}</div>
+        {!on && (m.score ? <p className="lu-wait g">No line-up for this match</p> : <div className="lu-wait g go"><Ico n="ba" /><p>Line-up loading</p><i className="ldb" /></div>)}</div>
     </div></section>;
 }
