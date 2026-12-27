@@ -1,13 +1,13 @@
 // Small movements that answer what a visitor does: a press, a filter, a longer list. Nothing here runs by itself.
 import { calm } from './tools.jsx';
-const OUT = 'cubic-bezier(.16,1,.3,1)', SMALL = '.btn,.tb a,.tabs button,.days button,.tbs button,.x,.nxt,.tog,.burger,.sbt,.fab', CARD = '.fr,.t,.sr,.r5>div,.c3,.cts>a', LIST = '.fr,.r5>div,.sr,.ld1,.sh';
+const OUT = 'cubic-bezier(.16,1,.3,1)', SMALL = '.btn,.tb a,.tabs button,.days button,.tbs button,.x,.nxt,.tog,.burger,.sbt,.fab', LIST = '.fr,.r5>div,.sr,.ld1,.sh';
 const seen = e => { const r = e.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; };
 function press(e) {
-  const small = e.target.closest?.(SMALL), el = small || e.target.closest?.(CARD); if (!el || el.disabled) return;
-  el.animate([{ scale: 1 }, { scale: small ? .93 : .98, offset: .35 }, { scale: 1 }], { duration: small ? 340 : 420, easing: 'ease-out' });
+  const el = e.target.closest?.(SMALL); if (!el || el.disabled) return;
+  el.animate([{ scale: 1 }, { scale: .95, offset: .35 }, { scale: 1 }], { duration: 300, easing: 'ease-out' });
 }
 const after = f => requestAnimationFrame(() => requestAnimationFrame(f));
-const arrive = list => list.filter(seen).slice(0, 14).forEach((e, i) => e.animate([{ opacity: 0, translate: '0 16px' }, { opacity: 1, translate: '0 0' }], { duration: 460, delay: i * 45, easing: OUT, fill: 'backwards' }));
+const arrive = list => list.filter(seen).forEach(e => e.animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 350, easing: OUT }));
 function click(e) {
   const b = e.target.closest?.('.tabs button,.days button'), more = !b && e.target.closest?.('.mid1 button'); if (!b && !more) return;
   const scope = (b || more).closest('.pn,section'), had = new Set(scope.querySelectorAll(LIST));
