@@ -41,11 +41,13 @@ function Today({ next, start }) {
   const gap = dayOf(n.at) - dayOf(now);
   return <a className="c3 gy" href="#training"><div className="ic"><Ico n="ca" /></div><div><b>{n.at <= now ? 'Training now' : gap === 0 ? 'Training today' : gap === 1 ? 'Training tomorrow' : `Next training, ${n.date.split(' ')[0]}`}</b><br />{names(n.titles)}, {n.time}</div></a>;
 }
+// Each digit is keyed by its place and value, so only a digit that changes is drawn again and moves.
+const digits = s => [...s].map((c, i) => <i key={`${s.length - i}:${c}`}>{c}</i>);
 export function NextTraining({ next, start }) {
   const now = useNow(start, 1000), n = next.find(x => x.end > now); if (!n) return null;
   const left = Math.max(0, Math.ceil((n.at - now) / 1000)), parts = [[Math.floor(left / 86400), 'day'], [Math.floor(left / 3600) % 24, 'hour'], [Math.floor(left / 60) % 60, 'min'], [left % 60, 'sec']];
   return <div className="nx"><div><span className="nx-l">{n.at <= now ? 'Training now' : 'Next training day'}</span><h3>{n.date}</h3><div className="mut">{names(n.titles)}, {n.time}{n.place && `, ${n.place}`}</div></div>
-    {n.at > now && <div className="nx-c" role="timer" aria-label={`Starts in ${parts.slice(0, 3).map(([v, u]) => `${v} ${u}${v === 1 ? '' : 's'}`).join(', ')}`}>{parts.map(([v, u]) => <span key={u} aria-hidden="true"><b key={u === 'sec' ? v : u}>{u === 'sec' ? String(v).padStart(2, '0') : v}</b>{u}{v === 1 ? '' : 's'}</span>)}</div>}</div>;
+    {n.at > now && <div className="nx-c" role="timer" aria-label={`Starts in ${parts.slice(0, 3).map(([v, u]) => `${v} ${u}${v === 1 ? '' : 's'}`).join(', ')}`}>{parts.map(([v, u]) => <span key={u} aria-hidden="true"><b>{digits(u === 'sec' ? String(v).padStart(2, '0') : String(v))}</b>{u}{v === 1 ? '' : 's'}</span>)}</div>}</div>;
 }
 const Hero = ({ d, open }) => <div className="hero"><div className="halo" /><Ribbon /><Trail /><div className="plw"><img className="pl" src="/people/hero-cut.webp" alt="" width="760" height="1069" fetchPriority="high" /></div>
   <div className="w"><div className="txt"><h1>We color football</h1><p>Training and matches for boys and girls from age five, in Okpanam, Delta State.</p><div className="bt"><a className="btn run" href="/join">Join JOFA</a><a className="btn o" href="/fixtures">See fixtures</a></div></div>
@@ -89,7 +91,7 @@ export function Watch({ list }) {
   useEffect(() => { const a = new IntersectionObserver(e => e[0].isIntersecting && setNear(true), { rootMargin: '600px' }), b = new IntersectionObserver(e => setRun(e[0].isIntersecting && !calm()), { threshold: .35 }); a.observe(box.current); b.observe(box.current); return () => { a.disconnect(); b.disconnect(); }; }, []);
   useEffect(() => { vids.current.forEach((v, k) => { if (!v) return; if (k === i && run && !play && near) { if (last.current !== i || v.currentTime > 5) v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); }); last.current = i; }, [i, run, play, near]);
   if (!n) return null;
-  return <section id="watch" className="slab coal"><Pitch c="p-watch" /><div className="w"><div className="hd"><h2>Watch</h2><a className="btn o s" href="https://www.youtube.com/@JohnnyFootballAcademyTV" rel="noopener">JOFA on YouTube</a></div>
+  return <section id="watch" className="slab coal"><Pitch c="p-watch" /><div className="w"><div className="hd"><h2>Watch</h2><a className="btn o s yt" href="https://www.youtube.com/@JohnnyFootballAcademyTV" rel="noopener"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#fff" /><path d="M11.2 5.700v8.600l7.400-4.300z" fill="#D90B0B" /></svg>JOFA on YouTube</a></div>
     <div className="fan" ref={box} role="group" aria-label="JOFA videos">{list.map((c, k) => { const p = (k - i + n) % n, mid = !p, spot = n === 5 ? SPOT[p] : p === 0 ? 'c0' : p === 1 ? 'b1' : p === n - 1 ? 'a1' : p < n / 2 ? 'b2' : 'a2';
       return <div className={`fc1 ${spot}`} key={c.file}><img src={c.cover} alt="" loading="lazy" />{near && <video ref={v => { vids.current[k] = v; }} src={c.file} muted playsInline preload={mid || p === 1 ? 'auto' : 'none'} aria-hidden="true" tabIndex="-1" className={mid && run ? 'on' : ''} />}
         {mid && <svg className="rg" viewBox="0 0 316 540" preserveAspectRatio="none" aria-hidden="true"><rect x="4" y="4" width="308" height="532" rx="31" /><rect key={i} className={`rg-run${run && !play ? '' : ' wait'}`} x="4" y="4" width="308" height="532" rx="31" pathLength="100" onAnimationEnd={() => step(1)} /></svg>}

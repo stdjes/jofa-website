@@ -195,7 +195,7 @@ table.wk{display:block}.wk thead{display:none}.wk tbody{margin:0;gap:18px}.wk tr
 @media(max-width:800px){.elx.kit{background:linear-gradient(180deg,#2B3A80,#1E2A5E 280px,#1E2A5E 60%,#161F4A)}.elx.kit .tx:before{background:linear-gradient(transparent,#1E2A5E 70%)}}
 /* the seconds tick; on the home page the four boxes sit under the words */
 #training .nx{flex-direction:column;align-items:stretch;gap:14px}#training .nx-c span{flex:1}.nx-c span{overflow:hidden}
-@media(prefers-reduced-motion:no-preference){.nx-c span:last-child b{animation:tick .28s cubic-bezier(.16,1,.3,1)}}@keyframes tick{from{opacity:.2;translate:0 -9px}}
+@media(prefers-reduced-motion:no-preference){.nx-c i{animation:tick .28s cubic-bezier(.16,1,.3,1)}}@keyframes tick{from{opacity:.2;translate:0 -9px}}
 /* the four boxes share whatever width there is, so they never spill out on a narrow phone */
 @media(max-width:1250px){.nx-c{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.nx-c span{min-width:0}}
 #training .nx-c{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#training .nx-c span{min-width:0}
@@ -287,3 +287,19 @@ html:not(.dark) .c2 .rl+.rl{opacity:1}html:not(.dark) .c2 .rl+.rl+.rl{opacity:.8
 html:not(.dark) .tog i:first-child{box-shadow:0 4px 10px -4px rgba(50,45,28,.6)}
 html:not(.dark) .nx-c span{background:linear-gradient(180deg,#4B483F,#33312A)}
 html:not(.dark) .fnd .bx3{background:linear-gradient(165deg,#FDFCF8,#EFECE2);box-shadow:0 0 0 1px rgba(255,255,255,.6),0 60px 120px -30px rgba(0,0,0,.7)}html:not(.dark) .fnd .q .x{background:#E2DED1}
+
+/* Text sizes follow the width of their own card, and nothing may leave its card */
+.pn,.pn>*,.fo>*,.day-in,.ss>*{min-width:0}.nx,.days,.day-in{container-type:inline-size}
+.nx>*{min-width:0}.nx-c i{display:inline-block;font-style:normal}.nx h3{font-size:clamp(17px,6.4cqi,24px)}.nx .mut{font-size:clamp(13px,4.4cqi,15.5px)}
+.nx .nx-c b{font-size:clamp(18px,7.6cqi,30px)}.nx .nx-c span{height:clamp(50px,18cqi,72px);font-size:clamp(10.5px,3.6cqi,13.5px)}
+.days button{font-size:clamp(10px,3.7cqi,15px);padding:clamp(7px,2.9cqi,13px) 0}.days b{font-size:clamp(13px,5.5cqi,23px)}
+.ss{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(8px,3.6cqi,16px);padding:clamp(9px,3.4cqi,14px)}
+.ss .ic{width:clamp(36px,14cqi,54px);height:clamp(36px,14cqi,54px);border-radius:clamp(11px,4.4cqi,17px)}.ss .ic svg{max-width:52%}
+.ss h3{font-size:clamp(15px,5.6cqi,22px)}.ss b{font-size:clamp(13.5px,4.6cqi,17px)}.ss .mut{font-size:clamp(12.5px,4.3cqi,17px)}.ss>div:last-child .mut{white-space:normal}
+.ss>div:nth-child(2):last-child{margin:0;text-align:left;grid-column:2/-1}
+@container (max-width:225px){.ss .ic{display:none}.ss{grid-template-columns:minmax(0,1fr) auto}.ss>div:nth-child(2):last-child{grid-column:1/-1}}
+p,h1,h2,h3{overflow-wrap:break-word}
+.hd .btn{flex:none}@media(max-width:480px){.hd{flex-wrap:wrap;gap:12px 16px}}
+/* YouTube's own red, with its white play sign */
+html .btn.o.yt.yt.yt{background:#D90B0B;color:#fff;border-color:transparent;box-shadow:0 12px 24px -12px rgba(190,10,10,.75)}html .btn.o.yt.yt.yt:hover{background:#BF0808}.yt svg{width:25px;flex:none}
+.p3s{max-width:100%;justify-content:center}.p3s img{min-width:0;flex:0 1 auto;height:auto;object-fit:contain}
