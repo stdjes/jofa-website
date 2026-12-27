@@ -59,3 +59,11 @@ test('calendar files are well formed and cannot be broken by a name', async () =
   assert.match(r.headers['content-type'], /text\/calendar/); assert.match(r.text, /DTSTART:20990101T150000Z\r\n/); assert.doesNotMatch(r.text, /\r\nX-BAD/); assert.match(r.text, /a\\, b/); for (const l of r.text.split('\r\n')) assert.ok(Buffer.byteLength(l) <= 75, l);
   assert.match((await ask('/training.ics')).text, /RRULE:FREQ=WEEKLY/);
 });
+
+test('the theme follows the device unless the visitor chose the other one', async () => {
+  const vm = await import('node:vm'), r = await ask('/theme.js'), html = (await ask('/')).text; assert.equal(r.status, 200); assert.match(r.headers['content-type'], /javascript/);
+  assert.ok(html.indexOf('name="theme-color"') < html.indexOf('src="/theme.js"') && html.indexOf('src="/theme.js"') < html.indexOf('rel="stylesheet"'), 'it runs before the page is drawn');
+  const run = (cookie, matches) => { let dark, change; const device = { matches, addEventListener: (_, f) => { change = f; } }, meta = {}; vm.runInNewContext(r.text, { document: { cookie, documentElement: { classList: { toggle: (_, on) => { dark = on; } } }, querySelector: () => meta }, matchMedia: () => device, dispatchEvent() {}, Event: class {} }); const first = dark; device.matches = !matches; change(); return [first, dark]; };
+  assert.deepEqual(run('', true), [true, false]); assert.deepEqual(run('', false), [false, true]);
+  assert.deepEqual(run('a=1; jofa-theme=light', true), [false, false]); assert.deepEqual(run('jofa-theme=dark', false), [true, true]);
+});

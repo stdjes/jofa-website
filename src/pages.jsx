@@ -113,7 +113,7 @@ const PrivacyPage = ({ data: d, at }) => { const c = useSite(); return <Shell te
   <h2>How we protect it</h2><p>Form answers are encrypted before they are stored. Only JOFA staff who need them may see them.</p>
   <h2>Children</h2><p>A parent or guardian must fill in the form for a player under 18. We show young players by first name only. Permission to use photos is a separate choice, and saying no does not affect a player's place.</p>
   <h2>How long we keep it</h2><p>We keep a player's details while they train with us. You can ask us to delete them at any time.</p>
-  <h2>Cookies</h2><p>This site stores one small setting: whether you chose the light or dark theme. We do not use tracking or advertising cookies.</p>
+  <h2>Cookies</h2><p>The site follows your device's light or dark setting. If you switch to the other one, it stores that one small choice. We do not use tracking or advertising cookies.</p>
   <h2>Your rights</h2><p>Under the Nigeria Data Protection Act you can ask to see, correct or delete your details. Call {c.phone} or email <a href={'mailto:' + c.email}>{c.email}</a>. If you are not happy with our answer, you can complain to the Nigeria Data Protection Commission.</p></div></div></section></Shell>; };
 
 export const PAGES = { fixtures: FixturesPage, training: TrainingPage, team: TeamPage, join: JoinPage, people: PeoplePage, news: NewsPage, story: StoryPage, partners: PartnersPage, about: AboutPage, photos: PhotosPage, volunteer: VolunteerPage, contact: ContactPage, privacy: PrivacyPage };

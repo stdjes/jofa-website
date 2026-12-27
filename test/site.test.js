@@ -27,7 +27,7 @@ test('search treats attacks as ordinary text', async () => {
 });
 test('a story title cannot break out of the page', async () => {
   db.prepare("UPDATE news SET title='</script><img src=x onerror=alert(1)>' WHERE id=1").run(); const t = (await get('/')).text;
-  assert.doesNotMatch(t, /<img src=x/); assert.equal(t.match(/<\/script>/g).length, 2);
+  assert.doesNotMatch(t, /<img src=x/); assert.equal(t.match(/<\/script>/g).length, 3);
 });
 test('private files cannot be reached', async () => {
   for (const p of ['/../package.json', '/..%2fpackage.json', '/%2e%2e/data/site.db', '/data/site.db', '/lib/app.js', '/seed/local.json', '/.git/config', '/.env', '/.vite/manifest.json', '/people/../../seed/local.json', '//evil.example/', '/teams/__proto__', '/constructor']) { const r = await get(p); assert.ok([400, 404].includes(r.status), p + ' ' + r.status); assert.doesNotMatch(r.text, /SQLite format|"dependencies"|import .* from/); }
