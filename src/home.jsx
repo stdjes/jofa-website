@@ -70,7 +70,7 @@ export const Tiles = ({ teams, on, form }) => <div className="tms">{teams.map(t 
 const Teams = ({ teams }) => <section id="teams" className="slab lite"><Pitch c="p-teams" /><div className="w"><div className="hd col"><div><h2>Find your team</h2><p className="mut">Open a team to see its coach, fixtures and form to join.</p></div><a className="btn o s" href="/join">Help me choose</a></div>
   <Tiles teams={teams} /></div></section>;
 function Sempres({ m, open }) {
-  return <section id="sempres" className="slab kit elx"><Run c="r-sempres" /><div className="cut"><img src="/people/sempres-cut.webp" alt="" loading="lazy" /></div><div className="w"><div className="tx"><h2>JOFA <em>Sempres</em></h2><p>Our girls' team, with its own squad, training days and fixtures. New players are welcome.</p><a className="btn k" href="/teams/sempres">See the Sempres page</a></div>
+  return <section id="sempres" className="slab kit elx"><Run c="r-sempres" /><div className="cut"><img src="/people/sempres-ball-cut.webp" alt="" loading="lazy" /></div><div className="w"><div className="tx"><h2>JOFA <em>Sempres</em></h2><p>Our girls' team, with its own squad, training days and fixtures. New players are welcome.</p><a className="btn k" href="/teams/sempres">See the Sempres page</a></div>
     {m && <div className="f gw"><div className="cs"><Logo on="dark" /><Versus small /><Crest k={m.crest} /></div><b>Next match</b><div className="big">Sempres v {m.club.replace(/ FC$/, '')}</div><span className="mut">{m.long}, {m.time}</span><button type="button" className="hit" aria-label={`Match details, ${m.title}`} onClick={() => open(m)} /></div>}</div></section>;
 }
 export function NewsBlock({ list }) {
