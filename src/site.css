@@ -264,10 +264,12 @@ html:not(.dark),html:not(.dark) .lite{--bg:#F3F1EA;--mut:#5E594C;--ln:rgba(60,54
 html:not(.dark) .btn.k:not(.kit *){background:var(--act);color:var(--acf)}
 html:not(.dark) .btn.o{background:#fff;color:#2B2923;border:1.5px solid #6B6658;box-shadow:0 10px 22px -14px rgba(50,45,28,.55)}
 html:not(.dark) .btn.o:hover{background:#ECE9DF}
-html:not(.dark) :is(.btn.run,.tb .j){background:#45423A;color:#FFFBEE}
-html:not(.dark) .btn.run.run:not(.o):not(.k):after,html:not(.dark) .tb .j:after{background:radial-gradient(circle at 36% 46%,rgba(158,151,131,.8),rgba(140,133,114,.45) 11%,rgba(120,114,97,.16) 22%,rgba(110,104,88,0) 34%),radial-gradient(circle at 70% 58%,rgba(136,129,111,.7),rgba(120,114,97,.35) 11%,rgba(110,104,88,0) 30%)}
-html:not(.dark) .btn.run:before,html:not(.dark) .tb .j:before{background:radial-gradient(circle at 60% 40%,rgba(38,36,30,.9),rgba(40,38,32,.5) 12%,rgba(44,42,35,0) 33%),radial-gradient(circle at 34% 62%,rgba(126,120,102,.6),rgba(110,104,88,.25) 13%,rgba(100,95,80,0) 32%)}
-html:not(.dark) .tb .j{box-shadow:0 14px 26px -10px rgba(50,45,28,.75)}html:not(.dark) .tb a[aria-current] svg{color:#2B2923;stroke-width:2.6}html:not(.dark) .tb a:not([aria-current],.j){color:#5E594C}
+html:not(.dark) .btn.run{background:#45423A;color:#FFFBEE}
+html:not(.dark) .btn.run.run:not(.o):not(.k):after{background:radial-gradient(circle at 36% 46%,rgba(158,151,131,.8),rgba(140,133,114,.45) 11%,rgba(120,114,97,.16) 22%,rgba(110,104,88,0) 34%),radial-gradient(circle at 70% 58%,rgba(136,129,111,.7),rgba(120,114,97,.35) 11%,rgba(110,104,88,0) 30%)}
+html:not(.dark) .btn.run:before{background:radial-gradient(circle at 60% 40%,rgba(38,36,30,.9),rgba(40,38,32,.5) 12%,rgba(44,42,35,0) 33%),radial-gradient(circle at 34% 62%,rgba(126,120,102,.6),rgba(110,104,88,.25) 13%,rgba(100,95,80,0) 32%)}
+/* The phone's bottom menu is dark in both modes, with the yellow Join button */
+html:not(.dark) .tb{background:linear-gradient(145deg,rgba(74,71,61,.96),rgba(50,48,41,.95));border-color:rgba(255,255,255,.16);box-shadow:0 18px 40px -14px rgba(50,45,28,.6),inset 0 1px 0 rgba(255,255,255,.16);color:#F5F1E4}
+html:not(.dark) .tb .j{color:#2B2616;box-shadow:0 14px 30px -8px rgba(255,208,40,.55)}html:not(.dark) .tb a[aria-current]{color:#FFE679}html:not(.dark) .tb a[aria-current] svg{color:#FFDF3A}
 html:not(.dark) .fab{box-shadow:var(--acs);border-color:transparent}
 html:not(.dark) .ic{background:linear-gradient(180deg,#726D5F,#58544A);color:#FFFBEE;box-shadow:0 10px 20px -12px rgba(50,45,28,.6)}
 html:not(.dark) .c3{background:linear-gradient(145deg,#555146,#3B3830);border-color:transparent;color:#FFFBEE;--mut:#D9D4C4}html:not(.dark) .c3 .ic{background:rgba(255,255,255,.16);box-shadow:none}
