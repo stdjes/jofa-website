@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Ico, Crest, Arrow, Chev } from './icons.jsx';
 import { Dialog, Logo, useSite, tel } from './tools.jsx';
 import { LineUp } from './lineup.jsx';
+import { spread } from './lively.js';
+import { flushSync } from 'react-dom';
 const FIX = [['ba', 'Fixtures', 'Who we play next', '/fixtures'], ['nw', 'Results', 'Scores and reports', '/fixtures#results'], ['ca', 'Training days', 'The weekly timetable', '/training']];
 const ABOUT = [['sta', 'Our story', 'Mission, vision and founder', '/about'], ['eye', 'Photos', 'Matches, training and events', '/photos'], ['med', 'Volunteer', 'Coach, scout or medical help', '/volunteer'], ['tel', 'Contact', 'Call, email or visit', '/contact']];
 
@@ -16,7 +18,7 @@ export function Theme() {
   const [light, set] = useState(null);
   useEffect(() => { const see = () => set(!document.documentElement.classList.contains('dark')); see(); addEventListener('jofa-theme', see); return () => removeEventListener('jofa-theme', see); }, []);
   // Going back to the device's own setting forgets the choice, so the site follows the device again.
-  const flip = () => { const l = !light; set(l); document.documentElement.classList.add('fading'); document.documentElement.classList.toggle('dark', !l); setTimeout(() => document.documentElement.classList.remove('fading'), 450); document.querySelector('meta[name=theme-color]').content = l ? '#F7F4EA' : '#24231F'; document.cookie = `jofa-theme=${l ? 'light' : 'dark'}; Path=/; Max-Age=${l === matchMedia('(prefers-color-scheme: dark)').matches ? 31536000 : 0}; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`; };
+  const flip = e => { const l = !light, root = document.documentElement, change = () => { flushSync(() => set(l)); root.classList.toggle('dark', !l); }; if (!spread(e.currentTarget, change)) { root.classList.add('fading'); change(); setTimeout(() => root.classList.remove('fading'), 450); } document.querySelector('meta[name=theme-color]').content = l ? '#F7F4EA' : '#24231F'; document.cookie = `jofa-theme=${l ? 'light' : 'dark'}; Path=/; Max-Age=${l === matchMedia('(prefers-color-scheme: dark)').matches ? 31536000 : 0}; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`; };
   return <button type="button" className="tog" role="switch" aria-checked={!!light} aria-label="Light theme" onClick={flip}><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2.5M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M5 19l1.700-1.700M17.300 6.700L19 5" /></svg></i><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z" /></svg></i></button>;
 }
 export function Header({ teams, find, menu, setMenu, at = '' }) {

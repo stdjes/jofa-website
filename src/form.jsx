@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FORMS, asked, check, ageOn } from '../lib/fields.js';
 import { Dialog, useSite } from './tools.jsx';
+import { shake } from './lively.js';
 const today = () => new Date(Date.now() + 36e5).toISOString().slice(0, 10);
 function Field({ f, id, v, set, err }) {
   const p = { id: `${id}-${f.k}`, name: f.k, value: v ?? '', onChange: e => set(f.k, e.target.value), 'aria-invalid': !!err || undefined, 'aria-describedby': err ? `${id}-${f.k}-e` : undefined, 'aria-required': !!f.req || undefined, autoComplete: f.auto || 'off' };
@@ -22,7 +23,7 @@ export function Form({ kind, pass, button, thanks, teams }) {
   const list = asked(kind, v, day || '2026-01-01'), id = `f-${kind}`;
   // A gentle pointer when the player's age suits another team better. It never blocks the form.
   const age = day ? ageOn(v.dob, day) : null, rule = AGES.find(a => a[0] === kind), better = teams && rule && age !== null && age >= 5 && (age < rule[1] || age > rule[2]) ? teams.find(t => t.slug === (age <= 8 ? 'starters' : age <= 12 ? 'promise' : age <= 15 ? 'talents' : 'elites')) : null;
-  const wrong = e => { setErr(e); setSay('Some answers need another look.'); requestAnimationFrame(() => box.current.querySelector('[aria-invalid=true]')?.focus()); };
+  const wrong = e => { setErr(e); setSay('Some answers need another look.'); requestAnimationFrame(() => { const bad = [...box.current.querySelectorAll('[aria-invalid=true]')]; shake(bad.map(x => x.closest('.fl,.ck'))); bad[0]?.focus(); }); };
   async function send(e) {
     e.preventDefault(); if (busy) return; setSay('');
     const { errors } = check(kind, v, today()); if (Object.keys(errors).length) return wrong(errors);
