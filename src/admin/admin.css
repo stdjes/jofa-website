@@ -156,3 +156,5 @@ aside{background:radial-gradient(360px 260px at 50% -40px,rgba(255,214,31,.2),tr
 @media(max-width:360px){.hi .hi-n{gap:6px}.hi-n>div{padding:10px 2px}.hi-n dt{font-size:12.5px}.st-h dl div,.st-h dl div:last-child{padding:12px 6px}}
 @media(max-width:400px){.st-p{max-width:140px}}
 .ml.ml summary{min-height:44px}
+.eml{margin:14px 0}.eml summary{min-height:44px;display:inline-flex;align-items:center;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.eml p{white-space:pre-line;overflow-wrap:anywhere;margin-top:10px;padding:14px 16px;border-radius:14px;background:#F4F2E8}.pht{padding-left:20px;margin:10px 0}.pht li{margin:6px 0}
+.gate p+.btn{margin-top:20px}
