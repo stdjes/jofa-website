@@ -6,7 +6,7 @@ import { css } from '../tools.jsx';
 import { FORMS } from '../../lib/fields.js';
 import { call, go, Remove, RowTools, Picture, Btn, Top, Ico, Tabs, Pop, Switch, Wait, Editor, Preview, sendPicture, useApp, useList, day, clock, when, today } from './kit.jsx';
 import { Codes, Phone } from './gate.jsx';
-import { Cards, Visits } from './attend.jsx';
+import { Cards, ScanLink, Visits } from './attend.jsx';
 import { Crop } from './crop.jsx';
 import { FixturesPoster } from './share.jsx';
 export { Lineups } from './lineups.jsx';
@@ -118,7 +118,7 @@ export function Register({ rest }) { const app = useApp(); return rest[0] === 'c
 function Days({ rest: [id] }) { const app = useApp();
   const [d, load] = useList('register'), [t, setT] = useState(''); if (!d?.rows) return <Wait d={d} />; const r = d.rows.find(x => x.id === +id); if (id === 'new' || r) return <Mark key={id} d={d} r={r} load={load} />; if (id) return <Gone back="register" />;
   const team = t || d.teamList[0].slug, rows = d.rows.filter(x => x.team === team), men = d.players.filter(p => p.team === team).map(p => ({ ...p, n: rows.filter(x => x.present.includes(p.id)).length })).sort((a, b) => b.n - a.n);
-  return <><Top title="Register" sub={app.me.main ? 'Who came, and when. Only owners and admins see this.' : 'Mark who is here today.'}><Btn y icon="qr" to="scan">Scan cards</Btn>{app.me.main && <Btn icon="p" to="register/cards">QR cards</Btn>}<Btn icon="plus" to="register/new">Mark by hand</Btn></Top>{app.me.main && <Visits />}{app.me.main && <h2 className="dy">By team</h2>}<Tabs label="Team" at={team} pick={setT} list={chips(d)} /><div className="two eq sub"><div className="pn"><h2>Training days</h2>{rows.map(x => <div className="r" key={x.id}><div><b>{day(x.day)}</b><br /><span className="mut">{x.present.length} came</span></div><Btn to={'register/' + x.id}>Open</Btn></div>)}{!rows.length && <None>{app.me.main ? 'No training days for this team in the last three months.' : 'Nobody from this team is marked yet today.'}</None>}</div>
+  return <><Top title="Register" sub={app.me.main ? 'Who came, and when. Only owners and admins see this.' : 'Mark who is here today.'}><Btn y icon="qr" to="scan">Scan cards</Btn>{app.me.main && <Btn icon="p" to="register/cards">QR cards</Btn>}<Btn icon="plus" to="register/new">Mark by hand</Btn></Top><ScanLink />{app.me.main && <Visits />}{app.me.main && <h2 className="dy">By team</h2>}<Tabs label="Team" at={team} pick={setT} list={chips(d)} /><div className="two eq sub"><div className="pn"><h2>Training days</h2>{rows.map(x => <div className="r" key={x.id}><div><b>{day(x.day)}</b><br /><span className="mut">{x.present.length} came</span></div><Btn to={'register/' + x.id}>Open</Btn></div>)}{!rows.length && <None>{app.me.main ? 'No training days for this team in the last three months.' : 'Nobody from this team is marked yet today.'}</None>}</div>
     <div className="pn"><h2>{app.me.main ? 'Last three months' : 'Today'}</h2>{rows.length > 0 && men.map(p => <div className="r" key={p.id}><div><b>{p.first} {p.last}</b></div><span className="mut">{p.n} of {rows.length}</span></div>)}{(!rows.length || !men.length) && <None>Each player's total shows here once you mark a day.</None>}</div></div></>;
 }
 

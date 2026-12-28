@@ -2,18 +2,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { call, clock, day, today, useApp, Btn, HERE, Ico, Pop, Switch, Tabs, Top, Wait } from './kit.jsx';
 import { drawCard } from '../draw/card.js';
+import { beep, read } from '../read-card.js';
 const None = ({ children }) => <p className="mut none">{children}</p>, Pill = ({ c, children }) => <span className={`pill${c ? ` p${c}` : ''}`}>{children}</span>;
 const D = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', hour: 'numeric', minute: '2-digit', hour12: true }), time = t => D.format(new Date(t)).replace(/\s/g, ' ');
 const stay = (a, b) => { const m = Math.max(0, Math.round((b - a) / 6e4)); return m < 60 ? `${m} min` : `${m / 60 | 0} h${m % 60 ? ` ${m % 60} min` : ''}`; };
 const keep = (blob, name) => { const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5e3); };
 const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-
-let reader; const read = async (source, w, h, max = 720) => {
-  reader ||= import('jsqr').then(m => m.default?.default || m.default, e => { reader = null; throw e; }); const f = await reader, k = Math.min(1, max / Math.max(w, h)), c = read.c ||= document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
-  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(source, 0, 0, c.width, c.height); return f(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'dontInvert' })?.data || '';
-};
-// A short sound and a buzz, so the coach does not have to look at the phone for every card.
-let ear; const beep = good => { try { navigator.vibrate?.(good ? 80 : [80, 60, 80]); ear ||= new AudioContext(); ear.resume(); const o = ear.createOscillator(), g = ear.createGain(), t = ear.currentTime; o.frequency.value = good ? 880 : 220; g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.001, t + .25); o.connect(g).connect(ear.destination); o.start(t); o.stop(t + .26); } catch { /* no sound here */ } };
 
 // The one page for everyone's card. The server decides who it is, and whether they are coming or going.
 export function Scan() {
@@ -80,14 +74,19 @@ function May({ p, on, onClose }) {
 export function Visits() {
   const app = useApp(), [at, setAt] = useState(today()), [d, set] = useState(null), [t, setT] = useState('all'), [gone, setGone] = useState(null), [out, setOut] = useState(null), load = () => call('visits', { day: at }).then(set, app.fail); useEffect(() => { load(); if (at !== today()) return; const i = setInterval(() => document.visibilityState === 'visible' && load(), 20e3); return () => clearInterval(i); }, [at]); if (!d) return <Wait />;
   const now = d.day === today(), parts = [...new Set(d.rows.filter(v => v.kind === 'player').map(v => v.part))], rows = d.rows.filter(v => t === 'all' || (t === 'staff' ? v.kind !== 'player' : v.part === t)), people = new Set(rows.map(v => v.kind + v.name + v.part)).size, open = rows.filter(v => !v.went).length;
-  const link = async () => { const u = `${location.origin}${HERE}#scan`; try { await navigator.clipboard.writeText(u); app.say('Attendance link copied. It opens only after signing in.'); } catch { app.say(u); } };
   return <div className="pn vis"><div className="pvh"><h2>{now ? 'Today' : day(d.day)}</h2><input className="in" type="date" aria-label="Choose a day" max={today()} value={at} onChange={e => e.target.value && setAt(e.target.value)} /></div>
     <dl className="vst"><div><dt>Came</dt><dd>{people}</dd></div><div><dt>{now ? 'Here now' : 'No sign-out'}</dt><dd>{open}</dd></div><div><dt>Signed out</dt><dd>{rows.length - open}</dd></div></dl>
     {(parts.length > 1 || (parts.length > 0 && d.rows.some(v => v.kind !== 'player'))) && <Tabs label="Who" at={t} pick={setT} list={[['all', 'Everyone'], ...parts.map(p => [p, p]), ['staff', 'Coaches and staff']]} />}
     {rows.map(v => <div className="r" key={v.id}><div><b>{v.name}</b> {v.type !== 'Player' && <Pill c="5">{v.type}</Pill>}<br /><span className="mut">{v.part}</span><br /><span className="io"><b>In</b> {time(v.came)} {v.went ? <><b>Out</b> {time(v.went)} <span className="mut">({stay(v.came, v.went)})</span></> : now ? <Pill c="1">Here now</Pill> : <Pill c="4">No sign-out</Pill>}</span><br /><span className="mut sm">Scanned by {v.by_in}{v.by_out && v.by_out !== v.by_in ? `, then ${v.by_out}` : ''}</span>{v.got ? <><br /><span className="sm">Collected by {v.got} {!v.got_ok && <Pill c="4">Not on the approved list</Pill>}</span></> : d.collect && v.went && v.kind === 'player' && <><br /><span className="mut sm">Who collected them was not recorded</span></>}</div><Btn onClick={() => setGone(v)}>Remove<span className="vh"> {v.name}</span></Btn></div>)}
     {!rows.length && <None>{now ? 'Nobody has been scanned yet today.' : 'Nobody was scanned on this day.'}</None>}
     <div className="clt"><Switch id="clt" on={d.collect} set={on => call('collecton', { on }).then(() => { app.say(on ? 'Staff are now asked who collected each player.' : 'Turned off. Earlier records are kept.'); load(); }, app.fail)}>Record who collects players</Switch><p className="mut">When it is on, staff are asked after signing a player out, and the player’s page shows it too.</p></div>
-    <div className="pa l"><Btn onClick={link}>Copy the attendance link</Btn><Btn icon="d" onClick={() => setOut({ from: `${today().slice(0, 7)}-01`, to: today() })}>Download as spreadsheet</Btn></div>
+    <div className="pa l"><Btn icon="d" onClick={() => setOut({ from: `${today().slice(0, 7)}-01`, to: today() })}>Download as spreadsheet</Btn></div>
     {gone && <Pop title={`Remove ${gone.name}?`} onClose={() => setGone(null)}><p>This deletes their times for this visit. It cannot be undone.</p><div className="pa"><Btn onClick={() => setGone(null)}>Keep it</Btn><Btn r onClick={() => call('visitdrop', { id: gone.id }).then(() => { setGone(null); app.say('Removed.'); load(); }, e => { setGone(null); app.fail(e); })}>Remove</Btn></div></Pop>}
     {out && <Pop title="Download attendance" onClose={() => setOut(null)}><div className="f w"><label htmlFor="af">From</label><input id="af" className="in" type="date" max={today()} value={out.from} onChange={e => setOut(o => ({ ...o, from: e.target.value }))} /></div><div className="f w"><label htmlFor="at">To</label><input id="at" className="in" type="date" max={today()} value={out.to} onChange={e => setOut(o => ({ ...o, to: e.target.value }))} /></div><div className="pa"><Btn onClick={() => setOut(null)}>Cancel</Btn><Btn y onClick={() => { const b = out; setOut(null); app.secure('visitsheet', b, r => { keep(new Blob([r.csv], { type: 'text/csv' }), r.name); app.say(`Downloaded. ${r.n} visit${r.n === 1 ? '' : 's'}.`); }); }}>Download</Btn></div></Pop>}</div>;
+}
+
+// The link staff open to scan cards. It opens only after signing in.
+export function ScanLink() {
+  const app = useApp(), u = `${location.origin}${HERE}#scan`, copy = async () => { try { await navigator.clipboard.writeText(u); app.say('Register link copied.'); } catch { app.say('Press and hold the link to copy it.'); } };
+  return <div className="pn rlk"><div><b>Register link</b><p className="mut">Send it only to JOFA staff. They sign in, then scan cards.</p><p className="lk">{u}</p></div><Btn onClick={copy}>Copy the link</Btn></div>;
 }

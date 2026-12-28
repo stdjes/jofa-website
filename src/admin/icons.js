@@ -1,5 +1,6 @@
 // Line icons for the admin.
 export const I = {
+  vote: [['path', {d: 'M3 13h18v8H3zM7 13V3h10v10M10 7.500l1.500 1.500L14.500 6M8 17h8'}]],
   qr: [['path', {d: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM20.500 14v1.500M14 20.500h1.500'}]],
   g: [['circle', {cx: '12', cy: '7', r: '4'}], ['path', {d: 'M4 21c0-5 3.500-8 8-8s8 3 8 8'}]],
   l: [['path', {d: 'M8 3L3 6 1.500 11l3.500 1v9h14v-9l3.500-1L21 6l-5-3c-1 3-7 3-8 0z'}]],
