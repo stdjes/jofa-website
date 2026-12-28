@@ -1,4 +1,5 @@
 // Player profiles: only players the academy has chosen to show, by first name, team by team.
+import { t } from './words.jsx';
 import { useEffect, useState } from 'react';
 import { Ico } from './icons.jsx';
 import { Pitch, Run } from './art.jsx';
@@ -11,8 +12,8 @@ const LOOKS = [['kit', 'New kit'], ['sun', 'Matchday'], ['night', 'Floodlights']
 const Tile = ({ p, i }) => <a className="pp-t" href={`/players/${p.slug}`} aria-label={`${p.name}, ${p.position}, JOFA ${p.teamName}`}><Card3 p={p} look={LOOKS[i % 3][0]} /></a>;
 export function PlayersPage({ data: d, at, Top }) {
   const has = d.teams.filter(t => d.players.some(p => p.team === t.slug)), [team, pick] = useState(''); useEffect(() => { const q = new URLSearchParams(location.search).get('team'); if (has.some(t => t.slug === q)) pick(q); }, []);
-  return <Shell teams={d.teams} at={at}><Top title="Player profiles" text="Meet the JOFA Elites, our senior team. Choose a player." />
-    <section className="slab coal"><Pitch c="p-mid" /><div className="w">{has.length > 1 && <div className="phb"><TeamTabs teams={has} team={team} pick={pick} /></div>}{has.filter(t => !team || t.slug === team).map(t => <div className="shf" key={t.slug}><h2>JOFA {t.name}</h2><div className="pp-g">{d.players.filter(p => p.team === t.slug).map((p, i) => <Tile key={p.slug} p={p} i={i} />)}</div></div>)}{!has.length && <p className="mut none">Profiles are on the way. Until then, see each squad on its team page.</p>}</div></section></Shell>;
+  return <Shell teams={d.teams} at={at}><Top title={t('players.title')} text={t('players.text')} />
+    <section className="slab coal"><Pitch c="p-mid" /><div className="w">{has.length > 1 && <div className="phb"><TeamTabs teams={has} team={team} pick={pick} /></div>}{has.filter(t => !team || t.slug === team).map(t => <div className="shf" key={t.slug}><h2>JOFA {t.name}</h2><div className="pp-g">{d.players.filter(p => p.team === t.slug).map((p, i) => <Tile key={p.slug} p={p} i={i} />)}</div></div>)}{!has.length && <p className="mut none">{t('players.none')}</p>}</div></section></Shell>;
 }
 export function PlayerPage({ data: { teams, player: p, more }, at }) {
   const [look, set] = useState('kit'), facts = [['whi', 'Position', p.position], ['ppl', 'Team', `JOFA ${p.teamName}`], ...(p.number ? [['kit', 'Shirt number', p.number]] : []), ...(p.starts ? [['ba', 'Matches started', p.starts]] : []), ...(p.goals ? [['tar', 'Goals', p.goals]] : [])];

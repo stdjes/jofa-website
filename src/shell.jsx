@@ -1,4 +1,5 @@
 // The frame around every page: menu, search, footer and the phone's bottom bar.
+import { t } from './words.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Ico, Brand, Crest, Arrow, Chev } from './icons.jsx';
 import { Dialog, Logo, useSite, tel, maps, calm } from './tools.jsx';
@@ -7,8 +8,9 @@ import { Result } from './result.jsx';
 import { ShareBox } from './share.jsx';
 import { spread } from './lively.js';
 import { flushSync } from 'react-dom';
-const FIX = [['ba', 'Fixtures', 'Who we play next', '/fixtures'], ['nw', 'Results', 'Scores and reports', '/results'], ['ca', 'Training days', 'The weekly timetable', '/training'], ['tar', 'Events', 'Trials, JOFA Day and more', '/events']];
-const PLAYERS = ['ppl', 'Player profiles', 'Meet some of our players', '/players'], ABOUT = [['sta', 'Our story', 'How it began and what is next', '/about'], ['eye', 'Photos', 'Matches, training and events', '/photos'], ['cam', 'Videos', 'Clips you can swipe through', '/videos'], ['med', 'Volunteer', 'Coach, scout or medical help', '/volunteer'], ['saf', 'Keeping players safe', 'How we look after children', '/safety'], ['tel', 'Contact', 'Call, email or visit', '/contact']];
+// Named by the academy, so they are read each time a page is drawn.
+const FIX = () => [['ba', '/fixtures'], ['nw', '/results'], ['ca', '/training'], ['tar', '/events']].map(([i, h], k) => [i, t(`head.fix${k + 1}`), t(`head.fix${k + 1}s`), h]);
+const ABOUT = () => [['sta', '/about'], ['ppl', '/players'], ['eye', '/photos'], ['cam', '/videos'], ['med', '/volunteer'], ['saf', '/safety'], ['tel', '/contact']].map(([i, h], k) => [i, t(`head.ab${k + 1}`), t(`head.ab${k + 1}s`), h]);
 
 function Drop({ label, id, open, set, wide, here, children }) {
   const box = useRef(null);
@@ -33,27 +35,27 @@ function Notice() {
   return <div className={`nt${open ? ' open' : ''}`} ref={el}><button type="button" className="nt-b" aria-expanded={more ? open : undefined} aria-controls={more ? 'nt-d' : undefined} disabled={!more && list.length < 2} onClick={() => more ? setOpen(!open) : next()}><svg className="nt-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3L17 19V5L7 9.500zM7 14.500l1.500 5H11l-1.200-4M20 10v4" /></svg><span className="nt-t"><span key={n.id}>{n.text}</span></span>{more && <svg className="nt-v" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6" /></svg>}</button>
     {open && more && <div className="nt-d" id="nt-d">{n.details && <p>{n.details}</p>}<div>{n.link && <a href={n.link}>{n.link.startsWith('/news/') ? 'Read the full story' : 'Open the page'}</a>}{list.length > 1 && <button type="button" onClick={next}>Next, {i % list.length + 1} of {list.length}</button>}</div></div>}</div>;
 }
-const useAbout = () => useSite().profiles ? [ABOUT[0], PLAYERS, ...ABOUT.slice(1)] : ABOUT;
+const useAbout = () => useSite().profiles ? ABOUT() : ABOUT().filter(x => x[3] !== '/players');
 export function Header({ teams, find, menu, setMenu, at = '' }) {
-  const about = useAbout();
+  const about = useAbout(), fix = FIX();
   const [open, set] = useState(''), [away, hide] = useState(false), [low, setLow] = useState(false);
   useEffect(() => { let y = scrollY; const f = () => { const n = scrollY; setLow(n > 60); if (Math.abs(n - y) > 8) { hide(n > y && n > 260); if (n > y) set(''); y = n; } }; addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
   return <header className={`${away && !menu ? 'away' : ''}${low || menu ? ' low' : ''}`}><div className="w g"><a href="/" aria-label="JOFA home"><Logo className="cl" alt="" /></a>
-    <nav aria-label="Main"><Drop id="t" label="Teams" open={open} set={set} wide here={at.startsWith('/teams')}>{teams.map(t => <a key={t.slug} href={`/teams/${t.slug}`}><div className={`mi mi-${t.slug}`}><img src={t.image} alt="" loading="lazy" /></div>JOFA {t.name}<small>{t.ages}</small></a>)}</Drop>
-      <Drop id="f" label="Fixtures" open={open} set={set} here={FIX.some(f => f[3] === at)}>{FIX.map(([i, t, s, h]) => <a key={t} href={h}><span className="ics"><Ico n={i} /></span><span>{t}<small>{s}</small></span></a>)}</Drop>
-      <div><a className={`it${at.startsWith('/meet-the-team') ? ' here' : ''}`} aria-current={at === '/meet-the-team' ? 'page' : undefined} href="/meet-the-team">Coaches & staff</a></div><div><a className={`it${at.startsWith('/news') ? ' here' : ''}`} aria-current={at === '/news' ? 'page' : undefined} href="/news">News</a></div><div><a className={`it${at.startsWith('/partners') ? ' here' : ''}`} aria-current={at === '/partners' ? 'page' : undefined} href="/partners">Partners</a></div>
-      <Drop id="a" label="About" open={open} set={set} here={about.some(f => f[3] === at)}>{about.map(([i, t, s, h]) => <a key={t} href={h}><span className="ics"><Ico n={i} /></span><span>{t}<small>{s}</small></span></a>)}</Drop></nav>
-    <button type="button" className="sbt" aria-label="Search" onClick={find}><Ico n="sea" /></button><Theme /><a className="btn run" href="/join">Join JOFA</a>
+    <nav aria-label="Main"><Drop id="t" label={t('head.teams')} open={open} set={set} wide here={at.startsWith('/teams')}>{teams.map(x => <a key={x.slug} href={`/teams/${x.slug}`}><div className={`mi mi-${x.slug}`}><img src={x.image} alt="" loading="lazy" /></div>JOFA {x.name}<small>{x.ages}</small></a>)}</Drop>
+      <Drop id="f" label={t('head.fixtures')} open={open} set={set} here={fix.some(f => f[3] === at)}>{fix.map(([i, a, s, h]) => <a key={h} href={h}><span className="ics"><Ico n={i} /></span><span>{a}<small>{s}</small></span></a>)}</Drop>
+      <div><a className={`it${at.startsWith('/meet-the-team') ? ' here' : ''}`} aria-current={at === '/meet-the-team' ? 'page' : undefined} href="/meet-the-team">{t('head.people')}</a></div><div><a className={`it${at.startsWith('/news') ? ' here' : ''}`} aria-current={at === '/news' ? 'page' : undefined} href="/news">{t('head.news')}</a></div><div><a className={`it${at.startsWith('/partners') ? ' here' : ''}`} aria-current={at === '/partners' ? 'page' : undefined} href="/partners">{t('head.partners')}</a></div>
+      <Drop id="a" label={t('head.about')} open={open} set={set} here={about.some(f => f[3] === at)}>{about.map(([i, a, s, h]) => <a key={h} href={h}><span className="ics"><Ico n={i} /></span><span>{a}<small>{s}</small></span></a>)}</Drop></nav>
+    <button type="button" className="sbt" aria-label="Search" onClick={find}><Ico n="sea" /></button><Theme /><a className="btn run" href="/join">{t('head.join')}</a>
     <button type="button" className="burger" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}><i /><i /></button></div>{at === '/' && <Notice />}</header>;
 }
 export function PhoneMenu({ teams, find, open, close }) {
   const box = useRef(null), about = useAbout();
   useEffect(() => { document.body.classList.toggle('locked', open); if (!open) return; const k = e => { if (e.key === 'Escape') close(); }, m = matchMedia('(min-width:981px)'), w = () => m.matches && close(); addEventListener('keydown', k); m.addEventListener('change', w); return () => { removeEventListener('keydown', k); m.removeEventListener('change', w); }; }, [open]);
   return <div className="mm" ref={box} inert={!open}><button type="button" className="ms" onClick={find}><Ico n="sea" />Search JOFA</button>
-    <div className="g"><div className="r1">Teams</div><div className="mt">{teams.map(t => <a key={t.slug} className={`mt-${t.slug}`} href={`/teams/${t.slug}`}>{t.name}<small>{t.ages}</small><img src={t.image} alt="" loading="lazy" /></a>)}</div></div>
-    <div className="g"><div className="r1">Fixtures</div><div className="sb">{FIX.map(([i, t, , h]) => <a key={t} href={h}><Ico n={i} />{{ 'Training days': 'Training' }[t] || t}</a>)}</div></div>
-    <div className="two">{[['ppl', 'Coaches & staff', '/meet-the-team'], ['nw', 'News', '/news'], ['cas', 'Partners', '/partners'], ...about.map(([i, t, , h]) => [i, t, h])].map(([i, t, h]) => <a className="g r1" key={t} href={h}><Ico n={i} />{t}</a>)}</div>
-    <a className="btn run" href="/join">Join JOFA</a></div>;
+    <div className="g"><div className="r1">{t('head.teams')}</div><div className="mt">{teams.map(x => <a key={x.slug} className={`mt-${x.slug}`} href={`/teams/${x.slug}`}>{x.name}<small>{x.ages}</small><img src={x.image} alt="" loading="lazy" /></a>)}</div></div>
+    <div className="g"><div className="r1">{t('head.fixtures')}</div><div className="sb">{FIX().map(([i, a, , h]) => <a key={h} href={h}><Ico n={i} />{a === 'Training days' ? 'Training' : a}</a>)}</div></div>
+    <div className="two">{[['ppl', t('head.people'), '/meet-the-team'], ['nw', t('head.news'), '/news'], ['cas', t('head.partners'), '/partners'], ...about.map(([i, a, , h]) => [i, a, h])].map(([i, a, h]) => <a className="g r1" key={h} href={h}><Ico n={i} />{a}</a>)}</div>
+    <a className="btn run" href="/join">{t('head.join')}</a></div>;
 }
 // Shows which part of a result matched, as plain text pieces.
 function Mark({ text, q }) {
@@ -76,14 +78,14 @@ export function Search({ open, close, showMatch }) {
       {has.slice(1).filter(g => now === 'All' || g === now).map(g => <div key={g}><h4>{g}</h4>{r.filter(x => x.group === g).map((x, i) => <a className="rr" key={i} href={x.href} onClick={e => { if (x.match) { e.preventDefault(); showMatch(x.match); } }}><div className="im">{x.crest ? <Crest k={x.crest} /> : x.image ? <img src={x.image} alt="" /> : <Ico n={x.icon} />}</div><div><b><Mark text={x.title} q={q} /></b><span className="mut"><Mark text={x.sub} q={q} /></span></div><Ico n="arr" /></a>)}</div>)}</div>
   </div></div></Dialog>;
 }
-export const Footer = ({ teams }) => { const c = useSite(), [who, host] = c.email.split('@'); return <footer className="w g"><div><Logo className="cl" /></div><div><b>Teams</b>{teams.map(t => <a key={t.slug} href={`/teams/${t.slug}`}>{t.name}</a>)}</div>
-  <div><b>Academy</b>{[['Fixtures', '/fixtures'], ['Results', '/results'], ['Training days', '/training'], ['Events', '/events'], ['Coaches & staff', '/meet-the-team'], ['News', '/news'], ['Photos', '/photos'], ['Videos', '/videos'], ['Our story', '/about'], ['Keeping players safe', '/safety']].map(([t, h]) => <a key={t} href={h}>{t}</a>)}</div>
-  <div className="gi"><b>Get involved</b>{[['Join JOFA', '/join'], ['Volunteer', '/volunteer'], ['Partner with us', '/partners'], ['Contact us', '/contact']].map(([t, h]) => <a key={t} href={h}>{t}</a>)}</div>
-  <div className="fcn"><b>Contact</b><a href={tel(c.phone)}><Ico n="tel" />{c.phone}</a><a href={'mailto:' + c.email}><Ico n="ml" /><span>{who}@<wbr />{host}</span></a><a href={maps(c.address || 'Okpanam')} rel="noopener"><Ico n="pin" />{c.address || 'Okpanam, Delta State'}</a><span className="so">{[['Facebook', c.facebook], ['Instagram', c.instagram], ['TikTok', c.tiktok], ['YouTube', c.youtube]].filter(x => x[1]).map(([t, h]) => <a key={t} href={h} rel="noopener" aria-label={`JOFA on ${t}`}><Brand n={t.toLowerCase()} /></a>)}</span></div><p className="ft"><span suppressHydrationWarning>© {new Date().getFullYear()} Johnny Football Academy</span><a href="/privacy">Privacy policy</a><span suppressHydrationWarning>Dev. by Zeuch Interactive Ltd. ({new Date().getFullYear()})</span></p></footer>; };
-export const TabBar = ({ at }) => <nav className="tb g" aria-label="Quick links">{[['ho', 'Home', '/'], ['ba', 'Fixtures', '/fixtures'], ['', 'Join', '/join'], ['ca', 'Training', '/training'], ['nw', 'News', '/news']].map(([i, t, h]) => <a key={t} href={h} className={i ? '' : 'j'} aria-current={at === h ? 'page' : undefined}>{i ? <><Ico n={i} />{t}</> : <b>{t}</b>}</a>)}</nav>;
+const Links = ({ list }) => list.map(([a, h], i) => <a key={i} href={h} rel={h[0] === '/' ? undefined : 'noopener'}>{a}</a>);
+export const Footer = ({ teams }) => { const c = useSite(), [who, host] = c.email.split('@'); return <footer className="w g"><div><Logo className="cl" /></div><div><b>{t('foot.teams')}</b>{teams.map(x => <a key={x.slug} href={`/teams/${x.slug}`}>{x.name}</a>)}</div>
+  <div><b>{t('foot.one')}</b><Links list={t('foot.list1')} /></div><div className="gi"><b>{t('foot.two')}</b><Links list={t('foot.list2')} /></div>
+  <div className="fcn"><b>{t('foot.contact')}</b><a href={tel(c.phone)}><Ico n="tel" />{c.phone}</a><a href={'mailto:' + c.email}><Ico n="ml" /><span>{who}@<wbr />{host}</span></a><a href={maps(c.address || 'Okpanam')} rel="noopener"><Ico n="pin" />{c.address || 'Okpanam, Delta State'}</a><span className="so">{[['Facebook', c.facebook], ['Instagram', c.instagram], ['TikTok', c.tiktok], ['YouTube', c.youtube]].filter(x => x[1]).map(([t, h]) => <a key={t} href={h} rel="noopener" aria-label={`JOFA on ${t}`}><Brand n={t.toLowerCase()} /></a>)}</span></div><p className="ft"><span suppressHydrationWarning>© {new Date().getFullYear()} {t('foot.own')}</span><a href="/privacy">{t('foot.privacy')}</a><span suppressHydrationWarning>Dev. by Zeuch Interactive Ltd. ({new Date().getFullYear()})</span></p></footer>; };
+export const TabBar = ({ at }) => <nav className="tb g" aria-label="Quick links">{[['ho', t('head.tab1'), '/'], ['ba', t('head.tab2'), '/fixtures'], ['', t('head.tab3'), '/join'], ['ca', t('head.tab4'), '/training'], ['nw', t('head.tab5'), '/news']].map(([i, a, h]) => <a key={h} href={h} className={i ? '' : 'j'} aria-current={at === h ? 'page' : undefined}>{i ? <><Ico n={i} />{a}</> : <b>{a}</b>}</a>)}</nav>;
 // The way into a team, just above the footer. Team pages have their own form, and Coaches & staff asks for helpers instead.
 const NoJoin = at => !at || at === '/' || at === '/join' || at === '/meet-the-team' || at.startsWith('/teams/');
-const JoinCard = () => <section className="jc-s" aria-label="Join a team"><div className="w"><div className="jc"><i className="jc-a" /><i className="jc-b" /><img src="/people/sempres-5.webp" alt="" loading="lazy" /><div><h2>Want to join a team?</h2><p>Fill in the team's form and a coach calls you.</p></div><a className="btn k" href="/join">Join JOFA</a></div></div></section>;
+const JoinCard = () => <section className="jc-s" aria-label="Join a team"><div className="w"><div className="jc"><i className="jc-a" /><i className="jc-b" /><img src="/people/sempres-5.webp" alt="" loading="lazy" /><div><h2>{t('foot.join')}</h2><p>{t('foot.jtext')}</p></div><a className="btn k" href="/join">{t('foot.jbtn')}</a></div></div></section>;
 // Children may be a function: it is given the action that opens a match's line-up.
 export function Shell({ teams, at, children }) {
   const [menu, setMenu] = useState(false), [find, setFind] = useState(false), [m, setM] = useState(null), [match, setMatch] = useState(false);

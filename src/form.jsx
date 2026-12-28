@@ -1,4 +1,5 @@
 // Draws any form from the shared list, checks it before sending, and says thank you.
+import { t } from './words.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { FORMS, asked, check, ageOn } from '../lib/fields.js';
 import { Dialog, useSite } from './tools.jsx';
@@ -44,7 +45,7 @@ export function Form({ kind, pass, button, thanks, teams }) {
   return <><form className="fc gw" ref={box} noValidate onSubmit={send}><div className="g2">{list.map(f => <Field key={f.k} f={f} id={id} v={v[f.k]} set={set} err={err[f.k]} />)}
     {better && <p className="hintb" role="status">At {age}, {better.name} may suit this player better. <a href={`/teams/${better.slug}#form`}>See JOFA {better.name}</a></p>}
     <div className="hny" aria-hidden="true"><label htmlFor={`${id}-w`}>Website</label><input id={`${id}-w`} tabIndex="-1" autoComplete="off" value={bot} onChange={e => setBot(e.target.value)} /></div></div>
-    <p className="say" role="alert">{say}</p><button className="btn k wide" disabled={busy}>{busy ? 'Sending' : button}</button><p className="mut pv">We only use these details to answer you. <a href="/privacy">How we look after them</a></p></form>
+    <p className="say" role="alert">{say}</p><button className="btn k wide" disabled={busy}>{busy ? 'Sending' : button}</button><p className="mut pv">{t('forms.note')} <a href="/privacy">{t('forms.how')}</a></p></form>
     <noscript><p className="mut">This form needs JavaScript. You can also call {c.phone}.</p></noscript>
-    <Dialog open={done} onClose={close} className="s-ty" label="Thank you"><div className="ty" data-back="1"><div className="bx g"><div className="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.600 4.500L19 7.500" pathLength="1" /></svg></div><h2>Thank you, we've got your form</h2><p>{thanks}</p><button type="button" className="btn" autoFocus onClick={close}>Back to the site</button></div></div></Dialog></>;
+    <Dialog open={done} onClose={close} className="s-ty" label="Thank you"><div className="ty" data-back="1"><div className="bx g"><div className="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.600 4.500L19 7.500" pathLength="1" /></svg></div><h2>{t('forms.ty')}</h2><p>{thanks}</p><button type="button" className="btn" autoFocus onClick={close}>{t('forms.back')}</button></div></div></Dialog></>;
 }
