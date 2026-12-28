@@ -67,6 +67,6 @@ export function phrase(list, who, month) {
 }
 export function status({ came, all, player, who, month }) {
   if (all < 5) return { tone: 'new', word: 'Just started', say: player ? 'Just kicked off. Your record is building.' : 'The record is still building.' };
-  if (came === all) return { tone: 'hi', word: 'Excellent', star: true, say: player ? 'Perfect attendance! Not a single day missed.' : 'Perfect attendance. Not a single day missed.' };
+  if (came === all) return { tone: 'top', word: 'Excellent', star: true, say: player ? 'Perfect attendance! Not a single day missed.' : 'Perfect attendance. Not a single day missed.' };
   const t = tone(came, all); return { tone: t, word: { hi: 'Excellent', mid: 'Moderate', low: 'Needs work' }[t], say: player ? phrase(PHRASES[t], who, month) : STAFF[t] };
 }
