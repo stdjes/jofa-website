@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jofa-')); process.env.DATA_DIR = dir; process.env.PORT = '4497'; delete process.env.ADMIN_PATH;
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jofa-')); process.env.DATA_DIR = dir; process.env.PORT = '4497'; delete process.env.ADMIN_PATH; process.env.PASSKEY_SITES = 'https://team.jofa.example https://inside.jofa.example'; process.env.PASSKEY_RP = 'jofa.example';
 const HOST = '127.0.0.1:4497', UA = 'Mozilla/5.0 (iPhone) Safari/1'; const door = () => fs.readFileSync(path.join(dir, 'admin-address.txt'), 'utf8').trim(), inside = () => fs.readFileSync(path.join(dir, 'private-address.txt'), 'utf8').trim(); let server, db, auth, forms, calm, ip = 0;
 const PW = crypto.randomBytes(12).toString('hex'), PW2 = crypto.randomBytes(12).toString('hex');
 const ask = async (p, o) => { const r = await raw(p, o); return r.status === 302 && p.startsWith('/matches/') ? raw(r.headers.location, o) : r; };
@@ -239,7 +239,7 @@ const keyask = async (h = {}) => (await api(null, 'keyask', {}, h)).o.challenge,
 test('a fingerprint or face signs in only on a device that person set up', async () => {
   calm(); await join('Chiamaka', ['news']); await join('Bisi', ['news']); const p = people.Chiamaka, phone = handset(), other = handset();
   stale(p); assert.equal((await api(p, 'keynew')).o.need, 'code', 'adding a device needs a fresh check'); db.prepare('UPDATE logins SET strong=? WHERE admin_id=?').run(Date.now(), p.id);
-  const o = (await api(p, 'keynew')).o; assert.equal(o.rp.id, 'localhost'); assert.doesNotMatch(o.user.id, /@/);
+  const o = (await api(p, 'keynew')).o; assert.equal(o.rps[0], 'localhost'); assert.doesNotMatch(o.user.id, /@/);
   for (const bad of [{ origin: 'https://evil.example' }, { rp: 'evil.example' }, { type: 'webauthn.get' }, { flags: 0x41 }, { flags: 0x44 }, { cross: true }]) { const c = (await api(p, 'keynew')).o.challenge; assert.equal((await api(p, 'keyadd', phone.make(c, bad))).status, 401, JSON.stringify(bad)); }
   db.prepare("DELETE FROM asks"); const c = (await api(p, 'keynew')).o.challenge; assert.equal((await api(people.Bisi, 'keyadd', phone.make(c))).status, 401, 'not for someone else'); assert.equal((await api(p, 'keyadd', phone.make((await api(p, 'keynew')).o.challenge))).status, 200);
   const r = await keyin(phone.sign(await keyask())); assert.equal(r.status, 200, r.text); assert.equal(r.o.name, 'Chiamaka'); assert.deepEqual(r.o.perms, ['news']); assert.match(r.headers['set-cookie'][0], /HttpOnly; SameSite=Strict/); assert.equal((await api({ cookie: jar(r), csrf: r.o.csrf }, 'home')).status, 200);
@@ -481,6 +481,22 @@ test('the register opens two hours before training, closes at 8 pm, and an admin
     at('22:00:00', '2027-03-04'); assert.equal((await api(boss, 'opengate', { on: true })).o.open, true); at('00:00:00', '2027-03-05'); assert.equal((await state()).open, false); assert.equal((await api(boss, 'opengate', { on: 'yes' })).status, 422); db.prepare('DELETE FROM sessions').run(); assert.deepEqual(await state(), { open: false, next: 0 });
   } finally { mock.timers.reset(); }
   db.prepare('UPDATE logins SET seen=?, created=?').run(Date.now(), Date.now()); calm();
+});
+test('after the password a fingerprint or face comes first, the code is the fallback, and one set-up works on every address', async () => {
+  calm(); const door2 = (act, body = {}, cookie = '') => ask(`${inside()}/register/do/${act}`, { method: 'POST', headers: { origin: `http://${HOST}`, 'content-type': 'application/json', ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) }), login = auth.person(main.id).login, wake = () => { calm(); auth.clearMiss(main.id); };
+  await auth.setPassword(main.id, PW); const pass = async (f = (a, b, c) => api(c ? { cookie: c } : null, a, b)) => { const r = await f('signin', { login, password: PW }); assert.equal(r.o.stage, 'code', r.text); return { cookie: jar(r), touch: r.o.touch }; };
+  db.prepare('DELETE FROM passkeys WHERE admin_id=?').run(main.id); assert.equal((await pass()).touch, false, 'no device yet, so the code'); await sureOf(main); const phone = handset(), other = handset(), T = { origin: 'https://team.jofa.example', rp: 'jofa.example' }, I = { origin: 'https://inside.jofa.example', rp: 'jofa.example' };
+  const o = (await api(main, 'keynew')).o; assert.deepEqual(o.rps, ['localhost', 'jofa.example']); assert.equal((await api(main, 'keyadd', phone.make(o.challenge, { ...T, rp: 'localhost' }))).status, 401, 'each address goes with its own name'); assert.equal((await api(main, 'keyadd', phone.make((await api(main, 'keynew')).o.challenge, T))).status, 200);
+  for (const f of [(a, b, c) => api(c ? { cookie: c } : null, a, b), door2]) {
+    wake(); for (const act of ['twoask', 'twokey']) assert.equal((await f(act, {})).status, 401, 'never before the password'); const h = await pass(f); assert.equal(h.touch, true); assert.equal((await f('begin', {}, h.cookie)).o.touch, true);
+    const q = async () => (await f('twoask', {}, h.cookie)).o; const one = await q(); assert.deepEqual(one.only, [phone.id], 'only this person’s own devices');
+    assert.equal((await f('twokey', other.sign(one.challenge, { ...I, id: phone.id }), h.cookie)).status, 401, 'another phone'); assert.equal((await f('twokey', phone.sign((await f('keyask')).o.challenge, I), h.cookie)).status, 401, 'an answer to another question');
+    assert.equal((await f('keyin', phone.sign((await q()).challenge, I))).status, 401, 'and not the other way round'); for (const bad of [{ origin: 'https://jofa.example', rp: 'jofa.example' }, { origin: 'https://evil.jofa.example', rp: 'jofa.example' }, { ...I, rp: 'localhost' }, { ...I, flags: 1 }]) assert.equal((await f('twokey', phone.sign((await q()).challenge, bad), h.cookie)).status, 401, JSON.stringify(bad));
+    const good = phone.sign((await q()).challenge, I), r = await f('twokey', good, h.cookie); assert.equal(r.status, 200, r.text); assert.equal(r.o.stage, 'in'); assert.equal((await f('twokey', good, h.cookie)).status, 401, 'once only'); assert.equal((await f('begin', {}, jar(r))).o.stage, 'in');
+    wake(); reuse(main.id); const c = await pass(f), k = await f('code', { code: codeFor(main.secret) }, c.cookie); assert.equal(k.o.stage, 'in', 'the code still works'); wake();
+  }
+  const x = await pass(), y = await pass(door2); assert.equal((await door2('twoask', {}, 'jofa-register=' + x.cookie.split('=')[1])).status, 401); assert.equal((await api({ cookie: 'jofa=' + y.cookie.split('=')[1] }, 'twoask')).status, 401, 'the two doors stay apart');
+  await join('Ngozika', ['news']); const n = people.Ngozika, theirs = handset(); assert.equal((await api(n, 'keyadd', theirs.make((await api(n, 'keynew')).o.challenge))).status, 200); assert.equal((await api({ cookie: x.cookie }, 'twokey', theirs.sign((await api({ cookie: x.cookie }, 'twoask')).o.challenge))).status, 401, 'someone else’s finger'); wake();
 });
 test('best attendance is for owners and admins, matches the player\'s own page, and a round-up shows only their own', async () => {
   calm(); const boss = people.Somto, staff = people.Yetunde, Q = await import('../lib/admin/cards.js'); for (const act of ['best', 'roundshow']) { assert.equal((await api(staff, act, {})).status, 403); assert.equal((await api(null, act, {})).status, 401); }

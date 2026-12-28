@@ -11,3 +11,5 @@ Then open http://localhost:4400. The admin has a private address, made up on fir
     npm test
 
 This public copy has sample content and drawn placeholders. The academy's real photos, videos and names are kept out of it.
+
+If the site is also reached by other addresses, list them so that biometrics work there too: `PASSKEY_SITES="https://team.example.com https://inside.example.com"` and the domain they share, `PASSKEY_RP=example.com`.

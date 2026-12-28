@@ -1,32 +1,49 @@
-// A player's own quarter or year, one big number at a time, ending in a score. Nobody else is ever mentioned.
+// A player's own quarter or year, told as a match night: their shirt walks out, every training day is a ball in the net,
+// and it ends with a card of their own to keep. Nobody else is ever mentioned.
 import { useEffect, useRef, useState } from 'react';
-const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], WD = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], F = '"Urbanist Variable"';
-const month = k => MON[+k.slice(5, 7) - 1], title = w => w.kind === 'year' ? w.key : `${MON[w.key[6] * 3 - 3]} to ${MON[w.key[6] * 3 - 1]}`, days = n => `${n} training day${n === 1 ? '' : 's'}`;
-const word = s => s === 100 ? ['Excellent', 'A perfect score. It does not get better than this.'] : s >= 70 ? ['Excellent', 'A run to be proud of. Keep it going!'] : s >= 50 ? ['Moderate', 'Solid ground to build on. Aim higher next time.'] : ['Needs work', 'Every new month starts from zero. Make the next one yours.'];
-const slides = (w, name, today) => [
-  { c: 'yel', top: 'JOFA round-up', big: title(w), text: `${name}, here is how you showed up${w.live ? ` so far, up to ${+today.slice(8)} ${month(today)}` : ''}.` },
-  { c: 'nav', top: 'You came to', big: w.came, text: `of ${days(w.all)}${w.since ? ` since ${month(w.since)}` : ''}` },
-  w.run > 1 && { c: 'lim', top: 'Your longest run', big: w.run, text: 'training days in a row without missing one' },
-  w.top && { c: 'cre', top: 'Your best month', big: month(w.top.month), text: `${w.top.came} of ${days(w.top.all)}${w.perfect > 1 ? `. You had ${w.perfect} perfect months!` : w.perfect ? '. A perfect month!' : ''}` },
-  w.wd > 0 && { c: 'nav', top: 'Your favourite day', big: WD[w.wd], text: `You trained on ${w.on} of them, more than any other day.` },
-  { c: 'blk', top: 'Your attendance score', big: w.score, of: 1, badge: word(w.score)[0], text: word(w.score)[1], end: 1 },
+import { night, boltArt, playerCard, metal, MON, F } from './night.js';
+const WD = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], month = k => MON[+k.slice(5, 7) - 1], calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const title = w => w.kind === 'year' ? w.key : `${MON[w.key[6] * 3 - 3]} to ${MON[w.key[6] * 3 - 1]}`, days = n => `${n} training day${n === 1 ? '' : 's'}`;
+const word = s => s === 100 ? ['Excellent', 'Perfect. It does not get better than this.'] : s >= 70 ? ['Excellent', 'You kept showing up. Be proud of that.'] : s >= 50 ? ['Moderate', 'A solid start. There is more in you.'] : ['Needs work', 'Every new month starts from zero. Make the next one yours.'];
+const scenes = (w, name, today) => [
+  { id: 'walk', top: `${title(w)} at JOFA`, big: name, text: w.live ? `Lights on. This is your story up to ${+today.slice(8)} ${month(today)}.` : 'Lights on. This one is all about you.' },
+  w.came > 0 && { id: 'goals', top: 'One ball per training day', num: w.came, text: `of ${days(w.all)}${w.since ? ` since ${month(w.since)}` : ''}` },
+  w.run > 1 && { id: 'run', top: w.run > 4 ? 'You were electric' : 'Your longest run', num: w.run, unit: 'in a row', text: 'Training day after training day, without missing one.' },
+  w.top && { id: 'board', top: 'Your best month', big: month(w.top.month), text: w.top.came < w.top.all ? 'This is the month to beat.' : w.perfect > 1 ? `Not one day missed. You had ${w.perfect} perfect months!` : 'Not one day missed. A perfect month!' },
+  w.wd > 0 && { id: 'room', top: 'Your favourite day', big: WD[w.wd], text: `You trained on ${w.on} of them, more than any other day.` },
+  { id: 'score', top: 'Your attendance score', num: w.score, text: '80 points are for the days you came, and 20 for the months you reached 70%.' },
+  { id: 'card', top: 'Your player card', big: word(w.score)[0], text: word(w.score)[1] },
 ].filter(Boolean);
-// The same result as a picture to keep, with the first name only.
-async function draw(w, name, part) {
-  const crest = new Image(); crest.src = '/img/crest-light.webp'; await Promise.all([crest.decode(), document.fonts.load(`800 60px ${F}`)]); const W = 1080, c = Object.assign(document.createElement('canvas'), { width: W, height: 1350 }), x = c.getContext('2d');
-  x.fillStyle = '#1E1D19'; x.fillRect(0, 0, W, 1350); x.fillStyle = '#FFD62E'; x.fillRect(0, 0, W, 16); x.drawImage(crest, 80, 84, 120, 120 * crest.height / crest.width); x.textBaseline = 'alphabetic';
-  const t = (s, y, size, ink, w8 = 800, max = 920) => { do x.font = `${w8} ${size}px ${F}`; while (x.measureText(s).width > max && (size -= 2) > 20); x.fillStyle = ink; x.fillText(s, 80, y); return x.measureText(s).width; };
-  t(name, 380, 96, '#fff'); t(part, 436, 38, '#C9C4B2', 600); t(`Attendance score, ${title(w)}`, 560, 44, '#FFD62E', 700); const n = t(String(w.score), 860, 330, '#fff'); x.font = `700 56px ${F}`; x.fillStyle = '#C9C4B2'; x.fillText('out of 100', 80 + n + 28, 860);
-  const cells = [[`${w.came} of ${w.all}`, 'days present'], [String(w.run), 'longest run'], [w.top ? month(w.top.month) : String(w.perfect), w.top ? 'best month' : 'perfect months']]; cells.forEach(([a, b], i) => { const l = 80 + i * 314; x.fillStyle = '#33312A'; x.beginPath(); x.roundRect(l, 960, 292, 200, 30); x.fill(); let s = 58; do x.font = `800 ${s}px ${F}`; while (x.measureText(a).width > 244 && (s -= 2) > 20); x.fillStyle = '#fff'; x.fillText(a, l + 24, 1062); x.font = `600 30px ${F}`; x.fillStyle = '#C9C4B2'; x.fillText(b, l + 24, 1118); });
-  t('Johnny Football Academy', 1270, 36, '#C9C4B2', 700); return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('blank')), 'image/png'));
+const Letters = ({ s }) => <span className="lt" aria-hidden="true">{[...s].map((c, i) => <i key={i} style={{ '--i': i }}>{c}</i>)}</span>;
+const Go = ({ d }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
+
+// The card leans towards a finger or the mouse, and its foil catches the light as it moves.
+function Foil({ art, label, tone }) {
+  const el = useRef(null), hold = useRef(null); useEffect(() => { hold.current.replaceChildren(art); }, [art]);
+  const lean = e => { const r = el.current.getBoundingClientRect(), a = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), b = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)), s = el.current.style; s.setProperty('--ry', `${(a - .5) * 26}deg`); s.setProperty('--rx', `${(.5 - b) * 20}deg`); s.setProperty('--sh', `${a * 100}%`); el.current.classList.add('hold'); }, rest = () => el.current.classList.remove('hold');
+  return <div className={`pcw ${tone}`} role="img" aria-label={label} onPointerMove={lean} onPointerDown={lean} onPointerUp={rest} onPointerLeave={rest} onPointerCancel={rest} onClick={e => e.stopPropagation()}><div className="pcd" ref={el}><div ref={hold} /><span className="foil" /></div></div>;
 }
+
 export function Roundup({ w, name, part, today }) {
-  const box = useRef(null), [on, setOn] = useState(false), [i, setI] = useState(0), [say, setSay] = useState(''), l = slides(w, name, today), s = l[Math.min(i, l.length - 1)], end = i >= l.length - 1;
+  const box = useRef(null), cv = useRef(null), show = useRef(null), num = useRef(null), art = useRef(null), [on, setOn] = useState(false), [ready, setReady] = useState(false), [i, setI] = useState(0), [say, setSay] = useState(''), l = scenes(w, name, today), s = l[Math.min(i, l.length - 1)], end = i >= l.length - 1;
   useEffect(() => { if (on && !box.current.open) box.current.showModal(); document.documentElement.classList.toggle('held', on); return () => document.documentElement.classList.remove('held'); }, [on]);
-  const next = () => !end && setI(i + 1), prev = () => i > 0 && setI(i - 1), close = () => box.current.close();
-  const save = async () => { setSay('Making your picture'); try { const b = await draw(w, name, part), a = document.createElement('a'), u = URL.createObjectURL(b); a.href = u; a.download = `jofa-round-up-${w.key.toLowerCase()}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5e3); setSay('Picture saved.'); } catch { setSay('The picture could not be made. Try again.'); } };
-  return <><button type="button" className="rub" onClick={() => { setI(0); setSay(''); setOn(true); }}><span><b>Your {title(w)} round-up</b><small>See your score out of 100</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
-    <dialog ref={box} className={`ru ${s.c}`} aria-label={`${title(w)} round-up`} onClose={() => setOn(false)} onKeyDown={e => { if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft') prev(); }}>{on && <><div className="rp" aria-hidden="true">{l.map((_, n) => <i key={n} className={n <= i ? 'f' : ''} />)}</div><button type="button" className="rx" onClick={close} aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
-      <div className="rs" key={i} aria-live="polite" onClick={next}><p className="rt">{s.top}</p><p className={`rn${String(s.big).length > 4 ? ' wd' : ''}`}>{s.big}{s.of && <small> out of 100</small>}</p>{s.badge && <p className="rb">{s.badge}</p>}<p className="rl">{s.text}</p>{s.end && <p className="rh">80 points are for the days you came, and 20 for the months you reached 70%.</p>}</div>
-      <div className="rf"><button type="button" onClick={prev} disabled={!i}>Back</button>{end ? <button type="button" className="go" onClick={save}>Save as a picture</button> : <button type="button" className="go" onClick={next}>Next</button>}</div><p className="rq" role="status">{say}</p></>}</dialog></>;
+  useEffect(() => {
+    if (!on) return; let off = false; const pic = async src => { const p = new Image(); p.src = src; await p.decode(); return p; };
+    Promise.all([pic(`/img/j-${w.shirt}.webp`), pic('/img/crest-light.webp'), ...[500, 700, 900].map(n => document.fonts.load(`${n} 60px ${F}`))]).then(([shirt, crest]) => { if (off) return; art.current = playerCard({ w, name, part, title: title(w), shirt, crest });
+      const buzz = v => { if (!calm()) try { navigator.vibrate?.(v); } catch { /* not every phone can */ } }; let last = 0;
+      show.current = night(cv.current, { w, shirt, bolt: boltArt(), calm: calm(), beat: (kind, n) => { if (num.current && ['ball', 'run', 'score'].includes(kind)) { num.current.textContent = n; if (kind !== 'score') { num.current.classList.remove('pop'); void num.current.offsetWidth; num.current.classList.add('pop'); } } if (n && performance.now() - last > 90) { last = performance.now(); buzz(kind === 'room' || kind === 'board' ? 40 : 12); } } }); setReady(true);
+    }, () => { if (!off) box.current.close(); }); return () => { off = true; show.current?.stop(); show.current = null; setReady(false); };
+  }, [on]);
+  useEffect(() => { if (ready) show.current.show(s.id); }, [ready, s.id]);
+  const next = () => ready && !end && setI(i + 1), prev = () => ready && i > 0 && setI(i - 1), close = () => box.current.close();
+  const save = async () => { setSay('Making your picture'); try { const b = await new Promise((ok, no) => { const c = document.createElement('canvas'), W = 1080, H = 1350; c.width = W; c.height = H; const x = c.getContext('2d'), g = x.createRadialGradient(W / 2, H * .45, 40, W / 2, H * .45, 900); g.addColorStop(0, '#33479E'); g.addColorStop(1, '#070B1E'); x.fillStyle = g; x.fillRect(0, 0, W, H); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 60; x.shadowOffsetY = 24; const h = 1250, k = h * art.current.width / art.current.height; x.drawImage(art.current, (W - k) / 2, (H - h) / 2, k, h); c.toBlob(q => q ? ok(q) : no(new Error('blank')), 'image/png'); }), a = document.createElement('a'), u = URL.createObjectURL(b); a.href = u; a.download = `jofa-round-up-${w.key.toLowerCase()}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5e3); setSay('Picture saved.'); } catch { setSay('The picture could not be made. Try again.'); } };
+  const plain = `${s.top}. ${s.big || `${s.num}${s.unit ? ` ${s.unit}` : ''}`}${s.id === 'score' ? ' out of 100' : ''}. ${s.text}`;
+  return <><button type="button" className="rub" onClick={() => { setI(0); setSay(''); setOn(true); }}><img src={`/img/j-${w.shirt}.webp`} alt="" width="400" height="440" /><span><b>Your {title(w)} round-up</b><small>The lights are on. Walk out and see your score.</small></span><Go d="M9 5l7 7-7 7" /></button>
+    <dialog ref={box} className={`ru s-${s.id}`} aria-label={`${title(w)} round-up`} onClose={() => setOn(false)} onKeyDown={e => { if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft') prev(); }}>{on && <>
+      <canvas ref={cv} className="ruc" aria-hidden="true" /><div className="rtap" onClick={e => e.clientX < innerWidth * .3 ? prev() : next()} />
+      <div className="rp" aria-hidden="true">{l.map((_, n) => <i key={n} className={n <= i ? 'f' : ''} />)}</div><button type="button" className="rx" onClick={close} aria-label="Close"><Go d="M6 6l12 12M18 6L6 18" /></button><p className="vh" aria-live="polite">{ready && plain}</p>
+      {ready && <div className="rs" key={s.id} aria-hidden="true"><p className="rt">{s.top}</p>{s.id !== 'score' && <p className={`rn${s.big ? ' wd' : ''}`} style={{ '--n': s.big ? Math.max(5, s.big.length) : 5 }}>{s.big ? <Letters s={s.big} /> : <><b ref={num}>0</b>{s.unit && <small>{s.unit}</small>}</>}</p>}<p className="rl">{s.text}</p></div>}
+      {ready && s.id === 'score' && <p className="rsc" aria-hidden="true"><b ref={num}>0</b><small>out of 100</small></p>}
+      {ready && end && art.current && <Foil art={art.current} tone={metal(w.score)} label={`${name}, ${part}. Score ${w.score} out of 100.`} />}
+      <div className="rf">{i > 0 && <button type="button" className="bk" onClick={prev} aria-label="Back"><Go d="M15 5l-7 7 7 7" /></button>}{end ? <button type="button" className="go" onClick={save}>Save my card</button> : <button type="button" className="go" onClick={next}>{i ? 'Next' : 'Walk out'}</button>}</div><p className="rq" role="status">{say}</p></>}</dialog></>;
 }
