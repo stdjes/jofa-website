@@ -1,4 +1,5 @@
 // One person's own attendance, opened by scanning their card and entering its PIN.
+import { status } from './words.js';
 import '@fontsource-variable/urbanist/wght.css';
 import '@fontsource-variable/hanken-grotesk/wght.css';
 import './card.css';
@@ -11,7 +12,7 @@ async function call(act, body = {}) {
   let r, o; try { r = await fetch(`${location.pathname.replace(/\/+$/, '')}/do/${act}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: codeNow(), ...body }) }); } catch { throw new Error('No connection. Check your internet and try again.'); }
   try { o = await r.json(); } catch { throw new Error('Something went wrong. Try again.'); } if (!r.ok) throw Object.assign(new Error(o.error), o, { status: r.status }); return o;
 }
-const ICONS = { yes: <path d="M5 12.5l4.5 4.5L19 7.5" />, no: <path d="M6.5 6.5l11 11m0-11l-11 11" />, moon: <path d="M20 14.500A8.500 8.500 0 1 1 9.500 4 7 7 0 0 0 20 14.500z" />, sun: <><circle cx="12" cy="12" r="4.500" /><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M5 19l1.700-1.700M17.300 6.700L19 5" /></>, lock: <><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>, l: <path d="M15 5l-7 7 7 7" />, r: <path d="M9 5l7 7-7 7" />, msg: <path d="M4 5h16v11H9l-5 4z" /> };
+const ICONS = { star: <path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z" />, yes: <path d="M5 12.5l4.5 4.5L19 7.5" />, no: <path d="M6.5 6.5l11 11m0-11l-11 11" />, moon: <path d="M20 14.500A8.500 8.500 0 1 1 9.500 4 7 7 0 0 0 20 14.500z" />, sun: <><circle cx="12" cy="12" r="4.500" /><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M5 19l1.700-1.700M17.300 6.700L19 5" /></>, lock: <><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>, l: <path d="M15 5l-7 7 7 7" />, r: <path d="M9 5l7 7-7 7" />, msg: <path d="M4 5h16v11H9l-5 4z" /> };
 const Ico = ({ n }) => <svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[n]}</svg>, Crest = () => <><img className="l" src="/img/crest-dark.webp" alt="JOFA" width="61" height="74" /><img className="d" src="/img/crest-light.webp" alt="JOFA" width="61" height="74" /></>;
 const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const monthName = k => `${MON[+k.slice(5, 7) - 1]} ${k.slice(0, 4)}`, short = k => `${MON[+k.slice(5, 7) - 1].slice(0, 3)} ${k.slice(0, 4)}`, wday = d => (new Date(d + 'T12:00:00Z').getUTCDay() + 6) % 7, dayName = d => `${WD[wday(d)]} ${+d.slice(8)} ${MON[+d.slice(5, 7) - 1].slice(0, 3)}`, clock = s => { const [h, m] = s.split(':'); return `${h % 12 || 12}:${m} ${h < 12 ? 'am' : 'pm'}`; };
@@ -45,9 +46,8 @@ function Change({ done, out }) {
 }
 const Row = ({ d, today }) => <div className="row"><b>{dayName(d.day)}</b><div>{!d.came ? <span className="miss">Did not come</span> : d.in ? <><b>{time(d.in)}</b> <span>to</span> {d.out ? <b>{time(d.out)}</b> : d.day === today ? <b>now</b> : <span>no sign-out</span>}{d.auto && <span className="sub">Nobody signed them out, so the system did</span>}{d.got && <span className="sub">Collected by {d.got}</span>}</> : <b>Came</b>}</div></div>;
 
-// 70% and above is green, 50 to 69% orange, below that red. The colour follows the number people read, so it is rounded first.
-const tone = (a, b) => { const n = Math.round(a / b * 100); return n >= 70 ? 'hi' : n >= 50 ? 'mid' : 'low'; }, days = n => `${n} day${n === 1 ? '' : 's'}`;
-const Stats = ({ d, came, all }) => { const gone = all - came, off = d.off.length; return <section className={`card st ${tone(came, all)}`}><h2>Attendance</h2><p className="pct">{pc(came, all)}</p><p className="mu">Came to {came} of {days(all).replace('day', 'training day')} since {short(d.since)}</p>
+const days = n => `${n} day${n === 1 ? '' : 's'}`;
+const Stats = ({ d, came, all }) => { const gone = all - came, off = d.off.length, st = status({ came, all, player: d.player, who: `${d.name} ${d.part}`, month: d.today.slice(0, 7) }); return <section className={`card st ${st.tone}`}><h2>Attendance</h2><div className="ph"><p className="pct">{pc(came, all)}</p><p className="pil">{st.star && <Ico n="star" />}{st.word}</p></div><p className="say2">{st.say}</p><p className="mu">Came to {came} of {days(all).replace('day', 'training day')} since {short(d.since)}</p>
   <div className="sb" aria-hidden="true">{came > 0 && <i className="y" style={{ flexGrow: came }} />}{gone > 0 && <i className="n" style={{ flexGrow: gone }} />}</div>
   <dl><div className="y"><dt><Ico n="yes" />Present</dt><dd>{came} <small>{came === 1 ? 'day' : 'days'}</small></dd></div><div className="n"><dt><Ico n="no" />Absent</dt><dd>{gone} <small>{gone === 1 ? 'day' : 'days'}</small></dd></div></dl>{off > 0 && <p className="mu">{days(off).replace('day', 'cancelled day')} not counted</p>}</section>; };
 function Board({ d, lock, change }) {
