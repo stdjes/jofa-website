@@ -65,8 +65,9 @@ export function phrase(list, who, month) {
   const order = list.map((_, i) => i); for (let i = order.length - 1; i > 0; i--) { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; const j = Math.floor(h / 4294967296 * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   return list[order[(+month.slice(0, 4) * 12 + +month.slice(5, 7) - 1) % list.length]];
 }
-export function status({ came, all, player, who, month }) {
-  if (all < 5) return { tone: 'new', word: 'Just started', say: player ? 'Just kicked off. Your record is building.' : 'The record is still building.' };
-  if (came === all) return { tone: 'top', word: 'Excellent', star: true, say: player ? 'Perfect attendance! Not a single day missed.' : 'Perfect attendance. Not a single day missed.' };
-  const t = tone(came, all); return { tone: t, word: { hi: 'Excellent', mid: 'Moderate', low: 'Needs work' }[t], say: player ? phrase(PHRASES[t], who, month) : STAFF[t] };
+// One month at a time: it starts again on the 1st. Under three training days there is too little to judge.
+export function status({ came, all, player, who, month, now = true, first = false }) {
+  if (all < 3) return now ? { tone: 'new', word: first ? 'Just started' : 'New month', say: !player ? 'The record for this month is still building.' : first ? 'Just kicked off. Your record is building.' : 'New month, clean sheet. Your record is building.' } : { tone: 'new', word: 'Short month', say: 'Too few training days for a status.' };
+  if (came === all) return { tone: 'top', word: 'Excellent', star: true, say: `Perfect attendance${player ? '!' : '.'} Not a single day missed${now ? ' this month' : ''}.` };
+  const t = tone(came, all); return { tone: t, word: { hi: 'Excellent', mid: 'Moderate', low: 'Needs work' }[t], say: !now ? 'The final result for the month.' : player ? phrase(PHRASES[t], who, month) : STAFF[t] };
 }
