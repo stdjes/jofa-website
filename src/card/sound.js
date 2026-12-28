@@ -36,10 +36,11 @@ export function cues(scene, w) {
 const KEEP = 'jofa-sound'; export const wanted = () => { try { return localStorage.getItem(KEEP) !== 'off'; } catch { return true; } };
 const files = new Map(), load = (x, n) => { if (!files.has(n)) files.set(n, fetch(`/snd/${n}.m4a`).then(r => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }).catch(e => { files.delete(n); throw e; })); return files.get(n).then(b => x.decodeAudioData(b.slice(0))); };
 // Call this from a tap: phones only allow sound that somebody asked for. It is null where there is no sound at all.
-export function sound(w, { calm } = {}) {
+// With "tape" it is also handed to a recording, which has sound even when the phone is muted.
+export function sound(w, { calm, tape } = {}) {
   const A = globalThis.AudioContext || globalThis.webkitAudioContext; if (!A) return null; let x; try { x = new A(); } catch { return null; }
-  const all = x.createGain(), soft = x.createDynamicsCompressor(), tune = x.createGain(), open = x.createBiquadFilter(), bed = x.createGain(); let fx, dead = false, live = [], now = null, on = wanted();
-  all.gain.value = on ? 1 : 0; soft.threshold.value = -9; soft.ratio.value = 5; all.connect(soft).connect(x.destination); open.type = 'lowpass'; open.frequency.value = 420; tune.gain.value = 0; bed.gain.value = 0; open.connect(tune).connect(all); bed.connect(all); x.resume?.().catch?.(() => {});
+  const all = x.createGain(), soft = x.createDynamicsCompressor(), tune = x.createGain(), open = x.createBiquadFilter(), bed = x.createGain(); let fx, dead = false, live = [], now = null, on = wanted(); const ears = x.createGain(), reel = tape && x.createMediaStreamDestination?.();
+  all.gain.value = on || tape ? 1 : 0; ears.gain.value = on ? 1 : 0; soft.threshold.value = -9; soft.ratio.value = 5; all.connect(soft).connect(ears).connect(x.destination); if (reel) soft.connect(reel); open.type = 'lowpass'; open.frequency.value = 420; tune.gain.value = 0; bed.gain.value = 0; open.connect(tune).connect(all); bed.connect(all); x.resume?.().catch?.(() => {});
   const loop = (b, to, [a, len]) => { const s = x.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = a; s.loopEnd = a + len; s.connect(to); s.start(0, a); }, slide = (p, v, at, over) => { p.cancelScheduledValues(at); p.setTargetAtTime(v, at, Math.max(.01, over / 3)); };
   function hush() { for (const [s, g] of live) { try { g.gain.setTargetAtTime(0, x.currentTime, .06); s.stop(x.currentTime + .3); } catch { /* it had already ended */ } } live = []; }
   function play() {
@@ -49,9 +50,10 @@ export function sound(w, { calm } = {}) {
       if (calm || t < gone - .05) continue; const s = x.createBufferSource(), v = x.createGain(), [a, len] = SPOT[n]; s.buffer = fx; s.playbackRate.value = r; v.gain.value = g; s.connect(v); if (x.createStereoPanner && p) { const q = x.createStereoPanner(); q.pan.value = p; v.connect(q).connect(all); } else v.connect(all); s.start(at, a, len); live.push([s, v]);
     }
   }
-  load(x, 'fx').then(b => { if (dead) return; fx = b; loop(b, bed, SPOT.bed); play(); }).catch(() => {}); load(x, mood(w.score)).then(b => { if (!dead) loop(b, open, SPOT[mood(w.score)]); }).catch(() => {});
+  const ready = Promise.all([load(x, 'fx').then(b => { if (dead) return; fx = b; loop(b, bed, SPOT.bed); play(); }).catch(() => {}), load(x, mood(w.score)).then(b => { if (!dead) loop(b, open, SPOT[mood(w.score)]); }).catch(() => {})]);
   const away = () => { if (dead) return; if (document.hidden) { hush(); x.suspend(); } else x.resume(); }; document.addEventListener('visibilitychange', away);
   return {
+    ready, stream: reel?.stream,
     show(scene) { now = { scene, at: performance.now() }; play(); },
     get on() { return on; }, set on(v) { on = v; slide(all.gain, v ? 1 : 0, x.currentTime, .15); if (v) x.resume(); try { localStorage.setItem(KEEP, v ? 'on' : 'off'); } catch { /* it lasts for this visit only */ } },
     stop() { if (dead) return; dead = true; document.removeEventListener('visibilitychange', away); all.gain.cancelScheduledValues(x.currentTime); all.gain.setTargetAtTime(0, x.currentTime, .1); setTimeout(() => x.close().catch(() => {}), 450); },
