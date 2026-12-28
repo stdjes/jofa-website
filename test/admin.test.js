@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jofa-')); process.env.DATA_DIR = dir; process.env.PORT = '4497';
-const HOST = '127.0.0.1:4497', UA = 'Mozilla/5.0 (iPhone) Safari/1'; let server, db, auth, forms, ip = 0;
+const HOST = '127.0.0.1:4497', UA = 'Mozilla/5.0 (iPhone) Safari/1'; let server, db, auth, forms, calm, ip = 0;
 const PW = crypto.randomBytes(12).toString('hex'), PW2 = crypto.randomBytes(12).toString('hex');
 const ask = (p, { method = 'GET', headers = {}, body } = {}) => new Promise((ok, no) => { const r = http.request({ port: 4497, host: '127.0.0.1', path: p, method, headers: { host: HOST, 'user-agent': UA, ...headers } }, x => { const b = []; x.on('data', d => b.push(d)); x.on('end', () => { const raw = Buffer.concat(b); let o; try { o = JSON.parse(raw); } catch { /* a page */ } ok({ status: x.statusCode, headers: x.headers, raw, text: raw.toString(), o }); }); }); r.on('error', no); r.end(body); });
 const api = (who, act, body = {}, headers = {}) => ask('/api/admin/' + act, { method: 'POST', headers: { origin: `http://${HOST}`, 'content-type': 'application/json', ...(who?.cookie ? { cookie: who.cookie } : {}), ...(who?.csrf ? { 'x-jofa': who.csrf } : {}), ...headers }, body: typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body) });
@@ -16,8 +16,8 @@ const reuse = id => db.prepare('UPDATE admins SET totp_last=0, tries=0, locked=0
 async function finish(r) { const cookie = jar(r), secret = r.o.secret, d = await api({ cookie }, 'code', { code: codeFor(secret) }); assert.equal(d.status, 200, d.text); return { cookie: jar(d), csrf: d.o.csrf, secret, backup: d.o.backup, half: cookie, login: d.o.login, id: db.prepare('SELECT id FROM admins WHERE login=?').get(d.o.login).id }; }
 async function signin(login, pw, secret) { const a = await api(null, 'signin', { login, password: pw }); if (a.status !== 200) return a; const c = jar(a); const d = await api({ cookie: c }, 'code', { code: codeFor(secret) }); return d.status === 200 ? { cookie: jar(d), csrf: d.o.csrf, secret } : d; }
 let main; const people = {};
-const join = async (name, perms, isMain = false) => { const login = name.toLowerCase() + '@example.org', r = await api(main, 'invite', { name, login, perms, level: isMain === true ? 'owner' : isMain || 'staff' }); assert.equal(r.status, 200, r.text); const a = await api(null, 'accept', { token: r.o.token, password: PW2 }); assert.equal(a.status, 200, a.text); return people[name] = Object.assign(await finish(a), { token: r.o.token }); };
-before(async () => { const { listener } = await import('../lib/app.js'); ({ db } = await import('#platform')); auth = await import('../lib/admin/auth.js'); forms = await import('../lib/forms.js'); server = http.createServer(listener); await new Promise(r => server.listen(4497, '127.0.0.1', r)); });
+const join = async (name, perms, isMain = false) => { const login = name.toLowerCase() + '@example.org', r = await api(main, 'invite', { name, login, perms, level: isMain === true ? 'owner' : isMain || 'staff' }); assert.equal(r.status, 200, r.text); const a = await api(null, 'accept', { token: r.o.token, password: PW2 }); assert.equal(a.status, 200, a.text); return people[name] = Object.assign(a.o.stage === 'in' ? { cookie: jar(a), csrf: a.o.csrf, id: db.prepare('SELECT id FROM admins WHERE login=?').get(login).id, login } : await finish(a), { token: r.o.token }); };
+before(async () => { const { listener } = await import('../lib/app.js'); ({ db } = await import('#platform')); auth = await import('../lib/admin/auth.js'); ({ calm } = await import('../lib/http.js')); forms = await import('../lib/forms.js'); server = http.createServer(listener); await new Promise(r => server.listen(4497, '127.0.0.1', r)); });
 after(() => server.close());
 const NOW = Date.now(), child = { name: 'Sample Child', dob: '2018-03-04', guardian: 'Sample Parent', relation: 'Mother', gphone: '0800 000 0000', collect: 'Sample Aunt', medical: 'Peanut allergy', consent: true };
 const match = { team: 'elites', club: 'Example Rovers', crest: 'lead', date: '2027-03-06', time: '16:00', home: true, venue: 'Example Ground' };
@@ -206,4 +206,56 @@ test('things can be archived together, brought back whole, or deleted for good w
   const up = await api(main, 'upload', webp(300, 200), { 'content-type': 'image/webp' }), ph = await save('photo', { file: up.o.file, alt: 'A day to forget', wide: false }); assert.equal((await ask(up.o.file)).status, 200); const x = await api(main, 'archive', { kind: 'photo', ids: [ph.id] }); assert.doesNotMatch(await page('/photos'), /A day to forget/);
   stale(main); assert.equal((await api(main, 'wipe', { ids: x.o.ids })).o.need, 'code'); await code(main); assert.equal((await api(main, 'wipe', { ids: x.o.ids })).status, 200); assert.equal((await ask(up.o.file)).status, 404, 'the picture is erased'); assert.equal(db.prepare("SELECT count(*) n FROM changes WHERE tbl='photos' AND row_id=? AND (before IS NOT NULL OR after IS NOT NULL)").get(ph.id).n, 0); assert.equal((await api(main, 'restore', { ids: x.o.ids })).status, 404);
   forms.receive('starters', { pass: forms.pass(Date.now() - 62e3), website: '', values: { ...child, name: 'Private Child' } }, Date.now()); const e = db.prepare("SELECT max(id) n FROM entries").get().n, f = await api(main, 'archive', { kind: 'entry', ids: [e] }); assert.equal(f.status, 200); assert.ok(!JSON.stringify(db.prepare('SELECT * FROM archive').all()).includes('Private Child'), 'a form stays locked in the archive'); assert.ok((await attic()).some(r => r.name === 'Private Child')); assert.equal((await api(main, 'restore', { ids: f.o.ids })).status, 200); assert.match((await api(main, 'list', { of: 'forms' })).text, /Private Child/);
+});
+
+// A pretend phone: it holds a private key and signs what the server asks, as a real one does after a finger or face check.
+const H = b => crypto.createHash('sha256').update(b).digest(), SITE = 'http://localhost:4497';
+function handset() {
+  const k = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' }), id = crypto.randomBytes(20); let n = 0;
+  const said = (type, challenge, o) => Buffer.from(JSON.stringify({ type, challenge, origin: o.origin || SITE, crossOrigin: !!o.cross })), top = (o, f) => { const c = Buffer.alloc(4); c.writeUInt32BE(o.count ?? ++n); return Buffer.concat([H(o.rp || 'localhost'), Buffer.from([o.flags ?? f]), c]); }, b = x => x.toString('base64url');
+  return { id: b(id),
+    make(challenge, o = {}) { const len = Buffer.alloc(2); len.writeUInt16BE(id.length); return { id: b(id), client: b(said(o.type || 'webauthn.create', challenge, o)), auth: b(Buffer.concat([top(o, 0x45), Buffer.alloc(16), len, id, Buffer.alloc(40)])), key: b(k.publicKey.export({ format: 'der', type: 'spki' })) }; },
+    sign(challenge, o = {}) { const c = said(o.type || 'webauthn.get', challenge, o), a = top(o, 5); return { id: o.id || b(id), client: b(c), auth: b(a), sig: b(crypto.sign('sha256', Buffer.concat([a, H(c)]), o.key || k.privateKey)) }; } };
+}
+const keyask = async (h = {}) => (await api(null, 'keyask', {}, h)).o.challenge, keyin = (b, h) => api(null, 'keyin', b, h);
+test('a fingerprint or face signs in only on a device that person set up', async () => {
+  calm(); await join('Chiamaka', ['news']); await join('Bisi', ['news']); const p = people.Chiamaka, phone = handset(), other = handset();
+  stale(p); assert.equal((await api(p, 'keynew')).o.need, 'code', 'adding a device needs a fresh check'); db.prepare('UPDATE logins SET strong=? WHERE admin_id=?').run(Date.now(), p.id);
+  const o = (await api(p, 'keynew')).o; assert.equal(o.rp.id, 'localhost'); assert.doesNotMatch(o.user.id, /@/);
+  for (const bad of [{ origin: 'https://evil.example' }, { rp: 'evil.example' }, { type: 'webauthn.get' }, { flags: 0x41 }, { flags: 0x44 }, { cross: true }]) { const c = (await api(p, 'keynew')).o.challenge; assert.equal((await api(p, 'keyadd', phone.make(c, bad))).status, 401, JSON.stringify(bad)); }
+  db.prepare("DELETE FROM asks"); const c = (await api(p, 'keynew')).o.challenge; assert.equal((await api(people.Bisi, 'keyadd', phone.make(c))).status, 401, 'not for someone else'); assert.equal((await api(p, 'keyadd', phone.make((await api(p, 'keynew')).o.challenge))).status, 200);
+  const r = await keyin(phone.sign(await keyask())); assert.equal(r.status, 200, r.text); assert.equal(r.o.name, 'Chiamaka'); assert.deepEqual(r.o.perms, ['news']); assert.match(r.headers['set-cookie'][0], /HttpOnly; SameSite=Strict/); assert.equal((await api({ cookie: jar(r), csrf: r.o.csrf }, 'home')).status, 200);
+  assert.equal((await keyin(other.sign(await keyask()))).status, 401, 'an unknown phone'); assert.equal((await keyin(other.sign(await keyask(), { id: phone.id }))).status, 401, 'another key under the same name');
+  people.Chiamaka.phone = phone;
+});
+test('copied, old or altered fingerprint answers are refused', async () => {
+  calm(); const phone = people.Chiamaka.phone, H2 = { 'user-agent': UA };
+  const c = await keyask(H2), good = phone.sign(c); assert.equal((await keyin(good)).status, 200); assert.equal((await keyin(good)).status, 401, 'the same answer twice'); assert.equal((await keyin(phone.sign(c))).status, 401, 'the same question twice');
+  assert.equal((await keyin(phone.sign(crypto.randomBytes(32).toString('base64url')))).status, 401, 'a question we never asked');
+  for (const bad of [{ origin: 'https://evil.example' }, { origin: 'http://localhost:4497.evil.example' }, { rp: 'evil.example' }, { type: 'webauthn.create' }, { flags: 1 }, { flags: 4 }, { cross: true }, { count: 1 }]) assert.equal((await keyin(phone.sign(await keyask(), bad))).status, 401, JSON.stringify(bad));
+  const old = await keyask(); db.prepare('UPDATE asks SET until=1').run(); assert.equal((await keyin(phone.sign(old))).status, 401, 'too late');
+  for (const bad of [{}, { id: 1 }, { id: '../', client: 'x', auth: 'x', sig: 'x' }, { ...good, sig: 'A'.repeat(5000) }]) assert.equal((await keyin(bad)).status, 401);
+});
+test('a fingerprint confirms only its own person, and stops with the account', async () => {
+  calm(); const p = people.Chiamaka, phone = p.phone; stale(p); assert.equal((await api(people.Bisi, 'home')).status, 200, 'signed in, so the refusals below mean something'); const ch = (await api(p, 'keyproof')).o.challenge; assert.equal((await keyin(phone.sign(ch))).status, 401, 'a confirm answer cannot sign in');
+  assert.equal((await api(people.Bisi, 'confirm', { key: phone.sign((await api(people.Bisi, 'keyproof')).o.challenge) })).status, 401); assert.equal((await api(p, 'confirm', { key: phone.sign((await api(p, 'keyproof')).o.challenge) })).status, 200); assert.equal((await api(p, 'keynew')).status, 200);
+  const k = (await api(p, 'account')).o.keys; assert.equal(k.length, 1); assert.equal((await api(people.Bisi, 'keydrop', { id: k[0].id })).status, 404, 'not someone else\'s'); assert.equal((await api(null, 'keydrop', { id: k[0].id })).status, 401);
+  db.prepare('UPDATE admins SET active=0 WHERE id=?').run(p.id); assert.equal((await keyin(phone.sign(await keyask()))).status, 401, 'a removed person'); db.prepare('UPDATE admins SET active=1 WHERE id=?').run(p.id);
+  auth.invite(p.id); assert.equal(db.prepare('SELECT count(*) n FROM passkeys WHERE admin_id=?').get(p.id).n, 0, 'a new link clears old devices');
+  for (let i = 0, s; i < 70; i++) { s = (await api(null, 'keyask')).status; if (s === 429) return; } assert.fail('never slowed down');
+});
+
+test('only owners, admins and people who read private forms need the phone code', async () => {
+  calm(); const kid = await join('Ebuka', ['news']), boss = await join('Halima', [], 'admin'); assert.ok(!kid.secret, 'staff go straight in'); assert.ok(boss.secret, 'an admin sets up a code');
+  const pw = (login, password = PW2) => api(null, 'signin', { login, password }); assert.equal((await pw('ebuka@example.org')).o.stage, 'in'); assert.equal((await pw('halima@example.org')).o.stage, 'code'); assert.equal((await pw('medic@example.org')).o.stage, 'code');
+  stale(kid); const n = await api(kid, 'keynew'); assert.equal(n.o.need, 'code'); assert.match(n.o.error, /password/); assert.equal((await api(kid, 'confirm', { password: 'wrong wrong wrong' })).status, 401); assert.equal((await api(kid, 'confirm', { password: PW2 })).status, 200); assert.equal((await api(kid, 'keynew')).status, 200); assert.equal((await api(kid, 'codes')).status, 409);
+  stale(boss); assert.equal((await api(boss, 'confirm', { password: PW2 })).status, 401, 'an admin cannot use the password in place of the code');
+  const phone = handset(); assert.equal((await api(kid, 'keyadd', phone.make((await api(kid, 'keynew')).o.challenge))).status, 200);
+  // Given forms later: signed out at once, and nothing opens until their phone is connected.
+  db.prepare('UPDATE logins SET strong=? WHERE admin_id=?').run(Date.now(), main.id); assert.equal((await api(main, 'allow', { id: kid.id, level: 'staff', perms: ['news', 'forms'] })).status, 200);
+  assert.equal((await api(kid, 'list', { of: 'forms' })).status, 401); assert.equal((await keyin(phone.sign(await keyask()))).status, 401); const r = await pw('ebuka@example.org'); assert.equal(r.o.stage, 'enrol'); assert.equal((await api({ cookie: jar(r) }, 'list', { of: 'forms' })).status, 401);
+  const done = await finish(r); assert.equal((await api(done, 'list', { of: 'forms' })).status, 200); assert.equal((await keyin(phone.sign(await keyask()))).status, 200);
+});
+test('guessing a staff password is stopped', async () => {
+  calm(); await join('Tobenna', ['news']); const pw = p => api(null, 'signin', { login: 'tobenna@example.org', password: p }); for (let i = 0; i < 5; i++) assert.equal((await pw('wrong wrong ' + i)).status, 401); assert.equal((await pw(PW2)).status, 401, 'resting, even with the right password');
 });

@@ -75,3 +75,6 @@ thead{display:none}table,tbody{display:block}tr{display:grid;grid-template-colum
 /* Android draws an arrow inside date and time boxes: leave room for the whole year */
 @media(max-width:480px){:is(input[type=date],input[type=time]).in{padding-left:12px;padding-right:4px;font-size:16px;letter-spacing:-.01em}}
 .ch.ch.ch button{min-height:44px}@media(max-width:1000px) and (max-height:500px){.abar.abar{height:48px}}
+.gate .bio{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:9px}.bio svg{width:22px;height:22px;flex:none}
+.of{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.of div{flex:1 1 240px}
+.cf.cf{margin:12px 0 18px}
