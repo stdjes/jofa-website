@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { beep, read } from '../read-card.js';
 const hash = () => location.hash.slice(1), key = () => hash().slice(1);
 async function call(act, body = {}) {
-  let r, o; try { r = await fetch(`/api/election/${act}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: key(), ...body }) }); } catch { throw new Error('No connection. Check your internet and try again.'); }
+  let r, o; try { r = await fetch(`${location.pathname.replace(/\/+$/, '')}/do/${act}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: key(), ...body }) }); } catch { throw new Error('No connection. Check your internet and try again.'); }
   try { o = await r.json(); } catch { throw new Error('Something went wrong. Try again.'); } if (!r.ok) throw Object.assign(new Error(o.error), o, { status: r.status }); return o;
 }
 const ICONS = { moon: <path d="M20 14.500A8.500 8.500 0 1 1 9.500 4 7 7 0 0 0 20 14.500z" />, sun: <><circle cx="12" cy="12" r="4.500" /><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M5 19l1.700-1.700M17.300 6.700L19 5" /></>, ok: <path d="M5 12.500l4.600 4.500L19 7.500" />, qr: <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z" /> };

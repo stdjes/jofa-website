@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { easyPin } from '../../lib/pin.js';
 const root = document.getElementById('root'), { phone, chat } = root.dataset, codeNow = () => location.hash.slice(1);
 async function call(act, body = {}) {
-  let r, o; try { r = await fetch(`/api/card/${act}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: codeNow(), ...body }) }); } catch { throw new Error('No connection. Check your internet and try again.'); }
+  let r, o; try { r = await fetch(`${location.pathname.replace(/\/+$/, '')}/do/${act}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: codeNow(), ...body }) }); } catch { throw new Error('No connection. Check your internet and try again.'); }
   try { o = await r.json(); } catch { throw new Error('Something went wrong. Try again.'); } if (!r.ok) throw Object.assign(new Error(o.error), o, { status: r.status }); return o;
 }
 const ICONS = { moon: <path d="M20 14.500A8.500 8.500 0 1 1 9.500 4 7 7 0 0 0 20 14.500z" />, sun: <><circle cx="12" cy="12" r="4.500" /><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M5 19l1.700-1.700M17.300 6.700L19 5" /></>, lock: <><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>, l: <path d="M15 5l-7 7 7 7" />, r: <path d="M9 5l7 7-7 7" />, msg: <path d="M4 5h16v11H9l-5 4z" /> };
@@ -22,12 +22,13 @@ function ThemeBtn() {
   const flip = () => { const d = !dark; set(d); document.documentElement.classList.toggle('dark', d); document.querySelector('meta[name=theme-color]').content = d ? '#24231F' : '#F7F4EA'; document.cookie = `jofa-theme=${d ? 'dark' : 'light'}; Path=/; Max-Age=${d !== matchMedia('(prefers-color-scheme: dark)').matches ? 31536000 : 0}; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`; };
   return <button type="button" className="ib" onClick={flip} aria-label={dark ? 'Use the light theme' : 'Use the dark theme'}><Ico n={dark ? 'sun' : 'moon'} /></button>;
 }
-// Six boxes over one real field, so the phone brings up its own number keypad. The sixth number carries on by itself.
-function Pin({ title, text, bad, isNew, send, back, forgot }) {
+// Six boxes over one real field, so the phone brings up its own number keypad. The field itself is never visible,
+// and it is a plain one so that browsers do not offer to save the PIN as a password. The sixth number carries on by itself.
+function Pin({ title, text, bad, send, back, forgot }) {
   const [v, set] = useState(''), [on, setOn] = useState(false), [busy, setBusy] = useState(false), box = useRef(null); useEffect(() => { box.current.focus({ preventScroll: true }); }, [title]);
   const type = async e => { const n = e.target.value.replace(/\D/g, '').slice(0, 6); set(n); if (n.length < 6 || busy) return; setBusy(true); await send(n); set(''); setBusy(false); };
   return <main className="pin"><Crest /><h1>{title}</h1><p>{bad ? <span className="bad" role="alert">{bad}</span> : busy ? 'Checking' : text}</p>
-    <div className="six"><input ref={box} type="password" inputMode="numeric" pattern="[0-9]*" maxLength="6" autoComplete={isNew ? 'new-password' : 'off'} aria-label={`${title}, six numbers`} value={v} readOnly={busy} onChange={type} onFocus={() => setOn(true)} onBlur={() => setOn(false)} />{[0, 1, 2, 3, 4, 5].map(i => <i key={i} className={i < v.length ? 'f' : on && i === v.length ? 'c' : ''} />)}</div>
+    <div className="six"><input ref={box} type="text" inputMode="numeric" pattern="[0-9]*" maxLength="6" autoComplete="off" spellCheck={false} aria-label={`${title}, six numbers`} value={v} readOnly={busy} onChange={type} onFocus={() => setOn(true)} onBlur={() => setOn(false)} />{[0, 1, 2, 3, 4, 5].map(i => <i key={i} className={i < v.length ? 'f' : on && i === v.length ? 'c' : ''} />)}</div>
     {back && <button type="button" className="btn q" onClick={back}>Cancel</button>}{forgot && <p className="ask">Forgot the PIN? Ask a JOFA admin for a new one.</p>}</main>;
 }
 function Change({ done, out }) {
@@ -40,7 +41,7 @@ function Change({ done, out }) {
       else if (p !== next.current) { setBad('Those did not match. Choose your new PIN again.'); setStep('pick'); } else { await call('change', { now: now.current, pin: p }); done('PIN changed. Other phones must enter the new one.'); }
     } catch (e) { setBad(e.message); if (e.state === 'paused' || e.state === 'gone') out(e); }
   };
-  return <Pin title={T[0]} text={T[1]} bad={bad} isNew={step !== 'old'} send={send} back={() => done('')} forgot={step === 'old'} />;
+  return <Pin title={T[0]} text={T[1]} bad={bad} send={send} back={() => done('')} forgot={step === 'old'} />;
 }
 const Row = ({ d, today }) => <div className="row"><b>{dayName(d.day)}</b><div>{!d.came ? <span className="miss">Did not come</span> : d.in ? <><b>{time(d.in)}</b> <span>to</span> {d.out ? <b>{time(d.out)}</b> : d.day === today ? <b>now</b> : <span>no sign-out</span>}{d.got && <span className="sub">Collected by {d.got}</span>}</> : <b>Came</b>}</div></div>;
 

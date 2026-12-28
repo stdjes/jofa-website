@@ -5,6 +5,12 @@ import { I } from './icons.js';
 import { Crop } from './crop.jsx';
 export const Ctx = createContext(null), useApp = () => useContext(Ctx);
 export const Ico = ({ n }) => <svg viewBox="0 0 24 24" aria-hidden="true">{I[n].map(([T, a], i) => <T key={i} {...a} />)}</svg>;
+// A password box with an eye to show or hide what is typed. It starts hidden, and hides again when the form is sent.
+export function Secret(props) {
+  const [on, set] = useState(false), box = useRef(null);
+  useEffect(() => { const f = box.current.form, hide = () => set(false); f?.addEventListener('submit', hide); return () => f?.removeEventListener('submit', hide); }, []);
+  return <span className="eye"><input {...props} ref={box} className="in" type={on ? 'text' : 'password'} autoCapitalize="none" autoCorrect="off" spellCheck={false} /><button type="button" aria-label={on ? 'Hide password' : 'Show password'} aria-controls={props.id} onMouseDown={e => e.preventDefault()} onClick={() => set(o => !o)}><Ico n={on ? 'shut' : 'eye'} /></button></span>;
+}
 // The admin's address is private and different on every site, so it is read from the page's own address.
 export const HERE = location.pathname.replace(/\/+$/, '');
 let key = ''; export const setKey = k => { key = k || ''; };
