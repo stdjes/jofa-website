@@ -6,11 +6,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jofa-')); process.env.DATA_DIR = dir; process.env.PORT = '4497';
-const HOST = '127.0.0.1:4497', UA = 'Mozilla/5.0 (iPhone) Safari/1'; let server, db, auth, forms, calm, ip = 0;
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jofa-')); process.env.DATA_DIR = dir; process.env.PORT = '4497'; delete process.env.ADMIN_PATH;
+const HOST = '127.0.0.1:4497', UA = 'Mozilla/5.0 (iPhone) Safari/1'; const door = () => fs.readFileSync(path.join(dir, 'admin-address.txt'), 'utf8').trim(); let server, db, auth, forms, calm, ip = 0;
 const PW = crypto.randomBytes(12).toString('hex'), PW2 = crypto.randomBytes(12).toString('hex');
 const ask = (p, { method = 'GET', headers = {}, body } = {}) => new Promise((ok, no) => { const r = http.request({ port: 4497, host: '127.0.0.1', path: p, method, headers: { host: HOST, 'user-agent': UA, ...headers } }, x => { const b = []; x.on('data', d => b.push(d)); x.on('end', () => { const raw = Buffer.concat(b); let o; try { o = JSON.parse(raw); } catch { /* a page */ } ok({ status: x.statusCode, headers: x.headers, raw, text: raw.toString(), o }); }); }); r.on('error', no); r.end(body); });
-const api = (who, act, body = {}, headers = {}) => ask('/api/admin/' + act, { method: 'POST', headers: { origin: `http://${HOST}`, 'content-type': 'application/json', ...(who?.cookie ? { cookie: who.cookie } : {}), ...(who?.csrf ? { 'x-jofa': who.csrf } : {}), ...headers }, body: typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body) });
+const api = (who, act, body = {}, headers = {}) => ask(`${door()}/do/${act}`, { method: 'POST', headers: { origin: `http://${HOST}`, 'content-type': 'application/json', ...(who?.cookie ? { cookie: who.cookie } : {}), ...(who?.csrf ? { 'x-jofa': who.csrf } : {}), ...headers }, body: typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body) });
 const jar = r => r.headers['set-cookie'][0].split(';')[0], step = () => Math.floor(Date.now() / 30000), codeFor = s => auth.totpAt(s, step());
 const reuse = id => db.prepare('UPDATE admins SET totp_last=0, tries=0, locked=0 WHERE id=?').run(id), stale = who => db.prepare('UPDATE logins SET strong=0 WHERE admin_id=?').run(who.id);
 async function finish(r) { const cookie = jar(r), secret = r.o.secret, d = await api({ cookie }, 'code', { code: codeFor(secret) }); assert.equal(d.status, 200, d.text); return { cookie: jar(d), csrf: d.o.csrf, secret, backup: d.o.backup, half: cookie, login: d.o.login, id: db.prepare('SELECT id FROM admins WHERE login=?').get(d.o.login).id }; }
@@ -43,13 +43,20 @@ test('requests from other sites, without the key, or in another form are refused
   const save = { kind: 'match', id: null, values: match };
   for (const h of [{ origin: 'https://evil.example' }, { origin: 'null' }, { 'sec-fetch-site': 'cross-site' }, { 'x-jofa': 'x' }, { 'x-jofa': '' }]) assert.equal((await api(main, 'save', save, h)).status, 403, JSON.stringify(h));
   assert.equal((await api({ cookie: main.cookie }, 'save', save)).status, 403); assert.equal((await api(null, 'save', save)).status, 401); assert.equal((await api({ cookie: 'jofa=' + 'A'.repeat(43), csrf: main.csrf }, 'home')).status, 401);
-  assert.equal((await api(main, 'save', save, { 'content-type': 'text/plain' })).status, 415); assert.equal((await ask('/api/admin/home', { headers: { cookie: main.cookie } })).status, 405);
+  assert.equal((await api(main, 'save', save, { 'content-type': 'text/plain' })).status, 415); assert.equal((await ask(door() + '/do/home', { headers: { cookie: main.cookie } })).status, 405);
   for (const act of ['constructor', 'toString', 'nope']) assert.equal((await api(main, act)).status, 404); assert.equal((await api(main, 'save', '[]')).status, 400); assert.equal((await api(main, 'save', { kind: '__proto__', values: {} })).status, 404); assert.equal((await api(main, 'list', { of: 'constructor' })).status, 404);
   assert.equal(db.prepare("SELECT count(*) n FROM clubs WHERE name='Example Rovers'").get().n, 0);
 });
 test('the admin page has strict headers, and only the preview can be framed, by us', async () => {
-  const a = await ask('/admin'), p = await ask('/admin/preview'), h = await ask('/'); assert.equal(a.status, 200); assert.match(a.headers['content-security-policy'], /default-src 'none'.*script-src 'self'.*frame-ancestors 'none'/); assert.equal(a.headers['x-frame-options'], 'DENY'); assert.equal(a.headers['x-robots-tag'], 'noindex'); assert.equal(a.headers['cache-control'], 'no-store');
+  const a = await ask(door()), p = await ask(door() + '/preview'), h = await ask('/'); assert.equal(a.status, 200); assert.match(a.headers['content-security-policy'], /default-src 'none'.*script-src 'self'.*frame-ancestors 'none'/); assert.equal(a.headers['x-frame-options'], 'DENY'); assert.equal(a.headers['x-robots-tag'], 'noindex'); assert.equal(a.headers['cache-control'], 'no-store');
   assert.match(p.headers['content-security-policy'], /frame-ancestors 'self'/); assert.equal(p.headers['x-frame-options'], 'SAMEORIGIN'); assert.doesNotMatch(p.headers['content-security-policy'], /unsafe|https:/.source ? /unsafe/ : /x/); assert.match(h.headers['content-security-policy'], /frame-ancestors 'none'/); assert.doesNotMatch(h.text, /src\/admin|\/admin/);
+});
+test('the admin address is private, and nothing public gives it away', async () => {
+  const at = door(), f = path.join(dir, 'admin-address.txt'); assert.match(at, /^\/([a-z0-9]{4}-){3}[a-z0-9]{4}$/); assert.equal(fs.statSync(f).mode & 0o077, 0);
+  const none = await ask('/no-such-page'); for (const p of ['/admin', '/admin/', '/admin/preview', '/login', '/api/admin/begin', at.slice(0, -1), at + 'x', at + '/x']) { const r = await ask(p); assert.equal(r.status, 404, p); assert.equal(r.text, none.text, p); }
+  assert.notEqual((await ask('/api/admin/begin', { method: 'POST', headers: { origin: `http://${HOST}`, 'content-type': 'application/json' }, body: '{}' })).status, 200, 'the old door is shut');
+  for (const p of ['/', '/join', '/robots.txt', '/sitemap.xml', '/no-such-page', '/site.webmanifest']) assert.ok(!(await ask(p)).text.includes(at.slice(1)), p);
+  const app = await ask(at); assert.ok(!app.text.includes(at.slice(1)), 'not in the page either'); assert.equal(app.headers['referrer-policy'], 'no-referrer');
 });
 test('each person can do only what they were given', async () => {
   await join('Newsie', ['news']); await join('Fixer', ['fixtures']); await join('Scorer', ['results']); await join('Reader', ['forms']); await join('Medic', ['forms', 'medical']);

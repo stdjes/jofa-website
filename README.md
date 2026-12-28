@@ -6,7 +6,7 @@ The website of Johnny Football Academy, Okpanam, Delta State. React pages prepar
     npm run build
     npm start
 
-Then open http://localhost:4400. The admin is at `/admin`; the first visit asks for the code in `data/first-code.txt`.
+Then open http://localhost:4400. The admin has a private address, made up on first start and kept in `data/admin-address.txt` (or set `ADMIN_PATH`); the first visit asks for the code in `data/first-code.txt`.
 
     npm test
 

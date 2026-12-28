@@ -4,10 +4,12 @@ import { css } from '../tools.jsx';
 import { I } from './icons.js';
 export const Ctx = createContext(null), useApp = () => useContext(Ctx);
 export const Ico = ({ n }) => <svg viewBox="0 0 24 24" aria-hidden="true">{I[n].map(([T, a], i) => <T key={i} {...a} />)}</svg>;
+// The admin's address is private and different on every site, so it is read from the page's own address.
+export const HERE = location.pathname.replace(/\/+$/, '');
 let key = ''; export const setKey = k => { key = k || ''; };
 // Resolves with the answer, or throws an Error that carries the server's plain sentence.
 export async function call(act, body = {}, raw) {
-  let r, o; try { r = await fetch('/api/admin/' + act, { method: 'POST', headers: { 'Content-Type': raw ? raw.type : 'application/json', 'X-Jofa': key }, body: raw || JSON.stringify(body) }); } catch { throw new Error('No connection. Check your internet and try again.'); }
+  let r, o; try { r = await fetch(`${HERE}/do/${act}`, { method: 'POST', headers: { 'Content-Type': raw ? raw.type : 'application/json', 'X-Jofa': key }, body: raw || JSON.stringify(body) }); } catch { throw new Error('No connection. Check your internet and try again.'); }
   try { o = await r.json(); } catch { throw new Error('Something went wrong. Try again.'); } if (!r.ok) throw Object.assign(new Error(o.error), o); return o;
 }
 export const go = to => { location.hash = to; };
@@ -66,7 +68,7 @@ export function Preview({ kind, id, values, live, paused }) {
   useEffect(() => { if (paused) return; const t = setTimeout(async () => { const me = ++n.current; try { const r = await call('preview', { kind, id, values: JSON.parse(k) }); if (me !== n.current) return; last.current = r; setNote(r.note); post(); } catch (e) { if (me !== n.current) return; if (e.errors) setNote(Object.values(e.errors)[0]); else app.fail(e); } }, 350); return () => clearTimeout(t); }, [k, kind, id, paused]);
   useEffect(() => { const el = box.current, fit = () => { const s = Math.min(1, el.clientWidth / W), h = Math.min(Math.max(420, innerHeight - 330), H * s); css({ width: W + 'px', height: h / s + 'px', transform: `scale(${s})`, left: Math.max(0, (el.clientWidth - W * s) / 2) + 'px' })(frame.current); css({ height: h + 'px' })(el); }; fit(); const o = new ResizeObserver(fit); o.observe(el); return () => o.disconnect(); }, [size, open]);
   return <div className={`pv${open ? ' open' : ''}`}><button type="button" className="btn pvb" onClick={() => setOpen(!open)}>{open ? 'Hide the preview' : 'See it on the website'}</button><div className="pvi"><div className="pvh"><h2>On the website</h2><div className="sg" role="group" aria-label="Preview size">{[['ph', 'Phone'], ['pc', 'Computer']].map(([a, b]) => <button type="button" key={a} className={a === size ? 'on' : ''} aria-pressed={a === size} onClick={() => setSize(a)}>{b}</button>)}</div></div>
-    <div className="frm" ref={box}><iframe ref={frame} title="Preview of the website" src="/admin/preview" tabIndex="-1" /></div><div className="note"><span className={`dot${live ? ' gr' : ''}`} />{live ? 'This is on the website now.' : 'Not published yet. Visitors can\'t see this.'}</div>{note && <p className="mut nt">{note}</p>}</div></div>;
+    <div className="frm" ref={box}><iframe ref={frame} title="Preview of the website" src={`${HERE}/preview`} tabIndex="-1" /></div><div className="note"><span className={`dot${live ? ' gr' : ''}`} />{live ? 'This is on the website now.' : 'Not published yet. Visitors can\'t see this.'}</div>{note && <p className="mut nt">{note}</p>}</div></div>;
 }
 
 function Field({ f, v, set, all, err }) {

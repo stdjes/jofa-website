@@ -32,7 +32,7 @@ function Dash({ me, out }) {
     {code && <Code pw={!me.code} ask={code.run} close={() => setCode(null)} />}{leave && <Pop title="Leave without publishing?" onClose={() => setLeave(null)}><p>Your changes on this page will be lost.</p><div className="pa"><Btn y onClick={() => setLeave(null)}>Stay here</Btn><Btn onClick={() => { dirty.current = false; const to = leave; setLeave(null); location.hash = to; }}>Leave</Btn></div></Pop>}</Ctx>;
 }
 // An invitation link carries its token after the #, which is never sent to a server log. It leaves the address bar at once.
-const token = location.hash.match(/^#welcome\/([\w-]{43})$/)?.[1]; if (token) history.replaceState(null, '', '/admin');
+const token = location.hash.match(/^#welcome\/([\w-]{43})$/)?.[1]; if (token) history.replaceState(null, '', location.pathname);
 // The same link, opened where the admin is already open, starts the page again.
 addEventListener('hashchange', e => { if (/^#welcome\//.test(location.hash)) { e.stopImmediatePropagation(); location.reload(); } });
 function Admin() {
