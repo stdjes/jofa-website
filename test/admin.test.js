@@ -9,7 +9,8 @@ import crypto from 'node:crypto';
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jofa-')); process.env.DATA_DIR = dir; process.env.PORT = '4497'; delete process.env.ADMIN_PATH;
 const HOST = '127.0.0.1:4497', UA = 'Mozilla/5.0 (iPhone) Safari/1'; const door = () => fs.readFileSync(path.join(dir, 'admin-address.txt'), 'utf8').trim(); let server, db, auth, forms, calm, ip = 0;
 const PW = crypto.randomBytes(12).toString('hex'), PW2 = crypto.randomBytes(12).toString('hex');
-const ask = (p, { method = 'GET', headers = {}, body } = {}) => new Promise((ok, no) => { const r = http.request({ port: 4497, host: '127.0.0.1', path: p, method, headers: { host: HOST, 'user-agent': UA, ...headers } }, x => { const b = []; x.on('data', d => b.push(d)); x.on('end', () => { const raw = Buffer.concat(b); let o; try { o = JSON.parse(raw); } catch { /* a page */ } ok({ status: x.statusCode, headers: x.headers, raw, text: raw.toString(), o }); }); }); r.on('error', no); r.end(body); });
+const ask = async (p, o) => { const r = await raw(p, o); return r.status === 302 && p.startsWith('/matches/') ? raw(r.headers.location, o) : r; };
+const raw = (p, { method = 'GET', headers = {}, body } = {}) => new Promise((ok, no) => { const r = http.request({ port: 4497, host: '127.0.0.1', path: p, method, headers: { host: HOST, 'user-agent': UA, ...headers } }, x => { const b = []; x.on('data', d => b.push(d)); x.on('end', () => { const raw = Buffer.concat(b); let o; try { o = JSON.parse(raw); } catch { /* a page */ } ok({ status: x.statusCode, headers: x.headers, raw, text: raw.toString(), o }); }); }); r.on('error', no); r.end(body); });
 const api = (who, act, body = {}, headers = {}) => ask(`${door()}/do/${act}`, { method: 'POST', headers: { origin: `http://${HOST}`, 'content-type': 'application/json', ...(who?.cookie ? { cookie: who.cookie } : {}), ...(who?.csrf ? { 'x-jofa': who.csrf } : {}), ...headers }, body: typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body) });
 const jar = r => r.headers['set-cookie'][0].split(';')[0], step = () => Math.floor(Date.now() / 30000), codeFor = s => auth.totpAt(s, step());
 const reuse = id => db.prepare('UPDATE admins SET totp_last=0, tries=0, locked=0 WHERE id=?').run(id), stale = who => db.prepare('UPDATE logins SET strong=0 WHERE admin_id=?').run(who.id);
@@ -19,7 +20,7 @@ let main; const people = {};
 const join = async (name, perms, isMain = false) => { const login = name.toLowerCase() + '@example.org', r = await api(main, 'invite', { name, login, perms, level: isMain === true ? 'owner' : isMain || 'staff' }); assert.equal(r.status, 200, r.text); const a = await api(null, 'accept', { token: r.o.token, password: PW2 }); assert.equal(a.status, 200, a.text); return people[name] = Object.assign(a.o.stage === 'in' ? { cookie: jar(a), csrf: a.o.csrf, id: db.prepare('SELECT id FROM admins WHERE login=?').get(login).id, login } : await finish(a), { token: r.o.token }); };
 before(async () => { const { listener } = await import('../lib/app.js'); ({ db } = await import('#platform')); auth = await import('../lib/admin/auth.js'); ({ calm } = await import('../lib/http.js')); forms = await import('../lib/forms.js'); server = http.createServer(listener); await new Promise(r => server.listen(4497, '127.0.0.1', r)); });
 after(() => server.close());
-const NOW = Date.now(), child = { name: 'Sample Child', dob: '2018-03-04', guardian: 'Sample Parent', relation: 'Mother', gphone: '0800 000 0000', collect: 'Sample Aunt', medical: 'Peanut allergy', consent: true };
+const NOW = Date.now(), child = { name: 'Sample Child', dob: '2018-03-04', guardian: 'Sample Parent', relation: 'Mother', gphone: '0800 000 0000', gemail: 'parent@example.org', collect: 'Sample Aunt', medical: 'Peanut allergy', consent: true };
 const match = { team: 'elites', club: 'Example Rovers', crest: 'lead', date: '2027-03-06', time: '16:00', home: true, venue: 'Example Ground' };
 
 test('the first owner needs the setup code, a strong password and a phone', async () => {
@@ -72,7 +73,7 @@ test('each person can do only what they were given', async () => {
   assert.equal((await api(people.Newsie, 'upload', Buffer.from('x'), { 'content-type': 'image/png' })).status, 400); assert.equal((await api(people.Reader, 'upload', Buffer.from('x'), { 'content-type': 'image/png' })).status, 403);
 });
 test('medical notes and private forms reach only those allowed', async () => {
-  forms.receive('starters', { pass: forms.pass(NOW - 60e3), website: '', values: child }, NOW); forms.receive('contact', { pass: forms.pass(NOW - 61e3), website: '', values: { name: 'Sample Sender', reach: '+2348000000', consent: true, message: '=HYPERLINK("http://evil.example")' } }, NOW);
+  forms.receive('starters', { pass: forms.pass(NOW - 60e3), website: '', values: child }, NOW); forms.receive('contact', { pass: forms.pass(NOW - 61e3), website: '', values: { name: 'Sample Sender', phone: '+2348000000', email: 'sender@example.org', consent: true, message: '=HYPERLINK("http://evil.example")' } }, NOW);
   assert.match((await api(people.Medic, 'list', { of: 'forms' })).text, /Peanut/); assert.match((await api(main, 'list', { of: 'forms' })).text, /Peanut/); const r = await api(people.Reader, 'list', { of: 'forms' }); assert.match(r.text, /Sample Parent/); assert.doesNotMatch(r.text, /Peanut/);
   assert.equal(r.o.rows.find(e => e.kind === 'starters').values._hid, true, 'says something is hidden');
   for (const q of ['sample child', 'peanut', 'example', 'test main', 'newsie']) { const x = await api(people.Newsie, 'search', { q }); assert.ok(x.o.rows.every(h => h.type === 'Story'), q); } assert.equal((await api(people.Reader, 'search', { q: 'peanut' })).o.rows.length, 0); assert.ok((await api(people.Reader, 'search', { q: 'sample child' })).o.rows.length);
@@ -265,4 +266,18 @@ test('only owners, admins and people who read private forms need the phone code'
 });
 test('guessing a staff password is stopped', async () => {
   calm(); await join('Tobenna', ['news']); const pw = p => api(null, 'signin', { login: 'tobenna@example.org', password: p }); for (let i = 0; i < 5; i++) assert.equal((await pw('wrong wrong ' + i)).status, 401); assert.equal((await pw(PW2)).status, 401, 'resting, even with the right password');
+});
+test('a played match shows its story and never a line-up, and posts itself to the news', async () => {
+  const id = (await api(main, 'save', { kind: 'match', id: null, values: { ...match, club: 'Summary Rangers', date: '2026-11-07' } })).o.id, p = (await api(main, 'list', { of: 'matches' })).o.scorers.find(x => x.team === 'elites');
+  await api(main, 'save', { kind: 'lineup', id, values: { men: [{ id: p.id, x: 50, y: 23 }] } }); assert.doesNotMatch((await ask('/news')).text, /Summary Rangers/, 'a match without details stays out');
+  const s = await api(main, 'save', { kind: 'score', id, values: { jofa: 2, theirs: 0, goals: [[p.id, 2]], best: p.id, summary: 'A calm win from start to end.', extra: 'Rain fell late on.' } }); assert.equal(s.status, 200, s.text);
+  const t = (await ask('/matches/' + id)).text; assert.match(t, /A calm win from start to end/); assert.match(t, /Rain fell late on/); assert.doesNotMatch(t.split('<script')[0], /The line-up/); assert.match((await ask('/news')).text, /Summary Rangers/); assert.match((await ask('/results')).text, /Summary Rangers/); assert.doesNotMatch((await ask('/fixtures')).text.split('<script')[0], /Summary Rangers/);
+  const v = await api(main, 'preview', { kind: 'score', id, values: { jofa: 3, theirs: 0, goals: [], best: null, summary: 'Preview words only.', extra: '' } }); assert.match(v.text, /Preview words only/); assert.doesNotMatch((await ask('/matches/' + id)).text, /Preview words only/);
+  await api(main, 'save', { kind: 'score', id, values: { clear: true } }); assert.doesNotMatch((await ask('/news')).text, /Summary Rangers/);
+});
+test('marking a form accepted writes one email, and only form readers see it', async () => {
+  assert.equal(forms.receive('starters', { pass: forms.pass(Date.now() - 64e3), website: '', values: { ...child, name: 'Zubi Hidden' } }, Date.now()).status, 200); const id = db.prepare('SELECT max(id) n FROM entries').get().n;
+  for (const status of ['read', 'accepted', 'accepted', 'called']) await api(main, 'save', { kind: 'entry', id, values: { status } });
+  const mails = (await api(main, 'list', { of: 'forms' })).o.rows.find(e => e.id === id).mails; assert.deepEqual(mails.map(m => m.kind), ['received', 'accepted']); for (const m of mails) assert.doesNotMatch(m.subject + m.text, /Zubi|Peanut/);
+  await join('Penner', ['news']); assert.equal((await api(people.Penner, 'list', { of: 'mails' })).status, 403); assert.ok((await api(main, 'list', { of: 'mails' })).o.rows.length >= 6);
 });

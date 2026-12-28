@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Crest } from '../icons.jsx';
 import { call, sendPicture, useApp, Btn, Ico, Pop, Remove, Tabs } from './kit.jsx';
-import { poster } from './poster.js';
-import { DESIGNS, drawFixtures } from './fixtures.js';
+import { poster } from '../draw/poster.js';
+import { DESIGNS, drawFixtures } from '../draw/fixtures.js';
 export function Poster({ d, men, onClose }) {
   const app = useApp(), m = d.look, [faces, setFaces] = useState(d.faces), [at, setAt] = useState(0), [img, setImg] = useState(null), [say, setSay] = useState(''), [busy, setBusy] = useState(false), badge = useRef(null), f = useRef(null), face = faces[at] || faces[0], [ask, setAsk] = useState(false), k = JSON.stringify(men);
   const name = `jofa-${m.team}-v-${m.club.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.png`, sub = `v ${m.club}, ${m.score ? m.date : `${m.long}, ${m.time}`}`;

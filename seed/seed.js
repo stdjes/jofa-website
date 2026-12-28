@@ -8,6 +8,8 @@ export function seedFaces(db) {
   const c = read('local.json') || read('sample.json'), add = db.prepare('INSERT INTO faces(team_id, file) SELECT id, ? FROM teams WHERE slug=?');
   for (const { team, file } of c.faces || []) add.run(file, team);
 }
+// Puts the right picture on each of the first stories, unless someone has already changed it.
+export function seedPics(db) { for (const { slug, was, image, cutout } of (read('local.json') || read('sample.json')).newsPics || []) db.prepare('UPDATE news SET image=?, cutout=? WHERE slug=? AND image=?').run(image, cutout, slug, was); }
 export function seed(db) {
   const c = read('local.json') || read('sample.json');
   const put = (table, rows) => rows.map(r => { const k = Object.keys(r); return Number(db.prepare(`INSERT INTO ${table}(${k.join(',')}) VALUES(${k.map(() => '?').join(',')})`).run(...Object.values(r)).lastInsertRowid); });

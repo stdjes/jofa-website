@@ -1,12 +1,14 @@
 // The frame around every page: menu, search, footer and the phone's bottom bar.
 import { useEffect, useRef, useState } from 'react';
-import { Ico, Crest, Arrow, Chev } from './icons.jsx';
-import { Dialog, Logo, useSite, tel } from './tools.jsx';
+import { Ico, Brand, Crest, Arrow, Chev } from './icons.jsx';
+import { Dialog, Logo, useSite, tel, maps } from './tools.jsx';
 import { LineUp } from './lineup.jsx';
+import { Result } from './result.jsx';
+import { ShareBox } from './share.jsx';
 import { spread } from './lively.js';
 import { flushSync } from 'react-dom';
-const FIX = [['ba', 'Fixtures', 'Who we play next', '/fixtures'], ['nw', 'Results', 'Scores and reports', '/fixtures#results'], ['ca', 'Training days', 'The weekly timetable', '/training'], ['tar', 'Trials and events', 'Trial days and camps', '/events']];
-const ABOUT = [['sta', 'Our story', 'Mission, vision and founder', '/about'], ['eye', 'Photos', 'Matches, training and events', '/photos'], ['med', 'Volunteer', 'Coach, scout or medical help', '/volunteer'], ['saf', 'Keeping players safe', 'How we look after children', '/safety'], ['tel', 'Contact', 'Call, email or visit', '/contact']];
+const FIX = [['ba', 'Fixtures', 'Who we play next', '/fixtures'], ['nw', 'Results', 'Scores and reports', '/results'], ['ca', 'Training days', 'The weekly timetable', '/training'], ['tar', 'Events', 'Trials, JOFA Day and more', '/events']];
+const ABOUT = [['sta', 'Our story', 'How it began and what is next', '/about'], ['eye', 'Photos', 'Matches, training and events', '/photos'], ['med', 'Volunteer', 'Coach, scout or medical help', '/volunteer'], ['saf', 'Keeping players safe', 'How we look after children', '/safety'], ['tel', 'Contact', 'Call, email or visit', '/contact']];
 
 function Drop({ label, id, open, set, wide, here, children }) {
   const box = useRef(null);
@@ -44,7 +46,7 @@ export function PhoneMenu({ teams, find, open, close }) {
   useEffect(() => { document.body.classList.toggle('locked', open); if (!open) return; const k = e => { if (e.key === 'Escape') close(); }, m = matchMedia('(min-width:981px)'), w = () => m.matches && close(); addEventListener('keydown', k); m.addEventListener('change', w); return () => { removeEventListener('keydown', k); m.removeEventListener('change', w); }; }, [open]);
   return <div className="mm" ref={box} inert={!open}><button type="button" className="ms" onClick={find}><Ico n="sea" />Search JOFA</button>
     <div className="g"><div className="r1">Teams</div><div className="mt">{teams.map(t => <a key={t.slug} className={`mt-${t.slug}`} href={`/teams/${t.slug}`}>{t.name}<small>{t.ages}</small><img src={t.image} alt="" loading="lazy" /></a>)}</div></div>
-    <div className="g"><div className="r1">Fixtures</div><div className="sb">{FIX.map(([i, t, , h]) => <a key={t} href={h}><Ico n={i} />{{ 'Training days': 'Training', 'Trials and events': 'Trials' }[t] || t}</a>)}</div></div>
+    <div className="g"><div className="r1">Fixtures</div><div className="sb">{FIX.map(([i, t, , h]) => <a key={t} href={h}><Ico n={i} />{{ 'Training days': 'Training' }[t] || t}</a>)}</div></div>
     <div className="two">{[['ppl', 'Coaches & staff', '/meet-the-team'], ['nw', 'News', '/news'], ['cas', 'Partners', '/partners'], ...ABOUT.map(([i, t, , h]) => [i, t, h])].map(([i, t, h]) => <a className="g r1" key={t} href={h}><Ico n={i} />{t}</a>)}</div>
     <a className="btn run" href="/join">Join JOFA</a></div>;
 }
@@ -70,10 +72,13 @@ export function Search({ open, close, showMatch }) {
   </div></div></Dialog>;
 }
 export const Footer = ({ teams }) => { const c = useSite(), [who, host] = c.email.split('@'); return <footer className="w g"><div><Logo className="cl" /></div><div><b>Teams</b>{teams.map(t => <a key={t.slug} href={`/teams/${t.slug}`}>{t.name}</a>)}</div>
-  <div><b>Academy</b>{[['Fixtures', '/fixtures'], ['Training days', '/training'], ['Trials and events', '/events'], ['Coaches & staff', '/meet-the-team'], ['News', '/news'], ['Our story', '/about'], ['Keeping players safe', '/safety']].map(([t, h]) => <a key={t} href={h}>{t}</a>)}</div>
+  <div><b>Academy</b>{[['Fixtures', '/fixtures'], ['Results', '/results'], ['Training days', '/training'], ['Events', '/events'], ['Coaches & staff', '/meet-the-team'], ['News', '/news'], ['Our story', '/about'], ['Keeping players safe', '/safety']].map(([t, h]) => <a key={t} href={h}>{t}</a>)}</div>
   <div className="gi"><b>Get involved</b>{[['Join JOFA', '/join'], ['Volunteer', '/volunteer'], ['Partner with us', '/partners'], ['Contact us', '/contact']].map(([t, h]) => <a key={t} href={h}>{t}</a>)}</div>
-  <div><b>Contact</b><a href={tel(c.phone)}>{c.phone}</a><a href={'mailto:' + c.email}>{who}@<wbr />{host}</a><span className="so">{[['Facebook', c.facebook], ['Instagram', c.instagram], ['TikTok', c.tiktok], ['YouTube', c.youtube]].filter(x => x[1]).map(([t, h]) => <a key={t} href={h} rel="noopener">{t}</a>)}</span></div><p className="ft">Johnny Football Academy, Okpanam, Delta State<a href="/privacy">Privacy</a></p></footer>; };
+  <div className="fcn"><b>Contact</b><a href={tel(c.phone)}><Ico n="tel" />{c.phone}</a><a href={'mailto:' + c.email}><Ico n="ml" /><span>{who}@<wbr />{host}</span></a><a href={maps(c.address || 'Okpanam')} rel="noopener"><Ico n="pin" />{c.address || 'Okpanam, Delta State'}</a><span className="so">{[['Facebook', c.facebook], ['Instagram', c.instagram], ['TikTok', c.tiktok], ['YouTube', c.youtube]].filter(x => x[1]).map(([t, h]) => <a key={t} href={h} rel="noopener" aria-label={`JOFA on ${t}`}><Brand n={t.toLowerCase()} /></a>)}</span></div><p className="ft"><span suppressHydrationWarning>© {new Date().getFullYear()} Johnny Football Academy</span><a href="/privacy">Privacy policy</a><span suppressHydrationWarning>Developed by Zuch Interactive Limited, {new Date().getFullYear()}</span></p></footer>; };
 export const TabBar = ({ at }) => <nav className="tb g" aria-label="Quick links">{[['ho', 'Home', '/'], ['ba', 'Fixtures', '/fixtures'], ['', 'Join', '/join'], ['ca', 'Training', '/training'], ['nw', 'News', '/news']].map(([i, t, h]) => <a key={t} href={h} className={i ? '' : 'j'} aria-current={at === h ? 'page' : undefined}>{i ? <><Ico n={i} />{t}</> : <b>{t}</b>}</a>)}</nav>;
+// The way into a team, just above the footer. Team pages have their own form, and Coaches & staff asks for helpers instead.
+const NoJoin = at => !at || at === '/' || at === '/join' || at === '/meet-the-team' || at.startsWith('/teams/');
+const JoinCard = () => <section className="jc-s" aria-label="Join a team"><div className="w"><div className="jc"><i className="jc-a" /><i className="jc-b" /><img src="/people/sempres-5.webp" alt="" loading="lazy" /><div><h2>Want to join a team?</h2><p>Fill in the team's form and a coach calls you.</p></div><a className="btn k" href="/join">Join JOFA</a></div></div></section>;
 // Children may be a function: it is given the action that opens a match's line-up.
 export function Shell({ teams, at, children }) {
   const [menu, setMenu] = useState(false), [find, setFind] = useState(false), [m, setM] = useState(null), [match, setMatch] = useState(false);
@@ -84,10 +89,10 @@ export function Shell({ teams, at, children }) {
   // The phone's Back button can bring a page back exactly as it was left. Close whatever was open.
   useEffect(() => { const b = e => { if (e.persisted) { setMenu(false); setFind(false); setMatch(false); } }; addEventListener('pageshow', b); return () => removeEventListener('pageshow', b); }, []);
   const note = useSite().notice;
-  return <div className={`${menu ? 'm-open' : ''}${note ? ' has-nt' : ''}`}><a className="skip" href="#main">Skip to content</a><div className="amb" aria-hidden="true"><i /><i /></div><div className="scrim" />
+  return <ShareBox><div className={`${menu ? 'm-open' : ''}${note ? ' has-nt' : ''}`}><a className="skip" href="#main">Skip to content</a><div className="amb" aria-hidden="true"><i /><i /></div><div className="scrim" />
     <Header at={at} teams={teams} find={look} menu={menu} setMenu={setMenu} /><PhoneMenu teams={teams} find={look} open={menu} close={() => setMenu(false)} />
-    <main id="main">{typeof children === 'function' ? children(show) : children}</main><Footer teams={teams} /><TabBar at={at} />
+    <main id="main">{typeof children === 'function' ? children(show) : children}{!NoJoin(at) && <JoinCard />}</main><Footer teams={teams} /><TabBar at={at} />
     <Search open={find} close={() => setFind(false)} showMatch={id => { setFind(false); setTimeout(() => popup(id), 320); }} />
-    <Dialog open={match} onClose={close} className="s-lu" label={m ? m.title : 'Match'}>{m && <div className="lup" data-back="1"><div className="bx2"><button type="button" className="x" aria-label="Close" onClick={close}><Ico n="x" /></button><LineUp m={m} id="pop" /></div></div>}</Dialog></div>;
+    <Dialog open={match} onClose={close} className="s-lu" label={m ? m.title : 'Match'}>{m && <div className="lup" data-back="1"><div className="bx2"><button type="button" className="x" aria-label="Close" onClick={close}><Ico n="x" /></button>{m.score ? <Result m={m} /> : <LineUp m={m} id="pop" />}</div></div>}</Dialog></div></ShareBox>;
 }
 export const Loader = () => <div className="ld" role="status" aria-label="Loading"><div className="g"><Logo className="ldc" alt="" /><div className="bar"><i /></div></div></div>;

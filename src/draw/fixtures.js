@@ -6,7 +6,7 @@ const LIME = '#C4FA06', NAVY = '#1E2A5E', DEEP = '#141B40', YELLOW = '#FFDF3A', 
 const BOLT = new Path2D('M62 1L33 53h15L36 99l32-57H52z');
 
 // Small tools every design shares.
-function tools(x, pics) {
+export function tools(x, pics) {
   const t = {
     x, ...pics,
     fill(f, ...p) { x.beginPath(); p.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fillStyle = f; x.fill(); },
@@ -33,8 +33,8 @@ function tools(x, pics) {
   };
   return t;
 }
-const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mix = (a, b, k) => { const p = rgb(a), q = rgb(b); return `#${p.map((v, i) => Math.round(v + (q[i] - v) * k).toString(16).padStart(2, '0')).join('')}`; };
-const bright = c => { const [r, g, b] = rgb(c).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b > .3; }, near = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i])) < 110;
+export const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mix = (a, b, k) => { const p = rgb(a), q = rgb(b); return `#${p.map((v, i) => Math.round(v + (q[i] - v) * k).toString(16).padStart(2, '0')).join('')}`; };
+export const bright = c => { const [r, g, b] = rgb(c).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b > .3; }, near = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i])) < 110;
 const plain = m => m.title.replaceAll('JOFA ', ''), day = m => m.short.slice(0, 3);
 const span = rows => { const a = rows[0], b = rows.at(-1); return a.date === b.date ? a.date : a.date.slice(-4) === b.date.slice(-4) ? `${a.short.slice(4)} to ${b.date}` : `${a.date} to ${b.date}`; };
 
@@ -65,7 +65,7 @@ function kit(t, { team, rows }) {
   t.x.fillStyle = t.blend(['rgba(20,27,64,0)', 'rgba(20,27,64,.96)'], [0, 1210, 0, 1290]); t.x.fillRect(0, 1210, W, 140); t.foot();
 }
 // One match, as a big face-off.
-function big(t, { rows: [m] }) {
+export function big(t, { rows: [m] }) {
   t.x.fillStyle = t.blend(['#FFF0A0', '#FFD62E', '#F2B60E']); t.x.fillRect(0, 0, W, H);
   // the other club's side is in its own colour; JOFA's yellow never meets another yellow
   const own = m.home ? m.own.find(c => !near(c, '#FFD62E')) || COAL : m.own[0], other = m.own.find(c => c !== own), tone = t.blend([mix(own, '#ffffff', .12), own, mix(own, '#000000', .28)], m.home ? [W, 0, 500, H] : [0, 0, 600, H]);

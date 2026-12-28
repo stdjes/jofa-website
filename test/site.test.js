@@ -55,6 +55,7 @@ test('search engines are kept out of the test site, and shared links have a pict
   const w = await get('/site.webmanifest'); assert.match(w.headers['content-type'], /manifest\+json/); for (const i of JSON.parse(w.text).icons) assert.equal((await get(i.src)).status, 200); const t = (await get('/')).text; assert.match(t, /og:image" content="[^"]+share\.png/); assert.equal((await get('/img/share.png')).status, 200);
 });
 test('every match has its own page, and the wrong number gets none', async () => {
-  const id = db.prepare('SELECT id FROM matches LIMIT 1').get().id; assert.equal((await get('/matches/' + id)).status, 200); for (const x of ['999999', '0', 'x', '-1', '1%27', '9999999999']) assert.equal((await get('/matches/' + x)).status, 404, x);
+  const id = db.prepare('SELECT id FROM matches LIMIT 1').get().id, old = await get('/matches/' + id); assert.equal(old.status, 302, 'a number leads to the names'); assert.match(old.headers.location, /^\/matches\/[a-z][a-z0-9-]*-v-[a-z0-9-]+$/); assert.equal((await get(old.headers.location)).status, 200);
+  const slugs = db.prepare('SELECT id FROM matches').all(); assert.equal(new Set(await Promise.all(slugs.map(async m => (await get('/matches/' + m.id)).headers.location))).size, slugs.length, 'no two matches share an address'); for (const x of ['999999', '0', 'x', '-1', '1%27', '9999999999']) assert.equal((await get('/matches/' + x)).status, 404, x);
   const c = (await get('/matches.ics?match=' + db.prepare('SELECT id FROM matches WHERE jofa IS NULL LIMIT 1').get().id)).text; assert.equal(c.match(/BEGIN:VEVENT/g).length, 1);
 });

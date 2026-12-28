@@ -2,6 +2,7 @@
 import { css, Logo } from './tools.jsx';
 import { Crest, Ico, Arrow } from './icons.jsx';
 import { Versus } from './art.jsx';
+import { ShareBtn, matchShare } from './share.jsx';
 import { numberOn } from '../lib/shirts.js';
 // The pitch wears the kit colours. The downloaded image uses the same ones.
 export const TURF = { side: ['#B4EC00', '#7FA800'], base: '#18214C', strip: ['#26346F', '#1F2B5F'] };
@@ -40,7 +41,8 @@ export function LineUp({ m, id, home }) {
     <div className="w"><img className="big1" src={m.face} alt="" loading="lazy" />
       {on && <><Scene kind="dk" men={m.lineup} id={id} /><Scene kind="mb" men={m.lineup} id={id} /></>}
       <div className="ttl">{!home && <div className="cs"><Logo on="light" /><Versus small /><Crest k={m.crest} /></div>}
-        <h2>{home ? home === 'match' ? 'The line-up' : m.score ? 'Last starting eleven' : `Next line-up${home === 'team' ? '' : ': ' + m.name}` : m.title.replaceAll('JOFA ', '')}</h2><p className="mut">{home ? `Against ${m.club}, ${m.score ? m.date : m.long}` : m.score ? `${m.score}, ${m.date}` : `${m.long}, ${m.time}`}</p>{!home && <p className="mut">{m.venue}</p>}{!home && id === 'pop' && <a className="lu-more" href={`/matches/${m.id}`}>Match page<Arrow /></a>}
+        <h2>{home ? home === 'match' ? 'The line-up' : m.score ? 'Last starting eleven' : `Next line-up${home === 'team' ? '' : ': ' + m.name}` : m.title.replaceAll('JOFA ', '')}</h2><p className="mut">{home ? `Against ${m.club}, ${m.score ? m.date : m.long}` : m.score ? `${m.score}, ${m.date}` : `${m.long}, ${m.time}`}</p>{!home && <p className="mut">{m.venue}</p>}{!home && id === 'pop' && <a className="lu-more" href={`/matches/${m.slug}`}>Match page<Arrow /></a>}
         {!on && (m.score ? <p className="lu-wait g">No line-up for this match</p> : <div className="lu-wait g go"><Ico n="ba" /><p>Line-up loading</p><i className="ldb" /></div>)}</div>
+      {!home && <div className="lu-sh">{m.lineup.length === 11 && <ShareBtn {...matchShare(m)} lineup icon="dl" label="Line-up picture" cls="btn s" />}<ShareBtn {...matchShare(m)} label="Share match" cls="btn o s" /></div>}
     </div></section>;
 }

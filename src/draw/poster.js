@@ -1,9 +1,10 @@
-// Draws the line-up image a coach downloads: 1080 by 1350, the size of a tall social post.
+// Draws the line-up image people download: 1080 by 1350, the size of a tall social post.
 import { build, TURF } from '../lineup.jsx';
 const W = 1080, H = 1350, FONT = '"Urbanist Variable"', VIEW = { yaw: 33, el: 47, w: W, h: H, S: 10.2, D: 190, cx: 500, cy: 800, sz: 146 };
 const loaded = new Map();
 export const picture = src => { if (!loaded.has(src)) loaded.set(src, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { loaded.delete(src); no(new Error('A picture for the image did not load. Try again.')); }; i.src = src; })); return loaded.get(src); };
-export async function badge(svg) { const own = svg.querySelector('image'); if (own) { const i = await picture(own.getAttribute('href')), k = Math.min(400 / i.width, 448 / i.height), c = Object.assign(document.createElement('canvas'), { width: 400, height: 448 }); c.getContext('2d').drawImage(i, (400 - i.width * k) / 2, (448 - i.height * k) / 2, i.width * k, i.height * k); return c; }
+// Takes the drawn badge, or its name. A public page uses names, because its security policy allows no made-up picture addresses.
+export async function badge(svg) { const name = typeof svg === 'string', own = name ? svg.startsWith('/media/') && svg : svg.querySelector('image')?.getAttribute('href'); if (name && !own) return picture(`/img/c-${svg}.svg`); if (own) { const i = await picture(own), k = Math.min(400 / i.width, 448 / i.height), c = Object.assign(document.createElement('canvas'), { width: 400, height: 448 }); c.getContext('2d').drawImage(i, (400 - i.width * k) / 2, (448 - i.height * k) / 2, i.width * k, i.height * k); return c; }
   const s = svg.cloneNode(true); s.setAttribute('width', 200); s.setAttribute('height', 224); s.removeAttribute('class'); const u = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(s)], { type: 'image/svg+xml' })); try { return await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('The badge did not load. Try again.')); i.src = u; }); } finally { setTimeout(() => URL.revokeObjectURL(u), 1000); } }
 // The one or two colours a badge is mostly made of. Black and white count only when there is nothing brighter, or as the second colour.
 export function colorsOf(img) {

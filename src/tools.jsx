@@ -34,10 +34,10 @@ export function Dialog({ open, onClose, className, label, children }) {
     const el = d.current;
     if (open) { setShown(true); if (!el.open) { const keys = document.activeElement?.matches(':focus-visible'); el.showModal(); if (!keys && !el.contains(document.activeElement?.closest('input'))) el.focus({ preventScroll: true }); } el.classList.remove('bye'); document.body.classList.add('locked'); return; }
     if (!el.open) return;
-    el.classList.add('bye'); const t = setTimeout(() => { el.close(); el.classList.remove('bye'); document.body.classList.remove('locked'); setShown(false); }, calm() ? 0 : 290);
+    el.classList.add('bye'); const t = setTimeout(() => { el.close(); el.classList.remove('bye'); if (!document.querySelector('dialog[open]')) document.body.classList.remove('locked'); setShown(false); }, calm() ? 0 : 290);
     return () => clearTimeout(t);
   }, [open]);
-  return <dialog ref={d} tabIndex="-1" className={`dlg ${className}`} aria-label={label} onCancel={e => { e.preventDefault(); onClose(); }} onClick={e => { if (e.target.dataset.back) onClose(); }}>{(open || shown) && children}</dialog>;
+  return <dialog ref={d} tabIndex="-1" className={`dlg ${className}`} aria-label={label} onCancel={e => { e.preventDefault(); onClose(); }} onClick={e => { if (e.target.dataset.back && e.target.closest('dialog') === d.current) onClose(); }}>{(open || shown) && children}</dialog>;
 }
 // Opens a place in the phone's own maps app, or on the web.
 export const maps = place => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${place}, Delta State, Nigeria`);
