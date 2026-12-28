@@ -4,6 +4,7 @@ import { Pitch, Run, Trail, Ribbon, Versus } from './art.jsx';
 import { own, useTurn, Pips, Logo, Dialog, css, calm, maps, useSite } from './tools.jsx';
 import { LineUp } from './lineup.jsx';
 import { Shell } from './shell.jsx';
+import { Reels } from './reels.jsx';
 
 const Sides = ({ m }) => <div className="vs"><div><div className="bd"><Logo /></div>{m.name}</div><Versus /><div><div className="bd club"><Crest k={m.crest} /></div>{m.club.replace(/ FC$/, '')}</div></div>;
 // Several fixtures take turns in this card, one at a time. It can also be swiped.
@@ -85,29 +86,25 @@ export function NewsBlock({ list }) {
 const News = ({ list }) => list.length > 0 && <section id="news" className="slab lite"><Run c="r-news" /><div className="w"><div className="hd"><h2>News and updates</h2><a className="btn o s" href="/news">All news</a></div><NewsBlock list={list} /></div></section>;
 // The middle clip plays its first five seconds while a line runs round its edge, then the next moves in.
 const SPOT = ['c0', 'b1', 'b2', 'a2', 'a1'], TURN = 5000;
-export function Watch({ list }) {
-  const yt = useSite().youtube, [i, set] = useState(0), [near, setNear] = useState(false), [run, setRun] = useState(false), [play, setPlay] = useState(null), box = useRef(null), vids = useRef([]), last = useRef(0);
+export function Watch({ list, more = true }) {
+  const yt = useSite().youtube, [i, set] = useState(0), [near, setNear] = useState(false), [run, setRun] = useState(false), [at, setAt] = useState(null), play = at !== null, box = useRef(null), vids = useRef([]), last = useRef(0);
   const n = list.length, step = d => set(x => (x + d + n) % n);
   useEffect(() => { if (!box.current) return; const a = new IntersectionObserver(e => e[0].isIntersecting && setNear(true), { rootMargin: '600px' }), b = new IntersectionObserver(e => setRun(e[0].isIntersecting && !calm()), { threshold: .35 }); a.observe(box.current); b.observe(box.current); return () => { a.disconnect(); b.disconnect(); }; }, []);
   useEffect(() => { vids.current.forEach((v, k) => { if (!v) return; if (k === i && run && !play && near) { if (last.current !== i || v.currentTime > 5) v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); }); last.current = i; }, [i, run, play, near]);
   if (!n) return null;
-  return <section id="watch" className="slab coal"><Pitch c="p-watch" /><div className="w"><div className="hd"><h2>Watch</h2>{yt && <a className="btn o s yt" href={yt} rel="noopener"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#fff" /><path d="M11.2 5.700v8.600l7.400-4.300z" fill="#D90B0B" /></svg>JOFA on YouTube</a>}</div>
+  return <section id="watch" className="slab coal"><Pitch c="p-watch" /><div className="w"><div className="hd"><h2>Watch</h2>{more && n > 1 && <a className="btn o s" href="/videos">All videos</a>}{yt && <a className="btn o s yt" href={yt} rel="noopener"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#fff" /><path d="M11.2 5.700v8.600l7.400-4.300z" fill="#D90B0B" /></svg>JOFA on YouTube</a>}</div>
     <div className="fan" ref={box} role="group" aria-label="JOFA videos">{list.map((c, k) => { const p = (k - i + n) % n, mid = !p, spot = n === 5 ? SPOT[p] : p === 0 ? 'c0' : p === 1 ? 'b1' : p === n - 1 ? 'a1' : p < n / 2 ? 'b2' : 'a2';
       return <div className={`fc1 ${spot}`} key={c.id}><img src={c.cover} alt="" loading="lazy" />{near && c.file && <video ref={v => { vids.current[k] = v; }} src={c.file} muted playsInline preload={mid || p === 1 ? 'auto' : 'none'} aria-hidden="true" tabIndex="-1" className={mid && run ? 'on' : ''} />}
         {mid && <svg className="rg" viewBox="0 0 316 540" preserveAspectRatio="none" aria-hidden="true"><rect x="4" y="4" width="308" height="532" rx="31" /><rect key={i} className={`rg-run${run && !play ? '' : ' wait'}`} x="4" y="4" width="308" height="532" rx="31" pathLength="100" onAnimationEnd={() => step(1)} /></svg>}
-        <div className="pb"><svg width="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5l12 7.5-12 7.5z" /></svg></div><h3>{c.title}</h3><button type="button" className="hit" aria-label={mid ? `Play ${c.title}` : `Show ${c.title}`} onClick={() => mid ? setPlay(c) : set(k)} /></div>; })}</div></div>
-    <Dialog open={!!play} onClose={() => setPlay(null)} className="s-vid" label={play?.title || 'Video'}><Player c={play} close={() => setPlay(null)} /></Dialog></section>;
-}
-function Player({ c, close }) {
-  const [k] = useState(c); if (!k) return null;
-  return <div className="vp" data-back="1"><div className="vp-in">{k.youtube ? <iframe src={`https://www.youtube-nocookie.com/embed/${k.youtube}?autoplay=1&rel=0`} title={k.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /> : <video src={k.file} poster={k.cover} controls autoPlay playsInline />}<h3>{k.title}</h3><button type="button" className="x" aria-label="Close video" onClick={close}><Ico n="x" /></button></div></div>;
+        <div className="pb"><svg width="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5l12 7.5-12 7.5z" /></svg></div><h3>{c.title}</h3><button type="button" className="hit" aria-label={mid ? `Play ${c.title}` : `Show ${c.title}`} onClick={() => mid ? setAt(k) : set(k)} /></div>; })}</div></div>
+    <Reels list={list} at={at} close={() => setAt(null)} /></section>;
 }
 // Columns drift up and down, and the bright frame moves from photo to photo.
 function Photos({ list }) {
   const [i, , box] = useTurn(5, 3200), cols = Array.from({ length: 5 }, (_, c) => Array.from({ length: 4 }, (_, r) => list[(c * 3 + r) % list.length])); if (!list.length) return null;
   return <section id="photos" className="slab lite"><div className="w"><div className="hd"><h2>Photos</h2><a className="btn o s" href="/photos">Open the gallery</a></div><a className="wall" ref={box} href="/photos" aria-label="Open the photo gallery">{cols.map((c, k) => <div key={k}>{c.map((p, r) => <img key={r} className={`${p.wide ? 'w1' : ''}${r === 1 && k === [1, 0, 2, 3, 4][i] ? ' z' : ''}`} src={p.file} alt="" loading="lazy" />)}</div>)}</a></div></section>;
 }
-export const EventCard = ({ e, pic }) => <div className="g ev" data-e={e.id}><div className="dd"><b>{e.day}</b>{e.mon}</div><div className="ev-t"><span className="tg">{e.kind}</span><h3>{e.title}</h3><p className="mut">{e.long}, {e.time}{e.ages && <><br />{e.ages}</>}</p>{e.about && <p>{e.about}</p>}{pic && e.image && <img className="ev-i" src={e.image} alt="" loading="lazy" />}<a className="dir" href={maps(e.place)} rel="noopener"><Ico n="pin" />{e.place}</a></div></div>;
+export const EventCard = ({ e, pic }) => <div className={`g ev${e.state === 'Postponed' ? ' off' : ''}`} data-e={e.id}><div className="dd">{e.state === 'Postponed' ? <Ico n="ca" /> : <><b>{e.day}</b>{e.mon}</>}</div><div className="ev-t"><span className="tg">{e.kind}</span>{e.state && <span className="tg stt">{e.state}</span>}<h3>{e.title}</h3><p className="mut">{e.state === 'Postponed' ? `It was planned for ${e.long}. The new date shows here first.` : `${e.long}, ${e.time}`}{e.ages && <><br />{e.ages}</>}</p>{e.about && <p>{e.about}</p>}{pic && e.image && <img className="ev-i" src={e.image} alt={`Flyer for ${e.title}`} loading="lazy" />}{pic && e.pics.length > 0 && <div className="ev-p">{e.pics.map(s => <img key={s} src={s} alt="" loading="lazy" />)}</div>}<a className="dir" href={maps(e.place)} rel="noopener"><Ico n="pin" />{e.place}</a></div></div>;
 const Soon = ({ list }) => list.length > 0 && <section id="events" className="slab coal"><div className="w"><div className="hd"><h2>Upcoming events</h2><a className="btn o s" href="/events">See all</a></div><div className={`evs${list.length > 1 ? ' two2' : ''}`}>{list.map(e => <EventCard key={e.id} e={e} />)}</div></div></section>;
 export const Join = ({ teams }) => <section id="join" className="js"><div className="w"><div className="jn"><Pitch c="p-join" /><div className="tx"><h2>Your first session starts here</h2><p>Pick a team. You'll see its coach, training days and its own form to join.</p><a className="btn k" href="/join">Help me choose</a></div><div className="cl2"><img src="/people/group.webp" alt="" loading="lazy" /></div><div className="f gw"><b>Choose a team</b>{teams.map(t => <a className="pk" key={t.slug} href={`/teams/${t.slug}#form`}>{t.name}<span>{t.ages}</span></a>)}</div></div></div></section>;
 

@@ -1,14 +1,14 @@
 // The frame around every page: menu, search, footer and the phone's bottom bar.
 import { useEffect, useRef, useState } from 'react';
 import { Ico, Brand, Crest, Arrow, Chev } from './icons.jsx';
-import { Dialog, Logo, useSite, tel, maps } from './tools.jsx';
+import { Dialog, Logo, useSite, tel, maps, calm } from './tools.jsx';
 import { LineUp } from './lineup.jsx';
 import { Result } from './result.jsx';
 import { ShareBox } from './share.jsx';
 import { spread } from './lively.js';
 import { flushSync } from 'react-dom';
 const FIX = [['ba', 'Fixtures', 'Who we play next', '/fixtures'], ['nw', 'Results', 'Scores and reports', '/results'], ['ca', 'Training days', 'The weekly timetable', '/training'], ['tar', 'Events', 'Trials, JOFA Day and more', '/events']];
-const ABOUT = [['sta', 'Our story', 'How it began and what is next', '/about'], ['eye', 'Photos', 'Matches, training and events', '/photos'], ['med', 'Volunteer', 'Coach, scout or medical help', '/volunteer'], ['saf', 'Keeping players safe', 'How we look after children', '/safety'], ['tel', 'Contact', 'Call, email or visit', '/contact']];
+const PLAYERS = ['ppl', 'Player profiles', 'Meet some of our players', '/players'], ABOUT = [['sta', 'Our story', 'How it began and what is next', '/about'], ['eye', 'Photos', 'Matches, training and events', '/photos'], ['cam', 'Videos', 'Clips you can swipe through', '/videos'], ['med', 'Volunteer', 'Coach, scout or medical help', '/volunteer'], ['saf', 'Keeping players safe', 'How we look after children', '/safety'], ['tel', 'Contact', 'Call, email or visit', '/contact']];
 
 function Drop({ label, id, open, set, wide, here, children }) {
   const box = useRef(null);
@@ -25,29 +25,34 @@ export function Theme() {
 }
 // A short message from the academy, under the menu bar until the visitor scrolls.
 function Notice() {
-  const n = useSite().notice, el = useRef(null);
-  useEffect(() => { if (!n) return; const root = document.documentElement, fit = () => root.style.setProperty('--nt', el.current.offsetHeight + 10 + 'px'), o = new ResizeObserver(fit); o.observe(el.current); fit(); return () => o.disconnect(); }, [n?.text]);
-  if (!n) return null; const T = n.link ? 'a' : 'div';
-  return <T className="nt" ref={el} href={n.link || undefined}><span>{n.text}</span>{n.link && <Arrow />}</T>;
+  const list = useSite().notices, el = useRef(null), [i, set] = useState(0), [open, setOpen] = useState(false), n = list[i % list.length], next = () => set(x => (x + 1) % list.length);
+  // Several announcements take turns. They wait while someone is reading or using the bar.
+  useEffect(() => { if (list.length < 2 || open) return; const t = setInterval(() => { if (!document.hidden && !el.current?.matches(':hover,:focus-within')) next(); }, 5000); return () => clearInterval(t); }, [list.length, open]);
+  useEffect(() => { if (!open) return; const f = e => { if (e.type === 'scroll' ? scrollY > 60 : e.type === 'keydown' ? e.key === 'Escape' : !el.current?.contains(e.target)) setOpen(false); }, all = ['pointerdown', 'keydown', 'scroll']; all.forEach(k => addEventListener(k, f)); return () => all.forEach(k => removeEventListener(k, f)); }, [open]);
+  if (!n) return null; const more = !!(n.details || n.link);
+  return <div className={`nt${open ? ' open' : ''}`} ref={el}><button type="button" className="nt-b" aria-expanded={more ? open : undefined} aria-controls={more ? 'nt-d' : undefined} disabled={!more && list.length < 2} onClick={() => more ? setOpen(!open) : next()}><svg className="nt-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3L17 19V5L7 9.500zM7 14.500l1.500 5H11l-1.200-4M20 10v4" /></svg><span className="nt-t"><span key={n.id}>{n.text}</span></span>{more && <svg className="nt-v" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6" /></svg>}</button>
+    {open && more && <div className="nt-d" id="nt-d">{n.details && <p>{n.details}</p>}<div>{n.link && <a href={n.link}>{n.link.startsWith('/news/') ? 'Read the full story' : 'Open the page'}</a>}{list.length > 1 && <button type="button" onClick={next}>Next, {i % list.length + 1} of {list.length}</button>}</div></div>}</div>;
 }
+const useAbout = () => useSite().profiles ? [ABOUT[0], PLAYERS, ...ABOUT.slice(1)] : ABOUT;
 export function Header({ teams, find, menu, setMenu, at = '' }) {
+  const about = useAbout();
   const [open, set] = useState(''), [away, hide] = useState(false), [low, setLow] = useState(false);
   useEffect(() => { let y = scrollY; const f = () => { const n = scrollY; setLow(n > 60); if (Math.abs(n - y) > 8) { hide(n > y && n > 260); if (n > y) set(''); y = n; } }; addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
   return <header className={`${away && !menu ? 'away' : ''}${low || menu ? ' low' : ''}`}><div className="w g"><a href="/" aria-label="JOFA home"><Logo className="cl" alt="" /></a>
     <nav aria-label="Main"><Drop id="t" label="Teams" open={open} set={set} wide here={at.startsWith('/teams')}>{teams.map(t => <a key={t.slug} href={`/teams/${t.slug}`}><div className={`mi mi-${t.slug}`}><img src={t.image} alt="" loading="lazy" /></div>JOFA {t.name}<small>{t.ages}</small></a>)}</Drop>
       <Drop id="f" label="Fixtures" open={open} set={set} here={FIX.some(f => f[3] === at)}>{FIX.map(([i, t, s, h]) => <a key={t} href={h}><span className="ics"><Ico n={i} /></span><span>{t}<small>{s}</small></span></a>)}</Drop>
       <div><a className={`it${at.startsWith('/meet-the-team') ? ' here' : ''}`} aria-current={at === '/meet-the-team' ? 'page' : undefined} href="/meet-the-team">Coaches & staff</a></div><div><a className={`it${at.startsWith('/news') ? ' here' : ''}`} aria-current={at === '/news' ? 'page' : undefined} href="/news">News</a></div><div><a className={`it${at.startsWith('/partners') ? ' here' : ''}`} aria-current={at === '/partners' ? 'page' : undefined} href="/partners">Partners</a></div>
-      <Drop id="a" label="About" open={open} set={set} here={ABOUT.some(f => f[3] === at)}>{ABOUT.map(([i, t, s, h]) => <a key={t} href={h}><span className="ics"><Ico n={i} /></span><span>{t}<small>{s}</small></span></a>)}</Drop></nav>
+      <Drop id="a" label="About" open={open} set={set} here={about.some(f => f[3] === at)}>{about.map(([i, t, s, h]) => <a key={t} href={h}><span className="ics"><Ico n={i} /></span><span>{t}<small>{s}</small></span></a>)}</Drop></nav>
     <button type="button" className="sbt" aria-label="Search" onClick={find}><Ico n="sea" /></button><Theme /><a className="btn run" href="/join">Join JOFA</a>
-    <button type="button" className="burger" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}><i /><i /></button></div><Notice /></header>;
+    <button type="button" className="burger" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}><i /><i /></button></div>{at === '/' && <Notice />}</header>;
 }
 export function PhoneMenu({ teams, find, open, close }) {
-  const box = useRef(null);
+  const box = useRef(null), about = useAbout();
   useEffect(() => { document.body.classList.toggle('locked', open); if (!open) return; const k = e => { if (e.key === 'Escape') close(); }, m = matchMedia('(min-width:981px)'), w = () => m.matches && close(); addEventListener('keydown', k); m.addEventListener('change', w); return () => { removeEventListener('keydown', k); m.removeEventListener('change', w); }; }, [open]);
   return <div className="mm" ref={box} inert={!open}><button type="button" className="ms" onClick={find}><Ico n="sea" />Search JOFA</button>
     <div className="g"><div className="r1">Teams</div><div className="mt">{teams.map(t => <a key={t.slug} className={`mt-${t.slug}`} href={`/teams/${t.slug}`}>{t.name}<small>{t.ages}</small><img src={t.image} alt="" loading="lazy" /></a>)}</div></div>
     <div className="g"><div className="r1">Fixtures</div><div className="sb">{FIX.map(([i, t, , h]) => <a key={t} href={h}><Ico n={i} />{{ 'Training days': 'Training' }[t] || t}</a>)}</div></div>
-    <div className="two">{[['ppl', 'Coaches & staff', '/meet-the-team'], ['nw', 'News', '/news'], ['cas', 'Partners', '/partners'], ...ABOUT.map(([i, t, , h]) => [i, t, h])].map(([i, t, h]) => <a className="g r1" key={t} href={h}><Ico n={i} />{t}</a>)}</div>
+    <div className="two">{[['ppl', 'Coaches & staff', '/meet-the-team'], ['nw', 'News', '/news'], ['cas', 'Partners', '/partners'], ...about.map(([i, t, , h]) => [i, t, h])].map(([i, t, h]) => <a className="g r1" key={t} href={h}><Ico n={i} />{t}</a>)}</div>
     <a className="btn run" href="/join">Join JOFA</a></div>;
 }
 // Shows which part of a result matched, as plain text pieces.
@@ -72,7 +77,7 @@ export function Search({ open, close, showMatch }) {
   </div></div></Dialog>;
 }
 export const Footer = ({ teams }) => { const c = useSite(), [who, host] = c.email.split('@'); return <footer className="w g"><div><Logo className="cl" /></div><div><b>Teams</b>{teams.map(t => <a key={t.slug} href={`/teams/${t.slug}`}>{t.name}</a>)}</div>
-  <div><b>Academy</b>{[['Fixtures', '/fixtures'], ['Results', '/results'], ['Training days', '/training'], ['Events', '/events'], ['Coaches & staff', '/meet-the-team'], ['News', '/news'], ['Our story', '/about'], ['Keeping players safe', '/safety']].map(([t, h]) => <a key={t} href={h}>{t}</a>)}</div>
+  <div><b>Academy</b>{[['Fixtures', '/fixtures'], ['Results', '/results'], ['Training days', '/training'], ['Events', '/events'], ['Coaches & staff', '/meet-the-team'], ['News', '/news'], ['Photos', '/photos'], ['Videos', '/videos'], ['Our story', '/about'], ['Keeping players safe', '/safety']].map(([t, h]) => <a key={t} href={h}>{t}</a>)}</div>
   <div className="gi"><b>Get involved</b>{[['Join JOFA', '/join'], ['Volunteer', '/volunteer'], ['Partner with us', '/partners'], ['Contact us', '/contact']].map(([t, h]) => <a key={t} href={h}>{t}</a>)}</div>
   <div className="fcn"><b>Contact</b><a href={tel(c.phone)}><Ico n="tel" />{c.phone}</a><a href={'mailto:' + c.email}><Ico n="ml" /><span>{who}@<wbr />{host}</span></a><a href={maps(c.address || 'Okpanam')} rel="noopener"><Ico n="pin" />{c.address || 'Okpanam, Delta State'}</a><span className="so">{[['Facebook', c.facebook], ['Instagram', c.instagram], ['TikTok', c.tiktok], ['YouTube', c.youtube]].filter(x => x[1]).map(([t, h]) => <a key={t} href={h} rel="noopener" aria-label={`JOFA on ${t}`}><Brand n={t.toLowerCase()} /></a>)}</span></div><p className="ft"><span suppressHydrationWarning>© {new Date().getFullYear()} Johnny Football Academy</span><a href="/privacy">Privacy policy</a><span suppressHydrationWarning>Developed by Zuch Interactive Limited, {new Date().getFullYear()}</span></p></footer>; };
 export const TabBar = ({ at }) => <nav className="tb g" aria-label="Quick links">{[['ho', 'Home', '/'], ['ba', 'Fixtures', '/fixtures'], ['', 'Join', '/join'], ['ca', 'Training', '/training'], ['nw', 'News', '/news']].map(([i, t, h]) => <a key={t} href={h} className={i ? '' : 'j'} aria-current={at === h ? 'page' : undefined}>{i ? <><Ico n={i} />{t}</> : <b>{t}</b>}</a>)}</nav>;
@@ -88,7 +93,7 @@ export function Shell({ teams, at, children }) {
   useEffect(() => { const k = e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !document.querySelector('dialog[open]')) { e.preventDefault(); look(); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
   // The phone's Back button can bring a page back exactly as it was left. Close whatever was open.
   useEffect(() => { const b = e => { if (e.persisted) { setMenu(false); setFind(false); setMatch(false); } }; addEventListener('pageshow', b); return () => removeEventListener('pageshow', b); }, []);
-  const note = useSite().notice;
+  const note = at === '/' && useSite().notices.length > 0; // announcements show on the home page only
   return <ShareBox><div className={`${menu ? 'm-open' : ''}${note ? ' has-nt' : ''}`}><a className="skip" href="#main">Skip to content</a><div className="amb" aria-hidden="true"><i /><i /></div><div className="scrim" />
     <Header at={at} teams={teams} find={look} menu={menu} setMenu={setMenu} /><PhoneMenu teams={teams} find={look} open={menu} close={() => setMenu(false)} />
     <main id="main">{typeof children === 'function' ? children(show) : children}{!NoJoin(at) && <JoinCard />}</main><Footer teams={teams} /><TabBar at={at} />

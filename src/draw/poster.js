@@ -23,10 +23,13 @@ export function bounds(img) {
   const d = x.getImageData(0, 0, w, h).data; let a = w, b = h, e = 0, f = 0, clear = 0; for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] > 24) { const p = i % w, q = i / w | 0; a = Math.min(a, p); e = Math.max(e, p); b = Math.min(b, q); f = Math.max(f, q); } else clear++;
   return { cut: clear > w * h * .06, x: a / k, y: b / k, w: (e - a + 1) / k, h: (f - b + 1) / k };
 }
-export async function poster({ title, sub, men, face, sponsor, crest, colors = [] }) {
+const STAR = 'M12 2.500l2.900 6.100 6.700.9-4.900 4.600 1.200 6.600-5.900-3.200-5.900 3.200 1.200-6.600-4.900-4.600 6.700-.9z';
+export async function poster({ title, sub, men: eleven, subs = [], coach = '', face, sponsor, crest, colors = [] }) {
+  // with substitutes or a coach to name, the pitch moves up to leave a panel under it
+  const foot = subs.length > 0 || !!coach, view = foot ? { ...VIEW, S: 9.7, cy: 752, sz: 140 } : VIEW, men = await Promise.all(eleven.map(async m => ({ ...m, face: m.pic ? await picture(m.pic).catch(() => null) : null })));
   await Promise.all([900, 800, 650].map(w => document.fonts.load(`${w} 40px ${FONT}`)));
   const [shirts, who, jofa, club, logo] = await Promise.all([Promise.all(men.map(m => picture(`/img/j-${m.shirt}.webp`))), picture(face), picture('/img/crest-light.webp'), badge(crest), sponsor ? picture(sponsor).catch(() => null) : null]);
-  const c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d'), s = build(VIEW, men.map((m, i) => ({ ...m, img: shirts[i] })));
+  const c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d'), s = build(view, men.map((m, i) => ({ ...m, img: shirts[i] })));
   const line = (p, shut) => { x.beginPath(); p.split(' ').forEach((q, i) => { const [a, b] = q.split(',').map(Number); if (i) x.lineTo(a, b); else x.moveTo(a, b); }); if (shut) x.closePath(); }, fill = (p, f) => { line(p, 1); x.fillStyle = f; x.fill(); };
   const soft = (cx, cy, rx, ry, a, rgb = '255,206,40') => { x.save(); x.translate(cx, cy); x.scale(rx, ry); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore(); };
   const shade = (color, blur, y = 0) => { x.shadowColor = color; x.shadowBlur = blur; x.shadowOffsetY = y; };
@@ -42,15 +45,24 @@ export async function poster({ title, sub, men, face, sponsor, crest, colors = [
   // the player who fronts the image: a cut-out stands at the side, an ordinary photo gets a frame
   const b = bounds(who);
   if (b.cut) {
-    const full = b.h / b.w > 1.75, k = Math.min((full ? 600 : 560) / b.h, 370 / b.w), w = b.w * k, h = b.h * k, y = (full ? 1284 : H) - h, l = W - w + (full ? -4 : 14);
+    const full = b.h / b.w > 1.75, k = Math.min((full ? 600 : 560) / b.h, 370 / b.w), w = b.w * k, h = b.h * k, y = (foot ? 1186 : full ? 1284 : H) - h, l = W - w + (full ? -4 : 14);
     for (const a of [['rgba(255,214,48,.55)', 60, 0], ['rgba(0,0,0,.5)', 24, 20]]) { x.save(); shade(...a); x.drawImage(who, b.x, b.y, b.w, b.h, l, y, w, h); x.restore(); }
   } else {
-    const w = 310, h = 400, k = Math.max(w / who.width, h / who.height); x.save(); x.translate(888, 1040); x.rotate(.045); x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, 30); x.save(); shade('rgba(255,214,48,.5)', 60); x.fillStyle = '#2B2923'; x.fill(); x.restore(); x.save(); x.clip(); x.drawImage(who, (who.width - w / k) / 2, (who.height - h / k) * .25, w / k, h / k, -w / 2, -h / 2, w, h); x.restore(); x.strokeStyle = '#FFDF3A'; x.lineWidth = 7; x.stroke(); x.restore();
+    const w = 310, h = 400, k = Math.max(w / who.width, h / who.height); x.save(); x.translate(888, foot ? 960 : 1040); x.rotate(.045); x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, 30); x.save(); shade('rgba(255,214,48,.5)', 60); x.fillStyle = '#2B2923'; x.fill(); x.restore(); x.save(); x.clip(); x.drawImage(who, (who.width - w / k) / 2, (who.height - h / k) * .25, w / k, h / k, -w / 2, -h / 2, w, h); x.restore(); x.strokeStyle = '#FFDF3A'; x.lineWidth = 7; x.stroke(); x.restore();
   }
+  // a player's own photo, in a round frame of its own above the shirt
+  for (const m of s.men) if (m.face) { const r = m.W * .27, cx = m.X + m.W * .4, cy = m.Y - m.W * .92, k = Math.max(2 * r / m.face.width, 2 * r / m.face.height); x.save(); shade('rgba(0,0,0,.5)', 10, 4); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = '#2B2923'; x.fill(); x.restore(); x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip(); x.drawImage(m.face, cx - m.face.width * k / 2, cy - r - (m.face.height * k - 2 * r) * .15, m.face.width * k, m.face.height * k); x.restore(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.strokeStyle = '#FFDF3A'; x.lineWidth = 3.5; x.stroke(); }
   // names go above everything on the pitch, so they can always be read
   x.textAlign = 'center'; x.textBaseline = 'middle';
-  for (const m of s.men) { x.font = `800 23px ${FONT}`; const w = x.measureText(m.name).width + 34, y = m.Y + m.W * 1.1 * .08 + 8; x.beginPath(); x.roundRect(m.X - w / 2, y - 17, w, 35, 18); x.fillStyle = '#2B2923'; x.fill(); x.strokeStyle = 'rgba(255,223,58,.7)'; x.lineWidth = 1.5; x.stroke(); x.fillStyle = '#fff'; x.fillText(m.name, m.X, y + 1.5); }
+  for (const m of s.men) { x.font = `800 23px ${FONT}`; const star = m.captain ? 27 : 0, w = x.measureText(m.name).width + 34 + star, y = m.Y + m.W * 1.1 * .08 + 8; x.beginPath(); x.roundRect(m.X - w / 2, y - 17, w, 35, 18); x.fillStyle = m.captain ? '#FFDF3A' : '#2B2923'; x.fill(); x.strokeStyle = 'rgba(255,223,58,.7)'; x.lineWidth = 1.5; x.stroke(); x.fillStyle = m.captain ? '#24231F' : '#fff'; x.fillText(m.name, m.X + star / 2, y + 1.5); if (star) { x.save(); x.translate(m.X - w / 2 + 12, y - 12.5); x.fill(new Path2D(STAR)); x.restore(); } }
   const f = x.createLinearGradient(0, 1215, 0, H); f.addColorStop(0, 'rgba(30,28,22,0)'); f.addColorStop(.62, 'rgba(30,28,22,.94)'); x.fillStyle = f; x.fillRect(0, 1215, W, H - 1215);
+  if (foot) { // the bench and the coach
+    x.beginPath(); x.roundRect(44, 1150, W - 88, 106, 30); x.fillStyle = '#FFFDF4'; x.fill(); let l = 74; const max = W - 74;
+    if (coach) { x.font = `650 21px ${FONT}`; x.fillStyle = '#645F50'; x.textAlign = 'left'; const right = subs.length === 0, name = coach; let z = 28; x.font = `850 ${z}px ${FONT}`; while (x.measureText(name).width > 250 && --z > 17) x.font = `850 ${z}px ${FONT}`; const cw = Math.max(x.measureText(name).width, 60); x.fillStyle = '#24231F'; x.fillText(name, l, 1217); x.font = `650 21px ${FONT}`; x.fillStyle = '#645F50'; x.fillText('Coach', l, 1183); l += cw + 34; if (!right) { x.fillStyle = 'rgba(43,38,22,.18)'; x.fillRect(l - 18, 1170, 2, 66); } }
+    if (subs.length) { x.textAlign = 'left'; x.font = `650 21px ${FONT}`; x.fillStyle = '#645F50'; x.fillText('Substitutes', l, 1183);
+      const num = p => (p.shirt.match(/\d+/) || [''])[0]; let size = 27, rows; do { x.font = `800 ${size}px ${FONT}`; rows = [[]]; let at = l; for (const p of subs) { const a = num(p) ? x.measureText(num(p) + ' ').width : 0, w = a + x.measureText(p.name).width + 20; if (at + w - 20 > max && rows.at(-1).length) { rows.push([]); at = l; } rows.at(-1).push([p, at, a]); at += w; } } while (rows.length > (size > 21 ? 1 : 2) && --size > 13);
+      rows.forEach((r, i) => r.forEach(([p, a, n]) => { const y = rows.length > 1 ? 1210 + i * (size + 6) : 1218; if (n) { x.fillStyle = '#8A6A00'; x.fillText(num(p), a, y); } x.fillStyle = '#24231F'; x.fillText(p.name, a + n, y); })); }
+  }
   // the words
   x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.letterSpacing = '-5px'; x.font = `900 112px ${FONT}`; const g = x.createLinearGradient(200, 0, 570, 60); g.addColorStop(0, '#fff'); g.addColorStop(1, '#FFDF3A'); x.fillStyle = g; x.fillText(title, 58, 140); x.fillText('starting XI', 58, 236);
   x.letterSpacing = '0px'; x.fillStyle = '#fff'; let z = 32; do x.font = `650 ${z}px ${FONT}`; while (x.measureText(sub).width > 960 && --z > 18); x.fillText(sub, 60, 302);

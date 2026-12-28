@@ -18,7 +18,7 @@ function Sheet({ s, close }) {
     (async () => {
       if (!m) { const r = await fetch(s.image); if (!r.ok) throw 0; return r.blob(); }
       const r = await fetch('/api/match?id=' + m.id); if (!r.ok) throw 0; const d = await r.json(), face = d.faces[turn % d.faces.length];
-      if (kind === 'eleven') { const { poster } = await import('./draw/poster.js'); return poster({ title: d.name, sub: `v ${d.club}, ${d.long}, ${d.time}`, men: d.lineup, face, sponsor: d.sponsor, colors: d.colors, crest: d.crest }); }
+      if (kind === 'eleven') { const { poster } = await import('./draw/poster.js'); return poster({ title: d.name, sub: `v ${d.club}, ${d.long}, ${d.time}`, men: d.lineup, subs: d.subs, coach: d.coach, face, sponsor: d.sponsor, colors: d.colors, crest: d.crest }); }
       const { drawMatch } = await import('./draw/match.js'); return drawMatch(turn, d, face, d.sponsor);
     })().then(b => on && setPic(b), () => on && setSay('The picture did not load. Check your connection and open this again.')).finally(() => on && setWait(false));
     return () => { on = false; };

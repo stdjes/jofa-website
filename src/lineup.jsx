@@ -1,4 +1,5 @@
 // The starting eleven on a pitch seen from above at an angle, with JOFA shirts from behind.
+import { useState } from 'react';
 import { css, Logo } from './tools.jsx';
 import { Crest, Ico, Arrow } from './icons.jsx';
 import { Versus } from './art.jsx';
@@ -22,6 +23,9 @@ export function build({ yaw, el, w, h, S, D, cx, cy, sz }, men) {
     men: men.map(p => { const [x, y, k] = P([68 * p.x / 100, 1.5 + (95 - p.y) * 1.27]); return { ...p, X: x, Y: y, W: sz * k / S }; }).sort((a, b) => a.Y - b.Y),
   };
 }
+export const Star = () => <svg className="cap" viewBox="0 0 24 24" role="img" aria-label="Captain"><path d="M12 2.500l2.900 6.100 6.700.9-4.900 4.600 1.200 6.600-5.900-3.200-5.900 3.200 1.200-6.600-4.900-4.600 6.700-.9z" /></svg>;
+// The people on the bench and the coach for this match, in a bar under the pitch or a sheet over it.
+const Bench = ({ m, children }) => <div className="lu-bn" role="group" aria-label="Substitutes and coach">{children}{m.coach && <p className="lu-co"><Ico n="whi" /><span>Coach for this match<b>{m.coach}</b></span></p>}{m.subs.length > 0 && <div className="lu-su"><b>Substitutes</b><ul>{m.subs.map((p, i) => <li key={i}><img src={`/img/j-${p.shirt}.webp`} alt={numberOn(p.shirt) ? `Number ${numberOn(p.shirt)}` : ''} width="400" height="440" loading="lazy" />{p.name}</li>)}</ul></div>}</div>;
 const VIEW = { dk: { yaw: 37, el: 47, w: 1000, h: 760, S: 6.9, D: 175, cx: 500, cy: 390, sz: 97 }, mb: { yaw: 24, el: 48, w: 400, h: 560, S: 4.5, D: 190, cx: 196, cy: 300, sz: 64 } };
 function Scene({ kind, men, id }) {
   const v = VIEW[kind], s = build(v, men), g = `pg-${id}-${kind}`;
@@ -32,17 +36,18 @@ function Scene({ kind, men, id }) {
     <g className="lu-marks">{s.marks.map((p, i) => <polyline key={i} points={p} />)}</g>
     {s.goals.map((q, i) => <g key={i}><g className="lu-net">{q.net.map((p, j) => <polyline key={j} points={p} />)}</g><polyline className="lu-post" points={q.post} /></g>)}
     {s.men.map((p, i) => <ellipse key={i} className="lu-shade" cx={p.X + p.W * .1} cy={p.Y} rx={p.W * .42} ry={p.W * .15} />)}
-  </svg>{s.men.map((p, i) => <div className="jp" key={i} ref={css({ left: p.X / v.w * 100 + '%', top: p.Y / v.h * 100 + '%', width: p.W / v.w * 100 + '%', '--i': i })}><img src={`/img/j-${p.shirt}.webp`} alt={numberOn(p.shirt) ? `Number ${numberOn(p.shirt)}` : ''} width="400" height="440" />{p.name && <b>{p.name}</b>}</div>)}</div>;
+  </svg>{s.men.map((p, i) => <div className="jp" key={i} ref={css({ left: p.X / v.w * 100 + '%', top: p.Y / v.h * 100 + '%', width: p.W / v.w * 100 + '%', '--i': i })}><img src={`/img/j-${p.shirt}.webp`} alt={numberOn(p.shirt) ? `Number ${numberOn(p.shirt)}` : ''} width="400" height="440" />{p.pic && <img className="jp-f" src={p.pic} alt="" />}{p.name && <b className={p.captain ? "cp" : undefined}>{p.captain && <Star />}{p.name}</b>}</div>)}</div>;
 }
-export function LineUp({ m, id, home }) {
-  const on = m.lineup.length > 0;
-  return <section className={`stage${home ? ' home-lu' : ''}${on ? '' : ' none'}`} aria-label={`Line-up, ${m.title}`}>
+export function LineUp({ m, id, home, benchOpen = false }) {
+  const on = m.lineup.length > 0, more = on && (m.subs?.length > 0 || !!m.coach), [bench, setBench] = useState(benchOpen);
+  return <><section className={`stage${home ? ' home-lu' : ''}${on ? '' : ' none'}`} aria-label={`Line-up, ${m.title}`}>
     <div className="beam b1" /><div className="beam b2" /><div className="beam b3" />
     <div className="w"><img className="big1" src={m.face} alt="" loading="lazy" />
       {on && <><Scene kind="dk" men={m.lineup} id={id} /><Scene kind="mb" men={m.lineup} id={id} /></>}
       <div className="ttl">{!home && <div className="cs"><Logo on="light" /><Versus small /><Crest k={m.crest} /></div>}
         <h2>{home ? home === 'match' ? 'The line-up' : m.score ? 'Last starting eleven' : `Next line-up${home === 'team' ? '' : ': ' + m.name}` : m.title.replaceAll('JOFA ', '')}</h2><p className="mut">{home ? `Against ${m.club}, ${m.score ? m.date : m.long}` : m.score ? `${m.score}, ${m.date}` : `${m.long}, ${m.time}`}</p>{!home && <p className="mut">{m.venue}</p>}{!home && id === 'pop' && <a className="lu-more" href={`/matches/${m.slug}`}>Match page<Arrow /></a>}
         {!on && (m.score ? <p className="lu-wait g">No line-up for this match</p> : <div className="lu-wait g go"><Ico n="ba" /><p>Line-up loading</p><i className="ldb" /></div>)}</div>
-      {!home && <div className="lu-sh">{m.lineup.length === 11 && <ShareBtn {...matchShare(m)} lineup icon="dl" label="Line-up picture" cls="btn s" />}<ShareBtn {...matchShare(m)} label="Share match" cls="btn o s" /></div>}
-    </div></section>;
+      {!home && !benchOpen && more && bench && <Bench m={m}><button type="button" className="lu-x" aria-label="Close substitutes" onClick={() => setBench(false)}><Ico n="x" /></button></Bench>}
+      {!home && <div className="lu-sh">{more && <button type="button" className="btn o s" aria-expanded={bench} onClick={() => setBench(!bench)}><Ico n="ppl" />{m.subs.length ? 'Subs' : 'Coach'}</button>}{m.lineup.length === 11 && <ShareBtn {...matchShare(m)} lineup icon="dl" label="Line-up picture" cls="btn s" />}<ShareBtn {...matchShare(m)} label="Share match" cls="btn o s" /></div>}
+    </div></section>{(home || benchOpen) && more && <div className={benchOpen ? undefined : `bn-${home}`}><Bench m={m} /></div>}</>;
 }

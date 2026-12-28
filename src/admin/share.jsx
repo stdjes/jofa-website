@@ -4,10 +4,10 @@ import { Crest } from '../icons.jsx';
 import { call, sendPicture, useApp, Btn, Ico, Pop, Remove, Tabs } from './kit.jsx';
 import { poster } from '../draw/poster.js';
 import { DESIGNS, drawFixtures } from '../draw/fixtures.js';
-export function Poster({ d, men, onClose }) {
-  const app = useApp(), m = d.look, [faces, setFaces] = useState(d.faces), [at, setAt] = useState(0), [img, setImg] = useState(null), [say, setSay] = useState(''), [busy, setBusy] = useState(false), badge = useRef(null), f = useRef(null), face = faces[at] || faces[0], [ask, setAsk] = useState(false), k = JSON.stringify(men);
+export function Poster({ d, men, subs = [], coach = '', onClose }) {
+  const app = useApp(), m = d.look, [faces, setFaces] = useState(d.faces), [at, setAt] = useState(0), [img, setImg] = useState(null), [say, setSay] = useState(''), [busy, setBusy] = useState(false), badge = useRef(null), f = useRef(null), face = faces[at] || faces[0], [ask, setAsk] = useState(false), k = JSON.stringify([men, subs, coach]);
   const name = `jofa-${m.team}-v-${m.club.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.png`, sub = `v ${m.club}, ${m.score ? m.date : `${m.long}, ${m.time}`}`;
-  useEffect(() => { let on = true, url; setImg(null); poster({ title: m.name, sub, men, face: face.file, sponsor: d.sponsor, colors: m.colors, crest: badge.current.querySelector('svg') }).then(b => { if (!on) return; url = URL.createObjectURL(b); setImg({ url, file: new File([b], name, { type: 'image/png' }) }); }, e => on && setSay(e.message)); return () => { on = false; if (url) URL.revokeObjectURL(url); }; }, [face.file, k]);
+  useEffect(() => { let on = true, url; setImg(null); poster({ title: m.name, sub, men, subs, coach, face: face.file, sponsor: d.sponsor, colors: m.colors, crest: badge.current.querySelector('svg') }).then(b => { if (!on) return; url = URL.createObjectURL(b); setImg({ url, file: new File([b], name, { type: 'image/png' }) }); }, e => on && setSay(e.message)); return () => { on = false; if (url) URL.revokeObjectURL(url); }; }, [face.file, k]);
   const used = () => call('used', { team: m.team, file: face.file }).catch(() => {});
   const save = () => { const a = document.createElement('a'); a.href = img.url; a.download = name; a.click(); setSay('Image saved to your downloads.'); used(); };
   const share = async () => { try { await navigator.share({ files: [img.file] }); used(); } catch (e) { if (e.name !== 'AbortError') setSay('This device could not share it. Download it instead.'); } };

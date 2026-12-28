@@ -31,6 +31,13 @@ const FAQS = [
   ['Will photos of my child be on the website?', "Only if you agree. It is a separate choice on the form, and saying no does not affect your child's place. Young players are shown by first name only."],
   ['What does it cost?', 'Write what JOFA charges here, then turn on "Show on the website".', 0],
 ];
+// Announcements ready to turn on. They stay hidden until someone chooses one.
+export function seedNotices(db) {
+  const top = db.prepare('SELECT count(*) n FROM notices').get().n; [
+    ['New fixtures are out', 'The next matches for our teams are on the website, with dates, kick-off times and grounds.', '/fixtures'], ["This week's training times", 'Check your team\'s days and times before you set out. Any cancelled day is marked there.', '/training'], ['Open trial days are coming', 'New players can come and show what they can do. The dates, ages and places are on the Events page.', '/events'], ['The line-up is ready', 'See who starts, who is on the bench and who wears the captain\'s star.', '/fixtures'],
+    ['Registration is open', 'Every JOFA team is taking new players. A parent or guardian fills in the form for anyone under 18.', '/join'], ['New match report', 'Read how the match went, who scored and who stood out.', '/news'], ['New photos are in', 'The newest pictures from matches and training are in the gallery.', '/photos'], ['JOFA needs volunteers', 'A few hours a month from coaches, first aiders and photographers makes a real difference.', '/volunteer'],
+  ].forEach(([text, details, link], i) => db.prepare('INSERT INTO notices(text, details, link, sort, sample) VALUES(?,?,?,?,1)').run(text, details, link, top + i));
+}
 export function seedExtras(db) {
   FAQS.forEach(([q, a, visible = 1], i) => db.prepare('INSERT INTO faqs(q, a, visible, sort) VALUES(?,?,?,?)').run(q, a, visible, i));
   const add = db.prepare('INSERT INTO events(title, kind, day, start, finish, place, ages, about, sample) VALUES(?,?,?,?,?,?,?,?,1)'); // samples never show on the live site

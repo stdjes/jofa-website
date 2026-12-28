@@ -29,6 +29,18 @@ export function tools(x, pics) {
       const w = Math.min(max * .8, h * .8), fh = h - 40, l = Math.min(cx - w / 2, W - w - 50), y = bottom - h, k = Math.max(w / t.who.width, fh / t.who.height);
       t.shadow(() => t.card(l, y, w, fh, 30, COAL), `rgba(${rgb},.5)`, 50); x.save(); x.beginPath(); x.roundRect(l, y, w, fh, 30); x.clip(); x.drawImage(t.who, (t.who.width - w / k) / 2, (t.who.height - fh / k) * .2, w / k, fh / k, l, y, w, fh); x.restore(); x.beginPath(); x.roundRect(l, y, w, fh, 30); x.strokeStyle = edge; x.lineWidth = 7; x.stroke();
     },
+    // Tilts whatever draw does around a point.
+    tilt(cx, cy, deg, draw) { x.save(); x.translate(cx, cy); x.rotate(deg * Math.PI / 180); draw(); x.restore(); },
+    // The player as a sticker: a thick paper edge around the cut-out. An ordinary photo becomes a print with a border.
+    sticker(cx, bottom, h, { max = 600, edge = '#fff', thick = 14, deg = 0 } = {}) {
+      const b = bounds(t.who), k = b.cut ? Math.min(h / b.h, max / b.w) : Math.min(h / b.h, max / b.w, 1e9), w = b.w * k, d = b.h * k;
+      t.tilt(cx, bottom - d / 2, deg, () => {
+        if (!b.cut) { const pw = Math.min(max * .8, h * .74), ph = pw * 1.2, s = Math.max(pw / t.who.width, ph / t.who.height), y = d / 2 - ph - 60; t.shadow(() => t.card(-pw / 2 - thick, y - thick, pw + 2 * thick, ph + 2 * thick + 34, 12, edge), 'rgba(0,0,0,.4)', 34, 16); x.save(); x.beginPath(); x.rect(-pw / 2, y, pw, ph); x.clip(); x.drawImage(t.who, (t.who.width - pw / s) / 2, (t.who.height - ph / s) * .2, pw / s, ph / s, -pw / 2, y, pw, ph); x.restore(); return; }
+        const c = Object.assign(document.createElement('canvas'), { width: Math.ceil(w + thick * 4), height: Math.ceil(d + thick * 4) }), q = c.getContext('2d'), o = thick * 2; for (let i = 0; i < 32; i++) q.drawImage(t.who, b.x, b.y, b.w, b.h, o + Math.cos(i / 16 * Math.PI) * thick, o + Math.sin(i / 16 * Math.PI) * thick, w, d);
+        q.globalCompositeOperation = 'source-in'; q.fillStyle = edge; q.fillRect(0, 0, c.width, c.height); t.shadow(() => x.drawImage(c, -w / 2 - o, -d / 2 - o), 'rgba(0,0,0,.4)', 30, 16); x.drawImage(t.who, b.x, b.y, b.w, b.h, -w / 2, -d / 2, w, d);
+      });
+    },
+    dots(rgbf, from, to, step = 26, big = 11) { for (let y = 0; y < H + step; y += step * .866) for (let l = (Math.round(y / (step * .866)) % 2) * step / 2; l < W + step; l += step) { const p = Math.min(1, Math.max(0, ((l - from[0]) * (to[0] - from[0]) + (y - from[1]) * (to[1] - from[1])) / ((to[0] - from[0]) ** 2 + (to[1] - from[1]) ** 2))); if (p > .04) { x.beginPath(); x.arc(l, y, big * p, 0, 7); x.fillStyle = rgbf; x.fill(); } } },
     foot(color = '#fff') { t.text('johnnyfootballacademy.com', 60, 1304, { size: 27, weight: 700, color }); if (!t.logo) return; const k = Math.min(36 / t.logo.height, 150 / t.logo.width), w = t.logo.width * k, h = t.logo.height * k; t.card(W - 60 - w - 40, 1267, w + 40, 54, 18, '#fff'); x.drawImage(t.logo, W - 60 - w - 20, 1294 - h / 2, w, h); },
   };
   return t;
@@ -90,7 +102,68 @@ function table(t, { team, rows }) {
     t.card(W - 60 - 168, mid - 27, 168, 54, 18, NAVY); t.text(m.time, W - 144, mid + 10, { max: 150, size: 28, weight: 800, color: LIME, align: 'center' }); t.text(plain(m), 306, mid, { max: 522, size: 36, weight: 850, color: INK }); t.text(m.venue, 306, mid + 31, { max: 522, size: 24, color: GREY });
   }); t.foot(INK);
 }
-export const DESIGNS = [{ id: 'stadium', name: 'Stadium', per: 6, draw: stadium }, { id: 'kit', name: 'New kit', per: 4, draw: kit }, { id: 'big', name: 'Big match', per: 1, draw: big }, { id: 'table', name: 'Timetable', per: 8, draw: table }];
+// JOFA's own group chat. Every match is a message with a reply under it.
+function chat(t, { team, rows }) {
+  t.x.fillStyle = t.blend(['#24305F', DEEP]); t.x.fillRect(0, 0, W, H); t.x.save(); t.x.globalAlpha = .05; for (let i = 0; i < 9; i++) for (let k = 0; k < 7; k++) t.x.drawImage(t.crestLight, k * 170 - (i % 2) * 85, 190 + i * 140, 62, 62 * t.crestLight.height / t.crestLight.width); t.x.restore();
+  t.card(0, 0, W, 196, [0, 0, 44, 44], '#0F1533'); t.card(56, 46, 104, 104, 52, '#fff'); t.crest(true, 72, 62, 74); t.text(`JOFA ${team || 'fixtures'}`, 186, 96, { max: 600, size: 50, weight: 900 }); t.text(`${rows.length === 1 ? 'One match' : rows.length + ' matches'} coming up`, 186, 138, { size: 29, color: LIME, weight: 700 });
+  const n = rows.length, gap = 24, h = Math.min(232, Math.floor((1010 - gap * (n - 1)) / n)); let y = 232;
+  t.player(880, H - 60, 660, { max: 380, edge: LIME, rgb: '196,250,6' });
+  rows.forEach((m, i) => {
+    const c = Math.min(92, h * .42), max = i > 1 && n < 4 || i === 3 ? 560 : 780, w = max + 90; t.shadow(() => t.card(48, y, w, h, [10, 38, 38, 38], '#fff'), 'rgba(6,9,28,.5)', 24, 10); t.crest(true, 78, y + 22, c); t.club(i, 78 + c * .95, y + 22, c); const l = 78 + c * 1.95;
+    t.text(plain(m), l, y + 62, { max: w - l + 20, size: 38, weight: 900, color: INK }); t.text(m.venue, l, y + 98, { max: w - l + 20, size: 26, color: GREY });
+    t.card(78, y + h - 74, w - 60, 52, 26, LIME); t.text(`${day(m)} ${m.day} ${m.mon}, ${m.time}`, 104, y + h - 38, { max: w - 120, size: 28, weight: 850, color: DEEP }); t.band(m, 48 + w - 22, y + 40, 8, h - 80, 4); y += h + gap;
+  });
+  if (y < 1170) { t.card(48, 1180, 330, 74, 37, 'rgba(255,255,255,.14)'); t.text('Who is coming?', 80, 1228, { size: 32, weight: 800 }); } t.foot();
+}
+// Match tickets, with a stub that tears off.
+function ticket(t, { team, rows }) {
+  t.x.fillStyle = LIME; t.x.fillRect(0, 0, W, H); t.dots('rgba(30,42,94,.13)', [0, 0], [W, H], 30, 13);
+  t.sticker(850, 760, 700, { max: 470, deg: 4 }); t.crest(true, 60, 50, 104); const big = team || 'Match'; t.text(big, 54, 296, { max: 540, size: 150, weight: 900, color: NAVY, tight: -7 }); t.text('tickets', 54, 414, { max: 540, size: 150, weight: 900, color: NAVY, tight: -7 }); t.text(span(rows), 60, 474, { max: 500, size: 32, weight: 750, color: DEEP });
+  const n = rows.length, h = n === 1 ? 320 : 216, gap = 26, top = 1240 - n * h - (n - 1) * gap;
+  rows.forEach((m, i) => t.tilt(W / 2, top + i * (h + gap) + h / 2, i % 2 ? 1.3 : -1.3, () => {
+    const w = 972, l = -w / 2, y = -h / 2, cut = l + 700, b = Math.min(110, h * .46); t.shadow(() => { t.x.beginPath(); t.x.roundRect(l, y, w, h, 26); t.x.moveTo(cut + 20, y); t.x.arc(cut, y, 20, 0, 7); t.x.moveTo(cut + 20, -y); t.x.arc(cut, -y, 20, 0, 7); t.x.fillStyle = '#fff'; t.x.fill('evenodd'); }, 'rgba(20,27,64,.4)', 26, 14);
+    t.x.save(); t.x.beginPath(); t.x.roundRect(l, y, w, h, 26); t.x.clip(); t.x.fillStyle = NAVY; t.x.fillRect(cut, y, 300, h); t.x.fillStyle = LIME; t.x.beginPath(); t.x.arc(cut, y, 20, 0, 7); t.x.arc(cut, -y, 20, 0, 7); t.x.fill(); t.x.restore(); t.x.strokeStyle = LIME; t.x.lineWidth = 4; t.x.setLineDash([10, 12]); t.x.beginPath(); t.x.moveTo(cut, y + 30); t.x.lineTo(cut, -y - 30); t.x.stroke(); t.x.setLineDash([]);
+    const a = t.crest(true, l + 32, -b / 2 - 14, b), c = l + 32 + a + 10 + t.club(i, l + 42 + a, -b / 2 - 14, b) + 26, max = cut - c - 30; t.text(`JOFA ${m.name}`, c, -22, { max, size: 40, weight: 900, color: NAVY }); t.text(`v ${m.club}`, c, 22, { max, size: 36, weight: 800, color: INK }); t.text(m.venue, c, 60, { max, size: 26, color: GREY }); t.band(m, l + 32, -y - 24, cut - l - 64, 8, 4);
+    const s = cut + (w / 2 - cut) / 2; t.text(m.day, s, -8, { size: 98, weight: 900, color: LIME, align: 'center', tight: -4 }); t.text(`${day(m)}, ${m.mon}`, s, 32, { max: 230, size: 30, weight: 800, align: 'center' }); t.text(m.time, s, 72, { max: 230, size: 32, weight: 850, align: 'center', color: YELLOW });
+  })); t.foot(DEEP);
+}
+// A scrapbook page: paper cards, tape and a player cut out like a sticker.
+function collage(t, { team, rows }) {
+  t.x.fillStyle = YELLOW; t.x.fillRect(0, 0, W, H); t.fill('#FFF3B0', [0, 0], [W, 0], [W, 330], [0, 560]); t.fill(NAVY, [0, 900], [W, 720], [W, H], [0, H]); t.fill(LIME, [0, 870], [W, 690], [W, 726], [0, 906]);
+  t.tilt(330, 250, -5, () => { t.shadow(() => t.card(-300, -118, 600, 142, 8, INK), 'rgba(43,38,22,.35)', 20, 10); t.text(team || 'Match', 0, -8, { max: 540, size: 128, weight: 900, color: YELLOW, align: 'center', tight: -5 }); }); t.tilt(400, 398, 2, () => { t.shadow(() => t.card(-300, -92, 600, 126, 8, '#fff'), 'rgba(43,38,22,.35)', 20, 10); t.text('days', 0, 8, { size: 122, weight: 900, color: NAVY, align: 'center', tight: -5 }); });
+  t.crest(true, 60, 40, 84); t.sticker(830, 900, 800, { max: 480, thick: 16, deg: 3 });
+  const n = rows.length, h = n === 1 ? 300 : n === 2 ? 236 : 196, top = n === 1 ? 880 : n === 2 ? 700 : 570, w = n > 2 ? 610 : 660;
+  rows.forEach((m, i) => { const cx = i % 2 ? W - 60 - w / 2 : 56 + w / 2, cy = top + h / 2 + i * (h + 22), b = 92; t.tilt(cx, cy, i % 2 ? 1.8 : -2.2, () => {
+    t.shadow(() => t.card(-w / 2, -h / 2, w, h, 10, CREAM), 'rgba(0,0,0,.42)', 28, 14); t.card(-70, -h / 2 - 20, 140, 40, 3, 'rgba(196,250,6,.88)'); t.band(m, -w / 2 + 22, h / 2 - 22, w - 44, 8, 4);
+    t.crest(true, -w / 2 + 28, -b / 2 - 4, b); t.club(i, -w / 2 + 116, -b / 2 - 4, b); const l = -w / 2 + 222, max = w - 250; t.text(plain(m), l, -26, { max, size: 38, weight: 900, color: INK }); t.text(`${day(m)} ${m.day} ${m.mon}, ${m.time}`, l, 16, { max, size: 31, weight: 850, color: NAVY }); t.text(m.venue, l, 52, { max, size: 25, color: GREY });
+  }); }); t.foot();
+}
+// A game's select screen.
+function level(t, { team, rows }) {
+  t.x.fillStyle = t.blend(['#2C3A86', '#151C49', '#0C1130'], [W, 0, 200, H]); t.x.fillRect(0, 0, W, H); t.x.strokeStyle = 'rgba(196,250,6,.13)'; t.x.lineWidth = 2; for (let i = -6; i < 19; i++) { t.x.beginPath(); t.x.moveTo(540 + (i - 6) * 60, 620); t.x.lineTo(540 + (i - 6) * 330, H); t.x.stroke(); } for (let i = 0, y = 620; y < H; i++, y += 16 + i * 9) { t.x.beginPath(); t.x.moveTo(0, y); t.x.lineTo(W, y); t.x.stroke(); }
+  t.glow(790, 470, 460, '196,250,6', .34); t.fill(LIME, [640, 690], [1030, 690], [990, 730], [600, 730]); t.player(815, 710, 640, { max: 460, edge: LIME, rgb: '196,250,6' });
+  t.crest(false, 60, 48, 100); t.text('Next', 54, 272, { max: 520, size: 132, weight: 900, tight: -6 }); t.text('level', 54, 384, { max: 520, size: 132, weight: 900, color: LIME, tight: -6 }); t.text(team ? `JOFA ${team}` : 'All JOFA teams', 60, 444, { max: 480, size: 34, weight: 800 }); t.text(span(rows), 60, 486, { max: 480, size: 28, color: '#C6CDEA' });
+  const n = rows.length, two = n > 2, w = two ? 474 : 972, h = two ? 232 : n === 1 ? 330 : 232, top = 770; rows.forEach((m, i) => {
+    const l = 54 + (two ? i % 2 * 498 : 0), y = top + (two ? Math.floor(i / 2) : i) * (h + 22), c = 26, hot = i === 0, shape = (g, f, line) => { t.x.beginPath(); t.x.moveTo(l + c - g, y - g); t.x.lineTo(l + w + g, y - g); t.x.lineTo(l + w + g, y + h - c + g); t.x.lineTo(l + w - c + g, y + h + g); t.x.lineTo(l - g, y + h + g); t.x.lineTo(l - g, y + c - g); t.x.closePath(); if (f) { t.x.fillStyle = f; t.x.fill(); } if (line) { t.x.strokeStyle = line; t.x.lineWidth = 4; t.x.stroke(); } };
+    t.shadow(() => shape(0, hot ? LIME : 'rgba(20,27,64,.94)'), hot ? 'rgba(196,250,6,.6)' : 'rgba(0,0,0,.4)', hot ? 40 : 18); if (!hot) shape(0, null, 'rgba(196,250,6,.55)'); const b = two ? 74 : 100, a = t.crest(!hot ? false : true, l + 28, y + 26, b); t.club(i, l + 38 + a, y + 26, b); const ink = hot ? DEEP : '#fff', q = two ? l + 28 : l + 62 + a + b, max = two ? w - 56 : w - 330;
+    t.text(m.time, l + w - 28, y + 58, { max: two ? 180 : 250, size: two ? 30 : 38, weight: 900, color: hot ? DEEP : LIME, align: 'right' }); t.text(`${day(m)} ${m.day} ${m.mon}`, l + w - 28, y + 92, { max: 200, size: 26, weight: 750, color: ink, align: 'right' });
+    const by = two ? y + 146 : y + 160; t.text(plain(m), two ? q : l + 28, by + 6, { max: w - 56, size: two ? 33 : 44, weight: 900, color: ink }); t.text(m.venue, two ? q : l + 28, by + 40, { max: w - 56, size: 24, color: hot ? '#2E3A1A' : '#C6CDEA' }); t.band(m, l + 28, y + h - 24, w - 80, 7, 3);
+  }); t.foot();
+}
+// A comic cover: halftone dots, a burst and very big words.
+function comic(t, { team, rows }) {
+  t.x.fillStyle = t.blend([YELLOW, '#FFC21A']); t.x.fillRect(0, 0, W, H); t.dots('rgba(196,120,0,.4)', [W, 0], [150, 1000], 30, 14);
+  t.x.save(); t.x.translate(700, 520); t.x.beginPath(); for (let i = 0; i < 36; i++) { const r = i % 2 ? 330 : 470 + (i % 4) * 40, a = i / 18 * Math.PI; t.x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } t.x.closePath(); t.x.fillStyle = '#fff'; t.x.strokeStyle = INK; t.x.lineWidth = 9; t.x.lineJoin = 'round'; t.x.fill(); t.x.stroke(); t.x.restore();
+  t.sticker(730, 900, 770, { max: 540, edge: INK, thick: 9 });
+  const bang = (s, l, y, size, deg) => t.tilt(l, y, deg, () => { t.x.save(); t.x.font = `900 ${size}px ${FONT}`; t.x.letterSpacing = '-6px'; while (t.x.measureText(s).width > 620) t.x.font = `900 ${--size}px ${FONT}`; t.x.lineJoin = 'round'; for (const [o, c, w] of [[12, INK, 26], [0, INK, 26]]) { t.x.strokeStyle = c; t.x.lineWidth = w; t.x.strokeText(s, o, o); } t.x.fillStyle = LIME; t.x.fillText(s, 0, 0); t.x.restore(); });
+  bang(team || 'JOFA', 60, 246, 168, -5); bang('plays!', 70, 408, 168, -5); t.crest(true, W - 60 - 96, 46, 108);
+  const n = rows.length, h = n === 1 ? 290 : 196, gap = 24, top = 1240 - n * h - (n - 1) * gap; rows.forEach((m, i) => {
+    const y = top + i * (h + gap), b = Math.min(124, h - 66), f = i % 2 ? '#fff' : CREAM; t.card(64, y + 12, W - 108, h, 10, INK); t.card(52, y, W - 108, h, 10, f); t.x.strokeStyle = INK; t.x.lineWidth = 8; t.x.beginPath(); t.x.roundRect(52, y, W - 108, h, 10); t.x.stroke(); t.band(m, 80, y + h - 34, 580, 10, 5);
+    t.card(W - 56 - 262, y, 262, h, [0, 10, 10, 0], NAVY); t.x.stroke(); t.text(`${m.day} ${m.mon}`, W - 187, y + h / 2 - 6, { max: 220, size: 56, weight: 900, color: LIME, align: 'center', tight: -2 }); t.text(`${day(m)}, ${m.time}`, W - 187, y + h / 2 + 36, { max: 226, size: 29, weight: 800, align: 'center' });
+    const a = t.crest(true, 82, y + 22, b), l = 82 + a + 8 + t.club(i, 90 + a, y + 22, b) + 24, max = W - 56 - 262 - l - 22; t.text(`JOFA ${m.name}`, l, y + b / 2 + 4, { max, size: 38, weight: 900, color: INK }); t.text(`v ${m.club}`, l, y + b / 2 + 42, { max, size: 32, weight: 850, color: NAVY }); t.text(m.venue, l, y + b / 2 + 74, { max, size: 24, color: GREY });
+  }); t.foot(INK);
+}
+export const DESIGNS = [{ id: 'stadium', name: 'Stadium', per: 6, draw: stadium }, { id: 'kit', name: 'New kit', per: 4, draw: kit }, { id: 'big', name: 'Big match', per: 1, draw: big }, { id: 'table', name: 'Timetable', per: 8, draw: table }, { id: 'chat', name: 'Group chat', per: 4, draw: chat }, { id: 'ticket', name: 'Tickets', per: 3, draw: ticket }, { id: 'collage', name: 'Scrapbook', per: 3, draw: collage }, { id: 'level', name: 'Next level', per: 4, draw: level }, { id: 'comic', name: 'Comic', per: 2, draw: comic }];
 export async function drawFixtures(id, { face, sponsor, crests, ...d }) {
   await Promise.all([900, 850, 800, 650].map(w => document.fonts.load(`${w} 40px ${FONT}`)));
   const [who, crestLight, crestDark, logo, ...clubs] = await Promise.all([picture(face), picture('/img/crest-light.webp'), picture('/img/crest-dark.webp'), sponsor ? picture(sponsor).catch(() => null) : null, ...crests.map(badge)]);
