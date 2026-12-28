@@ -2,6 +2,7 @@
 // and it ends with a card of their own to keep. Nobody else is ever mentioned.
 import { useEffect, useRef, useState } from 'react';
 import { night, boltArt, playerCard, metal, MON, F } from './night.js';
+import { sound, wanted } from './sound.js';
 const WD = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], month = k => MON[+k.slice(5, 7) - 1], calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const title = w => w.kind === 'year' ? w.key : `${MON[w.key[6] * 3 - 3]} to ${MON[w.key[6] * 3 - 1]}`, days = n => `${n} training day${n === 1 ? '' : 's'}`;
 const word = s => s === 100 ? ['Excellent', 'Perfect. It does not get better than this.'] : s >= 70 ? ['Excellent', 'You kept showing up. Be proud of that.'] : s >= 50 ? ['Moderate', 'A solid start. There is more in you.'] : ['Needs work', 'Every new month starts from zero. Make the next one yours.'];
@@ -25,23 +26,23 @@ function Foil({ art, label, tone }) {
 }
 
 export function Roundup({ w, name, part, today }) {
-  const box = useRef(null), cv = useRef(null), show = useRef(null), num = useRef(null), art = useRef(null), [on, setOn] = useState(false), [ready, setReady] = useState(false), [i, setI] = useState(0), [say, setSay] = useState(''), l = scenes(w, name, today), s = l[Math.min(i, l.length - 1)], end = i >= l.length - 1;
+  const box = useRef(null), cv = useRef(null), show = useRef(null), num = useRef(null), art = useRef(null), ear = useRef(null), [loud, setLoud] = useState(true), [on, setOn] = useState(false), [ready, setReady] = useState(false), [i, setI] = useState(0), [say, setSay] = useState(''), l = scenes(w, name, today), s = l[Math.min(i, l.length - 1)], end = i >= l.length - 1;
   useEffect(() => { if (on && !box.current.open) box.current.showModal(); document.documentElement.classList.toggle('held', on); return () => document.documentElement.classList.remove('held'); }, [on]);
   useEffect(() => {
     if (!on) return; let off = false; const pic = async src => { const p = new Image(); p.src = src; await p.decode(); return p; };
     Promise.all([pic(`/img/j-${w.shirt}.webp`), pic('/img/crest-light.webp'), ...[500, 700, 900].map(n => document.fonts.load(`${n} 60px ${F}`))]).then(([shirt, crest]) => { if (off) return; art.current = playerCard({ w, name, part, title: title(w), shirt, crest });
       const buzz = v => { if (!calm()) try { navigator.vibrate?.(v); } catch { /* not every phone can */ } }; let last = 0;
       show.current = night(cv.current, { w, shirt, bolt: boltArt(), calm: calm(), beat: (kind, n) => { if (num.current && ['ball', 'run', 'score'].includes(kind)) { num.current.textContent = n; if (kind !== 'score') { num.current.classList.remove('pop'); void num.current.offsetWidth; num.current.classList.add('pop'); } } if (n && performance.now() - last > 90) { last = performance.now(); buzz(kind === 'room' || kind === 'board' ? 40 : 12); } } }); setReady(true);
-    }, () => { if (!off) box.current.close(); }); return () => { off = true; show.current?.stop(); show.current = null; setReady(false); };
+    }, () => { if (!off) box.current.close(); }); return () => { off = true; show.current?.stop(); show.current = null; ear.current?.stop(); ear.current = null; setReady(false); };
   }, [on]);
-  useEffect(() => { if (ready) show.current.show(s.id); }, [ready, s.id]);
+  useEffect(() => { if (ready) { show.current.show(s.id); ear.current?.show(s.id); } }, [ready, s.id]);
   const next = () => ready && !end && setI(i + 1), prev = () => ready && i > 0 && setI(i - 1), close = () => box.current.close();
   const save = async () => { setSay('Making your picture'); try { const b = await new Promise((ok, no) => { const c = document.createElement('canvas'), W = 1080, H = 1350; c.width = W; c.height = H; const x = c.getContext('2d'), g = x.createRadialGradient(W / 2, H * .45, 40, W / 2, H * .45, 900); g.addColorStop(0, '#33479E'); g.addColorStop(1, '#070B1E'); x.fillStyle = g; x.fillRect(0, 0, W, H); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 60; x.shadowOffsetY = 24; const h = 1250, k = h * art.current.width / art.current.height; x.drawImage(art.current, (W - k) / 2, (H - h) / 2, k, h); c.toBlob(q => q ? ok(q) : no(new Error('blank')), 'image/png'); }), a = document.createElement('a'), u = URL.createObjectURL(b); a.href = u; a.download = `jofa-round-up-${w.key.toLowerCase()}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5e3); setSay('Picture saved.'); } catch { setSay('The picture could not be made. Try again.'); } };
   const plain = `${s.top}. ${s.big || `${s.num}${s.unit ? ` ${s.unit}` : ''}`}${s.id === 'score' ? ' out of 100' : ''}. ${s.text}`;
-  return <><button type="button" className="rub" onClick={() => { setI(0); setSay(''); setOn(true); }}><img src={`/img/j-${w.shirt}.webp`} alt="" width="400" height="440" /><span><b>Your {title(w)} round-up</b><small>The lights are on. Walk out and see your score.</small></span><Go d="M9 5l7 7-7 7" /></button>
+  return <><button type="button" className="rub" onClick={() => { ear.current = sound(w, { calm: calm() }); setLoud(wanted()); setI(0); setSay(''); setOn(true); }}><img src={`/img/j-${w.shirt}.webp`} alt="" width="400" height="440" /><span><b>Your {title(w)} round-up</b><small>The lights are on. Walk out and see your score.</small></span><Go d="M9 5l7 7-7 7" /></button>
     <dialog ref={box} className={`ru s-${s.id}`} aria-label={`${title(w)} round-up`} onClose={() => setOn(false)} onKeyDown={e => { if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft') prev(); }}>{on && <>
       <canvas ref={cv} className="ruc" aria-hidden="true" /><div className="rtap" onClick={e => e.clientX < innerWidth * .3 ? prev() : next()} />
-      <div className="rp" aria-hidden="true">{l.map((_, n) => <i key={n} className={n <= i ? 'f' : ''} />)}</div><button type="button" className="rx" onClick={close} aria-label="Close"><Go d="M6 6l12 12M18 6L6 18" /></button><p className="vh" aria-live="polite">{ready && plain}</p>
+      <div className="rp" aria-hidden="true">{l.map((_, n) => <i key={n} className={n <= i ? 'f' : ''} />)}</div><button type="button" className="rx" onClick={close} aria-label="Close"><Go d="M6 6l12 12M18 6L6 18" /></button>{ear.current && <button type="button" className="rx rm" onClick={() => { ear.current.on = !loud; setLoud(!loud); }} aria-pressed={!loud} aria-label="Mute the sound"><Go d={loud ? 'M4 9.500v5h3.500L12.500 19V5L7.500 9.500zM16 9a4.200 4.200 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11' : 'M4 9.500v5h3.500L12.500 19V5L7.500 9.500zM16.500 9.500l5 5M21.500 9.500l-5 5'} /></button>}<p className="vh" aria-live="polite">{ready && plain}</p>
       {ready && <div className="rs" key={s.id} aria-hidden="true"><p className="rt">{s.top}</p>{s.id !== 'score' && <p className={`rn${s.big ? ' wd' : ''}`} style={{ '--n': s.big ? Math.max(5, s.big.length) : 5 }}>{s.big ? <Letters s={s.big} /> : <><b ref={num}>0</b>{s.unit && <small>{s.unit}</small>}</>}</p>}<p className="rl">{s.text}</p></div>}
       {ready && s.id === 'score' && <p className="rsc" aria-hidden="true"><b ref={num}>0</b><small>out of 100</small></p>}
       {ready && end && art.current && <Foil art={art.current} tone={metal(w.score)} label={`${name}, ${part}. Score ${w.score} out of 100.`} />}

@@ -1,0 +1,2 @@
+// Where each sound sits in its file: [start, length] in seconds. Written by tools/sound.mjs.
+export const SPOT = {"clunk":[0.12,1.33],"kick":[1.54,0.38],"net":[2.01,0.63],"rise":[2.73,0.93],"fall":[3.75,0.98],"boom":[4.82,1.63],"whistle":[6.54,1.43],"ding":[8.06,1.73],"tick":[9.88,0.11],"thunder":[10.08,3.03],"pop":[13.2,1.93],"ohh":[15.22,2.93],"riser":[18.24,2.73],"gold":[21.06,3.03],"fan":[24.18,3.33],"claps":[27.6,4.03],"bed":[32.22,8],"win":[0.25,17.77778],"mid":[0.25,19.2],"low":[0.25,24]};
