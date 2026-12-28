@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 // Phone numbers and email, which a main admin can change.
 export const Site = createContext({ phone: '', phone2: '', whatsapp: '', email: '' });
+// Pictures an admin uploads get their own neutral place; the site's first ones each have a fitted one.
+export const own = (src, name) => src?.startsWith('/media/') ? name : '';
 export const useSite = () => useContext(Site);
 export const tel = s => 'tel:' + s.replace(/[^\d+]/g, '');
 // The security policy refuses styles written in the page itself, so changing values are set from code.

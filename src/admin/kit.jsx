@@ -25,18 +25,35 @@ export const Switch = ({ on, set, children, id }) => <label className="sw" htmlF
 export function Pop({ title, onClose, children, wide }) { const d = useRef(null); useEffect(() => { const keys = document.activeElement?.matches(':focus-visible'), el = d.current; el.showModal(); if (!keys && !document.activeElement?.matches('input,textarea,select')) el.focus({ preventScroll: true }); }, []); return <dialog ref={d} tabIndex="-1" className={`pop${wide ? ' wd' : ''}`} aria-label={title} onCancel={e => { e.preventDefault(); onClose?.(); }}><h2>{title}</h2>{children}</dialog>; }
 
 // Pictures are made smaller on the device before they are sent. The server checks them again.
-async function shrink(file) {
+// Finds the part that is not see-through and cuts the empty space around it.
+function trim(c) {
+  const x = c.getContext('2d'), { width: w, height: h } = c, p = x.getImageData(0, 0, w, h).data; let a = w, b = h, e = -1, f = -1, clear = 0;
+  for (let i = 0; i < w * h; i++) if (p[i * 4 + 3] > 24) { const u = i % w, v = i / w | 0; if (u < a) a = u; if (u > e) e = u; if (v < b) b = v; if (v > f) f = v; } else clear++;
+  if (e < a) throw new Error('That picture is empty. Choose another.'); const o = Object.assign(document.createElement('canvas'), { width: e - a + 1, height: f - b + 1 }); o.getContext('2d').drawImage(c, -a, -b); return { c: o, clear: clear / (w * h) };
+}
+// A badge saved as a JPG often sits on a white square. White that touches the edge is taken away; white inside the badge stays.
+function offWhite(c) {
+  const x = c.getContext('2d'), { width: w, height: h } = c, d = x.getImageData(0, 0, w, h), p = d.data, white = i => p[i * 4 + 3] > 250 && Math.min(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]) > 232;
+  if (![0, w - 1, (h - 1) * w, h * w - 1].every(white)) return; const go = [], see = i => { if (white(i)) { p[i * 4 + 3] = 0; go.push(i); } };
+  for (let i = 0; i < w; i++) { see(i); see((h - 1) * w + i); } for (let i = 0; i < h; i++) { see(i * w); see(i * w + w - 1); }
+  while (go.length) { const i = go.pop(), u = i % w; if (u) see(i - 1); if (u < w - 1) see(i + 1); if (i >= w) see(i - w); if (i < (h - 1) * w) see(i + w); } x.putImageData(d, 0, 0);
+}
+async function shrink(file, use) {
   if (!/^image\//.test(file.type) || file.type === 'image/svg+xml') throw new Error('Choose a picture: JPG, PNG or WebP.'); if (file.size > 40 * 2 ** 20) throw new Error('That picture is over 40 MB. Choose a smaller one.');
   let b; try { b = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { throw new Error('This device cannot open that picture. Try a JPG or PNG.'); }
+  if (use) { // a badge or a player with the background removed
+    const k = Math.min(1, (use === 'badge' ? 600 : 1600) / Math.max(b.width, b.height)), c = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(b.width * k)), height: Math.max(1, Math.round(b.height * k)) }); c.getContext('2d', { willReadFrequently: true }).drawImage(b, 0, 0, c.width, c.height); if (use === 'badge') offWhite(c);
+    const t = trim(c); if (use === 'cut' && t.clear < .06) throw new Error('This picture still has its background. On an iPhone, open it in Photos, press and hold the player, then tap Share and Save Image. Add that one.'); b = t.c; file = { type: 'image/png' };
+  }
   const out = (max, q) => { const k = Math.min(1, max / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); const x = c.getContext('2d'); x.drawImage(b, 0, 0, c.width, c.height); const see = /png|webp/.test(file.type) && (() => { const p = x.getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < p.length; i += 4 * 37) if (p[i] < 250) return true; return false; })(); return new Promise((ok, no) => c.toBlob(r => r?.type === 'image/webp' || !r ? (r ? ok(r) : no(new Error('That picture could not be prepared.'))) : c.toBlob(ok, see ? 'image/png' : 'image/jpeg', q), 'image/webp', q)); };
   // Safari cannot make WebP, so its larger JPGs step down until visitors can load them quickly.
   let r; for (const [max, q] of [[1800, .84], [1600, .76], [1440, .68], [1200, .64]]) { r = await out(max, q); if (r.size < 700e3) break; } return r;
 }
-export const sendPicture = async file => call('upload', {}, await shrink(file));
-export function Picture({ id, value, set, wide, contain }) {
+export const sendPicture = async (file, use) => call('upload', {}, await shrink(file, use));
+export function Picture({ id, value, set, wide, contain, use, opt }) {
   const [busy, setBusy] = useState(false), [err, setErr] = useState(''), [over, setOver] = useState(false), f = useRef(null);
-  const take = async file => { if (!file) return; setErr(''); setBusy(true); try { const r = await sendPicture(file); set(r.file); wide?.(r.wide); } catch (e) { setErr(e.message); } setBusy(false); };
-  return <><div className={`drop${over ? ' over' : ''}`} onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={e => { e.preventDefault(); setOver(false); take(e.dataTransfer.files[0]); }}>{value ? <img className={contain ? 'fitin' : ''} src={value} alt="" /> : <span className="noimg"><Ico n="i" /></span>}<div><b>{busy ? 'Adding the picture' : value ? 'Picture added' : 'No picture yet'}</b><span className="mut hid">Drag one here, or </span><button type="button" className="lnk" onClick={() => f.current.click()}>{value ? 'choose another' : 'choose one'}</button></div><input ref={f} id={id} type="file" accept="image/*" hidden onChange={e => { take(e.target.files[0]); e.target.value = ''; }} /></div>{err && <p className="er">{err}</p>}</>;
+  const take = async file => { if (!file) return; setErr(''); setBusy(true); try { const r = await sendPicture(file, use); set(r.file); wide?.(r.wide); } catch (e) { setErr(e.message); } setBusy(false); };
+  return <><div className={`drop${over ? ' over' : ''}`} onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={e => { e.preventDefault(); setOver(false); take(e.dataTransfer.files[0]); }}>{value ? <img className={contain ? 'fitin' : ''} src={value} alt="" /> : <span className="noimg"><Ico n="i" /></span>}<div><b>{busy ? 'Adding the picture' : value ? 'Picture added' : 'No picture yet'}</b><span className="mut hid">Drag one here, or </span><button type="button" className="lnk" onClick={() => f.current.click()}>{value ? 'choose another' : 'choose one'}</button>{opt && value && <> or <button type="button" className="lnk" onClick={() => set('')}>remove it</button></>}</div><input ref={f} id={id} type="file" accept="image/*" hidden onChange={e => { take(e.target.files[0]); e.target.value = ''; }} /></div>{err && <p className="er">{err}</p>}</>;
 }
 
 // The website's own page in a frame, at a phone's or a computer's true width, scaled to fit.
@@ -55,8 +72,8 @@ export function Preview({ kind, id, values, live, paused }) {
 function Field({ f, v, set, all, err }) {
   const id = 'e-' + f.k, p = { id, value: v ?? '', onChange: e => set(e.target.value), 'aria-invalid': !!err || undefined, 'aria-describedby': err ? id + '-e' : undefined };
   const in_ = f.type === 'chips' ? <Tabs label={f.label} list={f.opts} at={v} pick={set} /> : f.type === 'select' ? <select className="in" {...p}>{f.opts.map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select>
-    : f.type === 'switch' ? <Switch id={id} on={v} set={set}>{f.label}</Switch> : f.type === 'area' ? <textarea className="in ta" rows={f.rows || 4} maxLength={f.max} placeholder={f.hint} {...p} /> : f.type === 'image' ? <Picture id={id} value={v} set={set} contain={f.contain} wide={f.wide && (w => f.wide(w, all))} />
-      : f.type === 'custom' ? f.draw(v, set, all) : <input className={`in${v ? '' : ' ph'}`} type={f.type || 'text'} list={f.list && id + '-l'} inputMode={f.type === 'number' ? 'numeric' : undefined} maxLength={f.max} placeholder={f.hint} autoComplete="off" {...p} />;
+    : f.type === 'switch' ? <Switch id={id} on={v} set={set}>{f.label}</Switch> : f.type === 'area' ? <textarea className="in ta" rows={f.rows || 4} maxLength={f.max} placeholder={f.hint} {...p} /> : f.type === 'image' ? <Picture id={id} value={v} set={set} contain={f.contain} use={f.use} opt={f.opt} wide={f.wide && (w => f.wide(w, all))} />
+      : f.type === 'custom' ? f.draw(v, set, all) : <input className={`in${v ? '' : ' ph'}`} type={f.type || 'text'} list={f.list && id + '-l'} inputMode={f.type === 'number' ? 'numeric' : undefined} maxLength={f.max} placeholder={f.hint} autoComplete="off" {...(/^(first|last|name|club|venue|place)$/.test(f.k) ? { autoCorrect: 'off', spellCheck: false } : {})} {...p} />;
   return <div className={`f${f.half ? '' : ' w'}${err ? ' bad' : ''}`}>{f.type !== 'switch' && <label htmlFor={['chips', 'image', 'custom'].includes(f.type) ? undefined : id}>{f.label}{f.opt && <small>optional</small>}</label>}{in_}{f.list && <datalist id={id + '-l'}>{f.list.map(x => <option key={x} value={x} />)}</datalist>}{f.help && <p className="mut hp">{f.help}</p>}{err && <p className="er" id={id + '-e'}>{err}</p>}</div>;
 }
 // One form for everything: answers on the left, the real page on the right, publish at the bottom.

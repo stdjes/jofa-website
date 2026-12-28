@@ -3,14 +3,26 @@ import { build, TURF } from '../lineup.jsx';
 const W = 1080, H = 1350, FONT = '"Urbanist Variable"', VIEW = { yaw: 33, el: 47, w: W, h: H, S: 10.2, D: 190, cx: 500, cy: 800, sz: 146 };
 const loaded = new Map();
 export const picture = src => { if (!loaded.has(src)) loaded.set(src, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { loaded.delete(src); no(new Error('A picture for the image did not load. Try again.')); }; i.src = src; })); return loaded.get(src); };
-export async function badge(svg) { const s = svg.cloneNode(true); s.setAttribute('width', 200); s.setAttribute('height', 224); s.removeAttribute('class'); const u = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(s)], { type: 'image/svg+xml' })); try { return await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('The badge did not load. Try again.')); i.src = u; }); } finally { setTimeout(() => URL.revokeObjectURL(u), 1000); } }
+export async function badge(svg) { const own = svg.querySelector('image'); if (own) { const i = await picture(own.getAttribute('href')), k = Math.min(400 / i.width, 448 / i.height), c = Object.assign(document.createElement('canvas'), { width: 400, height: 448 }); c.getContext('2d').drawImage(i, (400 - i.width * k) / 2, (448 - i.height * k) / 2, i.width * k, i.height * k); return c; }
+  const s = svg.cloneNode(true); s.setAttribute('width', 200); s.setAttribute('height', 224); s.removeAttribute('class'); const u = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(s)], { type: 'image/svg+xml' })); try { return await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('The badge did not load. Try again.')); i.src = u; }); } finally { setTimeout(() => URL.revokeObjectURL(u), 1000); } }
+// The one or two colours a badge is mostly made of. Black and white count only when there is nothing brighter, or as the second colour.
+export function colorsOf(img) {
+  const w = 80, h = 90, c = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data, bins = new Map(); let all = 0;
+  for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 200) continue; all++; const [r, g, b] = [d[i], d[i + 1], d[i + 2]], hi = Math.max(r, g, b), lo = Math.min(r, g, b), s = hi - lo;
+    const k = s < 48 || hi < 60 ? hi < 95 ? 'dark' : lo > 200 ? 'light' : 'grey' : Math.round((hi === r ? ((g - b) / s + 6) % 6 : hi === g ? (b - r) / s + 2 : (r - g) / s + 4) * 2) % 12 + (hi < 130 ? 12 : 0);
+    const o = bins.get(k) || [0, 0, 0, 0]; o[0]++; o[1] += r; o[2] += g; o[3] += b; bins.set(k, o); }
+  const hex = o => '#' + [1, 2, 3].map(i => Math.round(o[i] / o[0]).toString(16).padStart(2, '0')).join(''), far = (a, b) => Math.hypot(...[1, 2, 3].map(i => a[i] / a[0] - b[i] / b[0])) > 90;
+  const list = [...bins].filter(([, o]) => o[0] > all * .05).sort((a, b) => b[1][0] - a[1][0]), bright = list.filter(([k]) => typeof k === 'number').map(x => x[1]), plain = list.filter(([k]) => typeof k !== 'number').map(x => x[1]);
+  const one = bright[0] || plain[0]; if (!one) return ['#24231f']; const two = [...bright, ...plain].find(o => o !== one && o[0] > all * .08 && far(o, one)); return two ? [hex(one), hex(two)] : [hex(one)];
+}
 // Finds the part of a cut-out that is not see-through. An ordinary photo has no see-through corners.
 export function bounds(img) {
   const k = Math.min(1, 300 / Math.max(img.width, img.height)), w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k)), c = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
   const d = x.getImageData(0, 0, w, h).data; let a = w, b = h, e = 0, f = 0, clear = 0; for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] > 24) { const p = i % w, q = i / w | 0; a = Math.min(a, p); e = Math.max(e, p); b = Math.min(b, q); f = Math.max(f, q); } else clear++;
   return { cut: clear > w * h * .06, x: a / k, y: b / k, w: (e - a + 1) / k, h: (f - b + 1) / k };
 }
-export async function poster({ title, sub, men, face, sponsor, crest }) {
+export async function poster({ title, sub, men, face, sponsor, crest, colors = [] }) {
   await Promise.all([900, 800, 650].map(w => document.fonts.load(`${w} 40px ${FONT}`)));
   const [shirts, who, jofa, club, logo] = await Promise.all([Promise.all(men.map(m => picture(`/img/j-${m.shirt}.webp`))), picture(face), picture('/img/crest-light.webp'), badge(crest), sponsor ? picture(sponsor).catch(() => null) : null]);
   const c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d'), s = build(VIEW, men.map((m, i) => ({ ...m, img: shirts[i] })));
@@ -42,6 +54,7 @@ export async function poster({ title, sub, men, face, sponsor, crest }) {
   x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.letterSpacing = '-5px'; x.font = `900 112px ${FONT}`; const g = x.createLinearGradient(200, 0, 570, 60); g.addColorStop(0, '#fff'); g.addColorStop(1, '#FFDF3A'); x.fillStyle = g; x.fillText(title, 58, 140); x.fillText('starting XI', 58, 236);
   x.letterSpacing = '0px'; x.fillStyle = '#fff'; let z = 32; do x.font = `650 ${z}px ${FONT}`; while (x.measureText(sub).width > 960 && --z > 18); x.fillText(sub, 60, 302);
   const jw = 128 * jofa.width / jofa.height; x.drawImage(club, W - 60 - 114, 54, 114, 128); x.drawImage(jofa, W - 60 - 114 - 18 - jw, 54, jw, 128);
+  const own = colors.length ? colors : colorsOf(club); own.forEach((k, i) => { x.fillStyle = k; x.fillRect(W - 60 - 114 + i * 57, 196, 114 / own.length, 9); }); x.fillStyle = '#fff';
   x.font = `700 27px ${FONT}`; x.fillText('johnnyfootballacademy.com', 60, 1304);
   if (logo) { const k = Math.min(36 / logo.height, 150 / logo.width), w = logo.width * k, h = logo.height * k; x.beginPath(); x.roundRect(W - 60 - w - 40, 1267, w + 40, 54, 18); x.fillStyle = '#fff'; x.fill(); x.drawImage(logo, W - 60 - w - 20, 1294 - h / 2, w, h); }
   return new Promise((ok, no) => c.toBlob(r => r ? ok(r) : no(new Error('The image could not be made on this device.')), 'image/png'));

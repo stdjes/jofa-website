@@ -36,6 +36,7 @@ const CLUBS = {
   vis: ["h", "#FFF0A0", "#2B2923", <><path d="M16 56q34-36 68 0-34 36-68 0z" fill="none" stroke="#2B2923" strokeWidth="6"/><circle cx="50" cy="56" r="11" fill="#2B2923"/></>],
 };
 export function Crest({ k }) {
+  if (k?.startsWith('/media/')) return <svg className="cr" viewBox="-3 -3 106 118" aria-hidden="true"><image href={k} x="-3" y="-3" width="106" height="118" /></svg>; // the club's own badge
   const [shape, fill, edge, mark] = CLUBS[k] || CLUBS.vis;
   return <svg className="cr" viewBox="-3 -3 106 118" aria-hidden="true"><path d={SHAPE[shape]} fill={fill} stroke={edge} strokeWidth="5" strokeLinejoin="round" /><path d={SHAPE[shape]} fill="none" stroke={edge} strokeOpacity=".35" strokeWidth="2" transform="translate(7 7.5) scale(.86)" />{mark}</svg>;
 }

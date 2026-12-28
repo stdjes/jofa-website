@@ -11,7 +11,7 @@ function Field({ f, id, v, set, err }) {
     {f.type === 'select' ? <select className={`in${v ? '' : ' ph'}`} {...p}><option value="">{f.hint}</option>{f.opts.map(o => <option key={o}>{o}</option>)}</select>
       : f.type === 'area' ? <textarea className="in" rows="4" maxLength={f.max} placeholder={f.hint} {...p} />
         : f.type === 'date' ? <input className={`in${v ? '' : ' ph'}`} type="date" min="1930-01-01" max="2100-01-01" {...p} />
-          : <input className="in" type={{ tel: 'tel', email: 'email', url: 'url' }[f.type] || 'text'} maxLength={f.max} placeholder={f.hint} {...p} />}
+          : <input className="in" autoCorrect="off" spellCheck={false} type={{ tel: 'tel', email: 'email', url: 'url' }[f.type] || 'text'} maxLength={f.max} placeholder={f.hint} {...p} />}
     {err && <span className="er" id={`${id}-${f.k}-e`}>{err}</span>}</div>;
 }
 const AGES = [['starters', 5, 12], ['promise', 5, 12], ['talents', 10, 15], ['elites', 16, 90]];

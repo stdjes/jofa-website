@@ -48,3 +48,13 @@ thead{display:none}table,tbody{display:block}tr{display:grid;grid-template-colum
 .abar input::placeholder,.in::placeholder{color:#66645A;opacity:1}
 @media(max-width:800px){html:has(:is(input:not([type=checkbox]),textarea,select):focus) .act.act{position:static}}
 .gl img{object-position:50% 18%}
+/* Short phones: more room for the form */
+@media(max-width:800px) and (max-height:620px){.act{position:static}.top:has(+form.ed){display:flex;align-items:flex-start;gap:12px;margin-bottom:18px}.top:has(+form.ed) .topb{margin:0;flex:none}}
+.pn>.r:first-child{border-top:0;padding-top:0}
+/* Large phones held sideways: side menu and page stay clear of the Dynamic Island; the save button does not cover the form */
+@media(min-width:801px){.app{grid-template-columns:calc(248px + env(safe-area-inset-left)) minmax(0,1fr)}aside{padding-left:calc(16px + env(safe-area-inset-left));padding-bottom:calc(26px + env(safe-area-inset-bottom))}}
+@media(max-height:500px){main{padding-right:max(26px,env(safe-area-inset-right))}.act{position:static}}
+/* a club's own badge, and the switch between photos and videos */
+.own{display:flex;gap:16px;align-items:center}.own>span{width:84px;height:92px;flex:none;display:grid;place-items:center;border:2px dashed #a9a798;border-radius:12px;background:#EDE9D4;color:var(--mut)}.own>span svg.cr{height:76px;width:auto}.own b{display:block;margin-bottom:8px}.pvt{margin-bottom:16px}
+/* a club's colours */
+.cols{display:flex;flex-wrap:wrap;gap:12px}.cols label{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 16px 6px 6px;border:1.5px solid var(--ln);border-radius:12px;font-weight:650;cursor:pointer}.cols input{width:52px;height:44px;padding:0;border:0;background:none;cursor:pointer}.cols input::-webkit-color-swatch-wrapper{padding:0}.cols input::-webkit-color-swatch{border:1px solid rgba(0,0,0,.25);border-radius:8px}.colb{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:6px}.colb .lnk{min-height:44px}
