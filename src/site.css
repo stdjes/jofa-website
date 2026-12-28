@@ -442,3 +442,5 @@ figcaption span{white-space:nowrap;flex:none}
 @media(max-width:350px){.lup .stage:not(.none) .big1{display:none}.mc p,.mc .ro{hyphens:auto}}
 @media(max-width:300px){.mm .mt img{width:44px}.mm .mt-starters img{width:24px;right:2px}}
 @media(orientation:landscape) and (max-height:500px){.lup .sc3.dk{width:calc((100dvh - 98px)*1.316)}.lup .jp b{font-size:9.5px;padding:0 5px}.stage .lu-wait.go{white-space:nowrap;font-size:16px;padding:12px 16px 14px}}
+/* Phones held sideways with the browser's bars showing leave very little height (about 256 on Android). The line-up keeps a readable size and scrolls. */
+@media(orientation:landscape) and (max-height:355px){.lup .bx2.bx2{overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}.lup .bx2 .stage:not(.none){height:384px;min-height:384px}.lup .stage:not(.none) .sc3.dk{width:min(384px,58vw);top:32px;right:34px}.lup .stage:not(.none) .ttl{width:max(180px,calc(100% - 430px))}.lup .jp b{font-size:9.5px}.lup .bx2:has(.stage:not(.none)) .x.x{position:sticky;top:14px;right:auto;margin:14px 14px -54px auto}}
