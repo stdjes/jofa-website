@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { css } from '../tools.jsx';
 import { I } from './icons.js';
+import { time, wat } from '../clock.js';
 import { Crop } from './crop.jsx';
 export const Ctx = createContext(null), useApp = () => useContext(Ctx);
 export const Ico = ({ n }) => <svg viewBox="0 0 24 24" aria-hidden="true">{I[n].map(([T, a], i) => <T key={i} {...a} />)}</svg>;
@@ -29,10 +30,10 @@ function Trail({ title }) {
   return <nav className="trail" aria-label="You are here"><ol>{list.map(([to, name], i) => <li key={i}>{i < list.length - 1 ? <a href={'#' + to}>{i ? name : <><Ico n="h" /><span>{name}</span></>}</a> : <span aria-current="page">{name}</span>}</li>)}</ol></nav>;
 }
 export const Top = ({ title, sub, children }) => { const a = location.hash.slice(1).split('/')[0], icon = useApp()?.places.find(p => p.to === a)?.icon; return <div className="top"><Trail title={title} /><div className={`topt${icon ? ` ic q-${a}` : ''}`}>{icon && <i aria-hidden="true"><Ico n={icon} /></i>}<div><h1>{title}</h1>{sub && <div className="mut">{sub}</div>}</div></div>{children && <div className="topb">{children}</div>}</div>; };
-const D = o => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', ...o });
+const D = o => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...o }); // given Nigerian time, already worked out in clock.js
 export const day = k => D({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(k.slice(0, 10) + 'T12:00:00Z'));
 export const clock = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
-export const when = iso => { const d = new Date(iso), k = x => D({ dateStyle: 'short' }).format(x), t = D({ hour: 'numeric', minute: '2-digit', hour12: true }).format(d); return k(d) === k(new Date()) ? `Today, ${t}` : k(d) === k(Date.now() - 864e5) ? `Yesterday, ${t}` : `${D({ day: 'numeric', month: 'long' }).format(d)}, ${t}`; };
+export const when = iso => { const d = wat(iso), k = x => x.toISOString().slice(0, 10), t = time(iso); return k(d) === k(wat(Date.now())) ? `Today, ${t}` : k(d) === k(wat(Date.now() - 864e5)) ? `Yesterday, ${t}` : `${D({ day: 'numeric', month: 'long' }).format(d)}, ${t}`; };
 export const today = () => new Date(Date.now() + 36e5).toISOString().slice(0, 10);
 export function useList(of, extra) { const app = useApp(), [d, set] = useState(null), k = JSON.stringify(extra || {}); const load = useCallback(async () => { try { const x = await call('list', { of, ...JSON.parse(k) }); set(x); app.count(x.forms); } catch (e) { app.fail(e); set({ error: e.message }); } }, [of, k]); useEffect(() => { set(null); load(); }, [load]); return [d, load]; }
 export const Wait = ({ d }) => <p className="mut wait" role="status">{d?.error || 'Loading'}</p>;

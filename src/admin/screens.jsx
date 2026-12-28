@@ -6,6 +6,7 @@ import { css } from '../tools.jsx';
 import { FORMS } from '../../lib/fields.js';
 import { call, go, Secret, Remove, RowTools, Picture, Btn, Top, Ico, Tabs, Pop, Switch, Wait, Editor, Preview, sendPicture, useApp, useList, day, clock, when, today } from './kit.jsx';
 import { Codes, Phone } from './gate.jsx';
+import { wat } from '../clock.js';
 import { Cards, ScanLink, Visits } from './attend.jsx';
 import { Crop } from './crop.jsx';
 import { FixturesPoster } from './share.jsx';
@@ -25,7 +26,7 @@ function Offer() {
 }
 export function Home() {
   const app = useApp(), [d, set] = useState(null), load = () => call('home').then(x => { set(x); app.count(x.forms); }, app.fail); useEffect(() => { load(); }, []);
-  const h = +new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Africa/Lagos' }).format(new Date());
+  const h = wat(Date.now()).getUTCHours();
   return <><section className="hi" aria-labelledby="hi-t"><img src="/img/crest-dark.webp" alt="" width="320" height="365" /><div className="hi-a"><div><h1 id="hi-t">{`Good ${h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}, ${app.me.name.split(' ')[0]}`}</h1><p>{day(today())}</p></div><a className="btn" href="/" target="_blank" rel="noopener"><Ico n="e" />View website</a></div>
       {d?.next && <p className="hi-m"><Ico n="m" /><span><b>Next match</b> {d.next.name} v {d.next.club}, {day(d.next.kickoff)}, {clock(d.next.kickoff.slice(11, 16))}</span></p>}
       {app.me.main && <dl className="hi-n">{[['players', 'Players'], ['played', 'Played'], ['won', 'Won'], ['ahead', 'Upcoming']].map(([k, n]) => <div key={k}><dt>{n}</dt><dd>{d?.nums ? d.nums[k] : '–'}</dd></div>)}</dl>}</section>
