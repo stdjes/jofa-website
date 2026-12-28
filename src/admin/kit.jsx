@@ -22,7 +22,7 @@ function Trail({ title }) {
   const list = [['home', 'Home'], ...(place ? [[a, place.name]] : []), ...(PARTS[`${a}/${b}`] ? [[`${a}/${b}`, PARTS[`${a}/${b}`]]] : [])]; if (list.at(-1)[1] !== title) list.push(['', title]);
   return <nav className="trail" aria-label="You are here"><ol>{list.map(([to, name], i) => <li key={i}>{i < list.length - 1 ? <a href={'#' + to}>{i ? name : <><Ico n="h" /><span>{name}</span></>}</a> : <span aria-current="page">{name}</span>}</li>)}</ol></nav>;
 }
-export const Top = ({ title, sub, children }) => <div className="top"><Trail title={title} /><div className="topt"><h1>{title}</h1>{sub && <div className="mut">{sub}</div>}</div>{children && <div className="topb">{children}</div>}</div>;
+export const Top = ({ title, sub, children }) => { const a = location.hash.slice(1).split('/')[0], icon = useApp()?.places.find(p => p.to === a)?.icon; return <div className="top"><Trail title={title} /><div className={`topt${icon ? ` ic q-${a}` : ''}`}>{icon && <i aria-hidden="true"><Ico n={icon} /></i>}<div><h1>{title}</h1>{sub && <div className="mut">{sub}</div>}</div></div>{children && <div className="topb">{children}</div>}</div>; };
 const D = o => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', ...o });
 export const day = k => D({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(k.slice(0, 10) + 'T12:00:00Z'));
 export const clock = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
