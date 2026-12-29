@@ -12,6 +12,7 @@
 
 ### Bug fixes
 
+- Fixed invitation links made in the admin being refused on a private preview.
 - Fixed a player being marked absent for a new team's training days from before they moved to it.
 
 ## Version 1.1
