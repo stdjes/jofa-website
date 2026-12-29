@@ -1,5 +1,11 @@
 # Changelog
 
+## Next version
+
+### Bug fixes
+
+- Fixed a player being marked absent for a new team's training days from before they moved to it.
+
 ## Version 1.1
 
 Released 29 December 2026
