@@ -11,9 +11,9 @@ const scenes = (w, name, today) => [
   { id: 'walk', top: `${title(w)} at JOFA`, big: name, text: w.live ? `Lights on. This is your story up to ${+today.slice(8)} ${month(today)}.` : 'Lights on. This one is all about you.' },
   w.came > 0 && { id: 'goals', top: 'One ball per training day', num: w.came, text: `of ${days(w.all)}${w.since ? ` since ${month(w.since)}` : ''}` },
   w.run > 1 && { id: 'run', top: w.run > 4 ? 'You were electric' : 'Your longest run', num: w.run, unit: 'in a row', text: 'Training day after training day, without missing one.' },
-  w.top && { id: 'board', top: 'Your best month', big: month(w.top.month), text: w.top.came < w.top.all ? 'This is the month to beat.' : w.perfect > 1 ? `Not one day missed. You had ${w.perfect} perfect months!` : 'Not one day missed. A perfect month!' },
+  w.top && { id: 'board', top: 'Your best month', big: month(w.top.month), text: w.top.came < w.top.all || w.top.half ? 'This is the month to beat.' : w.perfect > 1 ? `Not one day missed. You had ${w.perfect} perfect months!` : 'Not one day missed. A perfect month!' },
   w.wd > 0 && { id: 'room', top: 'Your favourite day', big: WD[w.wd], text: `You trained on ${w.on} of them, more than any other day.` },
-  { id: 'score', top: 'Your attendance score', num: w.score, text: '80 points are for the days you came, and 20 for the months you reached 70%.' },
+  { id: 'score', top: 'Your attendance score', num: w.score, text: '80 points are for the days you came, and 20 for the months you reached 70%.' + (w.half ? ' A day without your card counts as half.' : '') },
   { id: 'card', top: 'Your player card', big: word(w.score)[0], text: word(w.score)[1] },
 ].filter(Boolean);
 const Letters = ({ s }) => <span className="lt" aria-hidden="true">{[...s].map((c, i) => <i key={i} style={{ '--i': i }}>{c}</i>)}</span>;

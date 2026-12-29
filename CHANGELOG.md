@@ -4,8 +4,11 @@
 
 ### Improvements
 
-- Added a limit of two days a month that a player can be marked by hand. Card scans do not count towards it.
-- Added the days each player has left to the page for marking by hand.
+- Added a limit of two days a month for signing in without a card. After that, the person needs their card.
+- Added the days each person has left to the "No card" list on the scanning page.
+- Added "No card, marked by hand" to the attendance records of anyone signed in without a card.
+- Changed a day without the card to count as half in the monthly percentage and the round-up score. The person still shows as present.
+- Moved all signing in by name to the scanning page. The admin shows who came, and no longer marks anyone by hand.
 
 ### Bug fixes
 
