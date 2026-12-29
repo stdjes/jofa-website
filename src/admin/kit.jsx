@@ -23,7 +23,7 @@ export async function call(act, body = {}, raw) {
 export const go = to => { location.hash = to; };
 export const Btn = ({ to, y, g, r, icon, children, ...p }) => { const c = `btn${y ? ' y' : ''}${g ? ' g' : ''}${r ? ' rd' : ''}${icon === 'back' ? ' bk' : ''}`; return to !== undefined ? <a className={c} href={'#' + to}>{icon && <Ico n={icon} />}{children}</a> : <button type="button" className={c} {...p}>{icon && <Ico n={icon} />}{children}</button>; };
 // Where you are, from Home down to this page. Every step but the last opens that page.
-const PARTS = { 'matches/clubs': 'Clubs and badges', 'photos/videos': 'Videos', 'forms/replies': 'Automatic replies', 'info/partners': 'Partners', 'info/questions': 'Common questions', 'settings/people': 'Admins', 'register/cards': 'QR cards' };
+const PARTS = { 'register/people': 'Players\' attendance', 'matches/clubs': 'Clubs and badges', 'photos/videos': 'Videos', 'forms/replies': 'Automatic replies', 'info/partners': 'Partners', 'info/questions': 'Common questions', 'settings/people': 'Admins', 'register/cards': 'QR cards' };
 function Trail({ title }) {
   const app = useApp(), [a, b] = location.hash.slice(1).split('/'), place = app?.places.find(p => p.to === a); if (!a || a === 'home' || (!place && a !== 'find')) return null;
   const list = [['home', 'Home'], ...(place ? [[a, place.name]] : []), ...(PARTS[`${a}/${b}`] ? [[`${a}/${b}`, PARTS[`${a}/${b}`]]] : [])]; if (list.at(-1)[1] !== title) list.push(['', title]);

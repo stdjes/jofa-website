@@ -1,6 +1,6 @@
 // QR cards and attendance: the scanning page, the cards to print, and who came and when.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { call, clock, day, today, useApp, Btn, Ico, Pop, Switch, Tabs, Top, Wait } from './kit.jsx';
+import { HERE, call, clock, day, today, useApp, Btn, Ico, Pop, Switch, Tabs, Top, Wait } from './kit.jsx';
 import { drawCard } from '../draw/card.js';
 import { beep, read } from '../read-card.js';
 import { time, wat } from '../clock.js';
@@ -104,6 +104,26 @@ export function ScanLink({ plain }) {
 export const seed = { v: null, take() { const v = this.v; this.v = null; return v; } };
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], nameOf = k => k.length === 4 ? k : k[5] === 'Q' ? `${MONTHS[k[6] * 3 - 3]} to ${MONTHS[k[6] * 3 - 1]} ${k.slice(0, 4)}` : `${MONTHS[+k.slice(5) - 1]} ${k.slice(0, 4)}`;
 // Who came most, team by team, for a month, a quarter or a year. Owners and admins only.
+// One person's own page, just as they see it, over the whole screen.
+function Card({ who, onClose }) {
+  const app = useApp(), box = useRef(null), frame = useRef(null), ready = useRef(false), d = useRef(null);
+  useEffect(() => {
+    const post = () => { if (ready.current && d.current) { frame.current?.contentWindow.postMessage(d.current, location.origin); frame.current?.focus(); } }, f = e => { if (e.source !== frame.current?.contentWindow) return; if (e.data === 'ready') { ready.current = true; post(); } if (e.data === 'close') onClose(); }; addEventListener('message', f); box.current.showModal();
+    call('person', who).then(r => { if (r.empty) { app.say(`${r.name} has no attendance yet.`); return onClose(); } d.current = r; post(); }, e => { onClose(); app.fail(e); }); return () => removeEventListener('message', f);
+  }, []);
+  return <dialog ref={box} className="sco" aria-label="Attendance" onCancel={e => { e.preventDefault(); onClose(); }}><iframe ref={frame} title="Attendance" src={`${HERE}/attendance`} allow="autoplay; web-share; screen-wake-lock" /></dialog>;
+}
+// Choose a team, then a person. Owners and admins only.
+const TONE = (c, n) => { const w = Math.round(c / n * 100); return c === n ? 's1' : w >= 70 ? 's2' : w >= 50 ? 's3' : 's4'; };
+export function Everyone() {
+  const app = useApp(), [d, set] = useState(null), [t, setT] = useState(''), [q, setQ] = useState(''), [who, setWho] = useState(null); useEffect(() => { call('shares').then(r => { set(r); setT(r.teams[0][0]); }, app.fail); }, []); if (!d) return <Wait />;
+  const s = q.trim().toLowerCase(), rows = d.rows.filter(p => s ? p.name.toLowerCase().includes(s) : t === 'staff' ? p.kind !== 'player' : p.team === t), pick = p => setWho({ kind: p.kind, id: p.id });
+  return <><Top title="Players' attendance" sub="Choose a team, then a player. Their page opens just as they see it, with the round-up. Only owners and admins see this."><Btn to="register" icon="back">Back</Btn></Top>
+    <div className="pn bst"><Tabs label="Team" at={s ? '' : t} pick={x => { setT(x); setQ(''); }} list={[...d.teams, ['staff', 'Coaches and staff']]} /><input className="in" type="search" aria-label="Find a person" placeholder="Find a person" value={q} onChange={e => setQ(e.target.value)} />
+      <p className="mut ppk">The percentage is for {nameOf(d.month)}.</p>{rows.map(p => <button type="button" className="r ppl" key={p.kind + p.id} onClick={() => pick(p)}><span className="pw"><b>{p.name}</b><span className="mut">{s || p.kind !== 'player' ? `${p.part}. ` : ''}{p.total.all ? p.counts ? `${p.total.came} of ${p.total.all} days in total` : `Came on ${p.total.came} day${p.total.came === 1 ? '' : 's'}` : 'No attendance yet'}</span></span>{p.counts && p.now.all > 0 && <b className={`bp ${TONE(p.now.came, p.now.all)}`}>{Math.round(p.now.came / p.now.all * 100)}%</b>}<Ico n="go" /></button>)}{!rows.length && <None>{s ? 'Nobody by that name.' : 'Nobody in this team yet.'}</None>}</div>
+    <div className="pn sub"><h2>See a sample</h2><p className="mut">Made-up players, to see each colour and hear each tune. Open the round-up at the top of the page.</p><div className="smb">{[['top', '100%'], ['hi', 'Excellent'], ['mid', 'Moderate'], ['low', 'Needs work']].map(([k, n]) => <Btn key={k} onClick={() => setWho({ sample: k })}>{n}</Btn>)}</div></div>
+    {who && <Card who={who} onClose={() => setWho(null)} />}</>;
+}
 export function Best() {
   const app = useApp(), [q, setQ] = useState({ kind: 'month' }), [d, set] = useState(null), [t, setT] = useState(''), [more, setMore] = useState(false), n8 = useRef(0), load = () => { const n = ++n8.current; call('best', q).then(r => n === n8.current && set(r), app.fail); }; useEffect(load, [q]); if (!d) return <Wait />;
   const team = d.teams.find(x => x.slug === t) || d.teams.find(x => x.rows.length) || d.teams[0], long = d.kind !== 'month', when = nameOf(d.key), tied = team.rows.filter(r => r.rank === 1).length, move = key => { setQ({ kind: d.kind, key }); setMore(false); };
