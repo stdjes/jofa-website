@@ -2,6 +2,11 @@
 
 ## Next version
 
+### Improvements
+
+- Added a limit of two days a month that a player can be marked by hand. Card scans do not count towards it.
+- Added the days each player has left to the page for marking by hand.
+
 ### Bug fixes
 
 - Fixed a player being marked absent for a new team's training days from before they moved to it.
