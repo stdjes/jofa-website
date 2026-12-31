@@ -14,6 +14,8 @@
 
 ### Improvements
 
+- Added the last nine addresses of the old website, so old links lead to the closest new page.
+- Updated a part of the upload tool that had a known security problem.
 - Added a limit of two days a month for signing in without a card. After that, the person needs their card.
 - Added the days each person has left to the "No card" list on the scanning page.
 - Added "No card, marked by hand" to the attendance records of anyone signed in without a card.

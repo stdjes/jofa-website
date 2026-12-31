@@ -36,7 +36,7 @@ test('unknown addresses, methods and match numbers are refused', async () => {
   assert.equal((await get('/', { headers: { host: 'evil.example' } })).status, 421); for (const method of ['POST', 'PUT', 'DELETE', 'TRACE']) assert.equal((await get('/', { method })).status, 405, method);
   for (const id of ['', '-1', '1e99', 'x', '1 OR 1=1', '999999']) assert.equal((await get('/api/match?id=' + encodeURIComponent(id))).status, 404, id);
 });
-test('old addresses lead to new pages', async () => { const r = await get('/about-us/'); assert.equal(r.status, 301); assert.equal(r.headers.location, '/about'); });
+test('old addresses lead to new pages', async () => { const r = await get('/about-us/'); assert.equal(r.status, 301); assert.equal(r.headers.location, '/about'); for (const [from, to] of [['/home/', '/'], ['/starting-xi/', '/matches/leaders-fc-v-talents'], ['/the-light-that-may-never-reach-us/', '/news']]) { const x = await get(from); assert.equal(x.status, 301, from); assert.equal(x.headers.location, to); } });
 test('a flood of searches is slowed down', async () => { let last; for (let i = 0; i < 95; i++) last = await get('/api/search?q=elites'); assert.equal(last.status, 429); });
 test('made-up entries never show on a public address', async () => {
   const { execFileSync } = await import('node:child_process'); const d = fs.mkdtempSync(path.join(os.tmpdir(), 'jofa-live-'));
