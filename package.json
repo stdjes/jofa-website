@@ -21,7 +21,7 @@
     "start": "node server.js",
     "test": "node --test test/",
     "build:cloudflare": "npm run build && node cloudflare/files.js",
-    "test:cloudflare": "node --test cloudflare/check.test.js",
+    "test:cloudflare": "node --test cloudflare/check.test.js cloudflare/accounts.test.js",
     "deploy:cloudflare": "npm run build:cloudflare && wrangler deploy"
   },
   "dependencies": {
