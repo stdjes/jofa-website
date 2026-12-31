@@ -75,3 +75,13 @@ test('the theme follows the device unless the visitor chose the other one', asyn
   assert.deepEqual(run('', true), [true, false]); assert.deepEqual(run('', false), [false, true]);
   assert.deepEqual(run('a=1; jofa-theme=light', true), [false, false]); assert.deepEqual(run('jofa-theme=dark', false), [true, true]);
 });
+test('search engines get a clear title, description and facts for every page', async () => {
+  const map = (await ask('/sitemap.xml')).text, list = [...map.matchAll(/<loc>https?:\/\/[^/]+([^<]*)</g)].map(m => m[1] || '/'), seen = new Map(); assert.ok(list.length > 20); assert.match(map, /\/news\/[^<]+<\/loc><lastmod>\d{4}-\d\d-\d\d<\/lastmod>/);
+  for (const p of list) {
+    const t = (await ask(p)).text, title = t.match(/<title>([^<]+)</)[1], about = t.match(/name="description" content="([^"]*)"/)[1].replace(/&#\d+;/g, "'");
+    assert.ok(!seen.has(title), `${p} and ${seen.get(title)} share a title`); seen.set(title, p); if (!p.startsWith('/news/') && p !== '/privacy') assert.ok(about.length >= 70 && about.length <= 230, `${p}: ${about.length}`);
+    const ld = t.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1], o = ld && JSON.parse(ld); if (/^\/(news|teams|matches)\/./.test(p)) assert.ok(o['@graph'].some(x => x['@type'] === 'BreadcrumbList' && x.itemListElement.length === 3), p);
+    if (!p.startsWith('/news/') && /Okpanam/.test(title + about)) assert.match(title + about, /Asaba[\s\S]*Okpanam/, p);
+  }
+  const home = (await ask('/')).text; assert.match(home, /<title>Football Academy in Asaba, Delta State, Nigeria \| JOFA</); assert.match((await ask('/teams/promise')).text, /<title>JOFA Promise: Under 13 Football in Asaba \| JOFA</);
+});

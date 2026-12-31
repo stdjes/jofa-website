@@ -12,6 +12,11 @@
 - Added a count of the tries used on the sign-in pages.
 - Added locked accounts to the dashboard's Home page and the Admins list.
 
+**2. Search engines**
+
+- Added search titles and descriptions for every public page, led by football in Asaba, Delta State and Nigeria.
+- Added more details for Google about the academy, its teams, matches and news.
+
 ### Improvements
 
 - Stronger limits on repeated sign-in tries.
@@ -20,6 +25,7 @@
 ### Bug fixes
 
 - Fixed the year in the footer changing an hour late.
+- Fixed the email address breaking onto an extra line on phones.
 
 ## Version 2.0
 
