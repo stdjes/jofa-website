@@ -22,7 +22,7 @@
     "test": "node --test test/",
     "build:cloudflare": "npm run build && node cloudflare/files.js",
     "test:cloudflare": "node --test cloudflare/check.test.js cloudflare/accounts.test.js",
-    "deploy:cloudflare": "npm run build:cloudflare && wrangler deploy"
+    "deploy:cloudflare": "npm run build:cloudflare && wrangler deploy --route 'johnnyfootballacademy.com/*' --route 'www.johnnyfootballacademy.com/*'"
   },
   "dependencies": {
     "react": "^19.3.1",

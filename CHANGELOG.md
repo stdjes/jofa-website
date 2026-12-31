@@ -4,6 +4,7 @@
 
 ### What's new
 
+- The new website is live at johnnyfootballacademy.com.
 - Added email sending for forms, replies, invitations and forgotten passwords. It starts once an email account is connected.
 - Added what happened to each email to the Forms page: sent, waiting or could not be sent.
 - Added a version of the website that runs on Cloudflare, with its own database and picture storage.
