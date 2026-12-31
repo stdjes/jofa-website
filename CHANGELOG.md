@@ -1,6 +1,27 @@
 # Changelog
 
-## Version 1.2
+## Version 2.0.1
+
+1 January 2027
+
+### What's new
+
+**1. Account lock**
+
+- Added a lock on an account after five wrong sign-in tries. An owner can unlock anyone, and an admin can unlock staff.
+- Added a count of the tries used on the sign-in pages.
+- Added locked accounts to the dashboard's Home page and the Admins list.
+
+### Improvements
+
+- Stronger limits on repeated sign-in tries.
+- Closed the old website to visitors. Email is not affected.
+
+### Bug fixes
+
+- Fixed the year in the footer changing an hour late.
+
+## Version 2.0
 
 Released 31 December 2026
 
