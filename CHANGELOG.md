@@ -4,6 +4,7 @@
 
 ### What's new
 
+- Added Cloudflare's visitor counter to the public pages. It uses no cookies, and it stays out of the admin and the private pages.
 - The new website is live at johnnyfootballacademy.com.
 - Added email sending for forms, replies, invitations and forgotten passwords. It starts once an email account is connected.
 - Added what happened to each email to the Forms page: sent, waiting or could not be sent.

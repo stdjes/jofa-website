@@ -49,7 +49,7 @@ test('requests from other sites, without the key, or in another form are refused
   assert.equal(db.prepare("SELECT count(*) n FROM clubs WHERE name='Example Rovers'").get().n, 0);
 });
 test('the admin page has strict headers, and only the preview can be framed, by us', async () => {
-  const a = await ask(door()), p = await ask(door() + '/preview'), h = await ask('/'); assert.equal(a.status, 200); assert.match(a.headers['content-security-policy'], /default-src 'none'.*script-src 'self'.*frame-ancestors 'none'/); assert.equal(a.headers['x-frame-options'], 'DENY'); assert.equal(a.headers['x-robots-tag'], 'noindex'); assert.equal(a.headers['cache-control'], 'no-store');
+  const a = await ask(door()), p = await ask(door() + '/preview'), h = await ask('/'); assert.equal(a.status, 200); assert.match(a.headers['content-security-policy'], /default-src 'none'.*script-src 'self';.*frame-ancestors 'none'/); assert.equal(a.headers['x-frame-options'], 'DENY'); assert.equal(a.headers['x-robots-tag'], 'noindex'); assert.equal(a.headers['cache-control'], 'no-store');
   assert.match(p.headers['content-security-policy'], /frame-ancestors 'self'/); assert.equal(p.headers['x-frame-options'], 'SAMEORIGIN'); assert.doesNotMatch(p.headers['content-security-policy'], /unsafe|https:/.source ? /unsafe/ : /x/); assert.match(h.headers['content-security-policy'], /frame-ancestors 'none'/); assert.doesNotMatch(h.text, /src\/admin|\/admin/);
 });
 test('the admin address is private, and nothing public gives it away', async () => {

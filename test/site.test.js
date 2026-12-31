@@ -12,7 +12,7 @@ before(async () => { const { listener } = await import('../lib/app.js'); ({ db }
 after(() => server.close());
 test('the homepage opens with its content ready and the protective headers on', async () => {
   const r = await get('/'); assert.equal(r.status, 200); assert.match(r.text, /We color football/); const c = r.headers['content-security-policy'];
-  assert.match(c, /default-src 'none'/); assert.doesNotMatch(c, /unsafe/); assert.match(c, /frame-ancestors 'none'/); assert.equal(r.headers['x-content-type-options'], 'nosniff'); assert.equal(r.headers['x-powered-by'], undefined);
+  assert.match(c, /default-src 'none'/); assert.doesNotMatch(c, /unsafe/); assert.match(c, /frame-ancestors 'none'/); assert.match(c, /script-src 'self' https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js\/;/); assert.match((await get('/robots.txt')).headers['content-security-policy'], /script-src 'self';/); assert.equal(r.headers['x-content-type-options'], 'nosniff'); assert.equal(r.headers['x-powered-by'], undefined);
   assert.doesNotMatch(r.text, /<[^>]+\sstyle=/, 'no styles written in the page'); assert.doesNotMatch(r.text, /<[^>]+\son[a-z]+=/, 'no code written in the page');
 });
 test('surnames and hidden players never leave the server', async () => {
