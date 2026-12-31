@@ -26,6 +26,7 @@
 
 ### Bug fixes
 
+- Fixed team names and ages hiding behind the photos in the phone menu.
 - Fixed the second result being hidden in the Recent results card when there are only two.
 - Fixed scores, fixtures, event cards, team names and the bottom links breaking or running off the side on very slim screens.
 - Fixed invitation links made in the admin being refused on a private preview.
