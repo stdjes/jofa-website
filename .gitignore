@@ -8,3 +8,5 @@ data/
 public/people/
 seed/local.json
 cloudflare/dist/
+# The test address, only on the owner's computer
+wrangler.test.jsonc
