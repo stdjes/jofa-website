@@ -8,48 +8,35 @@ Released 31 December 2026
 
 **1. The live website**
 
-- The new website is live at johnnyfootballacademy.com, with www leading to it.
+- The new website is live at johnnyfootballacademy.com.
 - Added new hosting on Cloudflare, with its own database and picture storage.
-- Added a visitor counter to the public pages. It uses no cookies, and it stays out of the admin and the private pages.
-- Added a note about the counter to the privacy page.
+- Added a visitor counter to the public pages. It uses no cookies.
 
 **2. Admin accounts**
 
-- Added moving admin accounts to the new hosting. Passwords, phone codes and backup codes stay the same.
-- Fingerprints and faces need to be set up again on the new address.
+- Moved admin accounts to the new hosting, with the same passwords and phone codes. Biometrics need to be set up again on the new address.
 
 **3. Emails**
 
 - Added email sending for forms, replies, invitations and forgotten passwords. It starts once an email account is connected.
-- Added what happened to each email to the Forms page: sent, waiting or could not be sent.
 
 **4. Days without a card**
 
-- Added a limit of two days a month for signing in without a card. After that, the person needs their card.
-- Added the days each person has left to the "No card" list on the scanning page.
-- Added "No card, marked by hand" to the attendance records.
+- Added signing in without a card on the scanning page, up to two days a month. Each one counts as half a day.
 
 ### Improvements
 
-- The training countdown now moves smoothly. Each digit drifts up and fades as the next one rises in.
-- Links to the old website's pages now lead to the closest new page.
-- Example matches, training and events never show on the live website.
-- A day without the card now counts as half in the monthly percentage and the round-up score. The person still shows as present.
-- All signing in by name is now on the scanning page. The admin shows who came.
 - Attendance now follows each player's team on the day, even after they change team.
-- Updated a part of the upload tool that had a known security problem.
+- Links to the old website now lead to the closest new page.
+- Smoother training countdown.
+- Security update and other improvements.
 
 ### Bug fixes
 
-- Fixed team names and ages hiding behind the photos in the phone menu.
-- Fixed menu labels touching the edges on slim screens.
-- Fixed scores, fixtures, event cards, team names and the bottom links breaking or running off the side on slim screens.
-- Fixed the second result being hidden in the Recent results card when there are only two.
-- Fixed the smaller results sitting in the middle of the card instead of beside their badges.
-- Fixed article pages opening wider than the phone screen.
-- Fixed a player being marked absent for a new team's training days from before they moved to it.
-- Fixed days marked by hand disappearing from a player's record after a change of team.
-- Fixed invitation links made in the admin being refused on a private preview.
+- Fixed layout problems on slim phone screens, including the phone menu.
+- Fixed wrong absences for players who change team.
+- Fixed invitation links being refused on a private preview.
+- Other minor fixes.
 
 ## Version 1.1
 
