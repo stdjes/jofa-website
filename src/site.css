@@ -195,9 +195,10 @@ table.wk{display:block}.wk thead{display:none}.wk tbody{margin:0;gap:18px}.wk tr
 @media(max-width:800px){.elx.kit{background:linear-gradient(180deg,#2B3A80,#1E2A5E 280px,#1E2A5E 60%,#161F4A)}.elx.kit .tx:before{background:linear-gradient(transparent,#1E2A5E 70%)}}
 /* the seconds tick; on the home page the four boxes sit under the words */
 #training .nx{flex-direction:column;align-items:stretch;gap:14px}#training .nx-c span{flex:1}.nx-c span{overflow:hidden}
-/* the countdown rolls: both digits move together, and fade at the edges of their window */
-.nx-c i{position:relative;width:.6em;height:1.24em;line-height:1.24;overflow:hidden;text-align:center;vertical-align:top;-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}.nx-c u{display:block;text-decoration:none}.nx-c .dg-out{position:absolute;inset:0;translate:0 100%}
-@media(prefers-reduced-motion:no-preference){.nx-c .dg-in,.nx-c .dg-out{will-change:translate;animation:roll-in .6s cubic-bezier(.5,0,.15,1) both}.nx-c .dg-out{animation-name:roll-out}}@keyframes roll-in{from{translate:0 -100%}to{translate:0 0}}@keyframes roll-out{from{translate:0 0}to{translate:0 100%}}
+/* the countdown rolls up: the old digit drifts off and fades while the next one rises in behind it */
+.nx-c i{position:relative;width:.6em;height:1.24em;line-height:1.24;text-align:center;vertical-align:top}.nx-c u{display:block;text-decoration:none}.nx-c .dg-out{position:absolute;inset:0;opacity:0}
+@media(prefers-reduced-motion:no-preference){.nx-c .dg-in,.nx-c .dg-out{will-change:translate,opacity;animation:roll-in .85s cubic-bezier(.4,0,.3,1) both}.nx-c .dg-out{animation-name:roll-out}}@media(prefers-reduced-motion:reduce){.nx-c .dg-in,.nx-c .dg-out{animation:fade-in .5s linear both!important}.nx-c .dg-out{animation-direction:reverse!important}}
+@keyframes roll-in{from{translate:0 62%;scale:.86;opacity:0}30%{opacity:.12}to{translate:0 0;scale:1;opacity:1}}@keyframes roll-out{from{translate:0 0;scale:1;opacity:1}70%{opacity:.08}to{translate:0 -62%;scale:.86;opacity:0}}@keyframes fade-in{from{opacity:0}}
 /* the four boxes share whatever width there is, so they never spill out on a narrow phone */
 @media(max-width:1250px){.nx-c{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.nx-c span{min-width:0}}
 #training .nx-c{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#training .nx-c span{min-width:0}
@@ -253,7 +254,7 @@ footer{grid-template-columns:1fr 1fr;gap:24px}footer a{display:flex;align-items:
 /* tablet: words, players and cards each get their own room */
 @media(max-width:1180px) and (min-width:801px){.hero .txt p{max-width:290px}.hero .pl{scale:.86;transform-origin:50% 100%}.pn .hd{flex-wrap:wrap;gap:12px}.jn .tx{width:270px}.jn h2{font-size:38px}.jn p{font-size:17px}.home-lu .big1{display:none}footer .so{display:flex;flex-wrap:wrap;gap:0 12px}}
 @media(max-width:800px){.tabs button,.newt a{flex:none}.fr .mut{gap:0 7px}.fr .tm-s{margin:0}.fr .lu{flex-basis:100%;margin-top:3px}.elx.kit{padding-bottom:16px}}
-@media(max-width:360px){.c2 .rl:last-child{display:none}.sr .mut{display:block;margin:4px 0 2px}.hd .btn.s{padding:0 14px}}
+@media(max-width:360px){.c2 .rl:nth-child(4){display:none}.sr .mut{display:block;margin:4px 0 2px}.hd .btn.s{padding:0 14px}}
 /* the contact button waits until the first screen has been read, so it never covers a score */
 @supports(animation-timeline:scroll()){.fab{animation:fab-in linear both;animation-timeline:scroll(root);animation-range:260px 480px}@keyframes fab-in{from{opacity:0;visibility:hidden;scale:.6}to{opacity:1;visibility:visible;scale:1}}}
 
@@ -584,3 +585,5 @@ footer{padding:26px 16px;gap:22px 16px}footer .fcn>a{font-size:14px}footer .fcn>
 .wk .on span{display:block}.wk .on small{display:block;margin-top:2px}
 .duel .mid{font-size:14.5px;padding-left:14px;padding-right:14px}.cts .g{gap:9px;padding:14px 10px}.cts .ic{width:38px;height:38px}.cts b{font-size:12.5px;letter-spacing:-.015em}
 }
+/* fewer results so far: the card is only as tall as they need */
+@media(max-width:800px){.hero:has(.c2-in>.rl:nth-child(2):last-child){margin-bottom:326px}.hero .c2:has(.c2-in>.rl:nth-child(2):last-child){height:278px;bottom:-302px}.hero:has(.c2-in>.now:last-child){margin-bottom:270px}.hero .c2:has(.c2-in>.now:last-child){height:222px;bottom:-246px}}

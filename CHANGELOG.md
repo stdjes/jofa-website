@@ -15,7 +15,7 @@
 
 ### Improvements
 
-- Changed the training countdown so its digits roll over smoothly, like a scoreboard.
+- Changed the training countdown so its digits drift up and fade as the next one rises in.
 - Added the last nine addresses of the old website, so old links lead to the closest new page.
 - Updated a part of the upload tool that had a known security problem.
 - Added a limit of two days a month for signing in without a card. After that, the person needs their card.
@@ -26,6 +26,7 @@
 
 ### Bug fixes
 
+- Fixed the second result being hidden in the Recent results card when there are only two.
 - Fixed scores, fixtures, event cards, team names and the bottom links breaking or running off the side on very slim screens.
 - Fixed invitation links made in the admin being refused on a private preview.
 - Fixed a player being marked absent for a new team's training days from before they moved to it.

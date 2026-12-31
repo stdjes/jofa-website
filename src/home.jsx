@@ -43,7 +43,7 @@ function Today({ next, start }) {
   const gap = dayOf(n.at) - dayOf(now);
   return <a className="c3 gy" href="#training"><div className="ic"><Ico n="ca" /></div><div><b>{n.at <= now ? t('training.now') : gap === 0 ? 'Training today' : gap === 1 ? 'Training tomorrow' : `Next training, ${n.date.split(' ')[0]}`}</b><br />{names(n.titles)}, {n.time}</div></a>;
 }
-// Only a digit that changes moves: the old one rolls down and out while the new one follows it in, like a scoreboard.
+// Only a digit that changes moves: the old one drifts up and fades while the next one rises in behind it.
 function Digit({ v }) {
   const [[now, old], set] = useState([v, null]); if (now !== v) set([v, now]);
   return <i><u key={'n' + now} className={old === null ? undefined : 'dg-in'}>{now}</u>{old !== null && <u key={'o' + old} className="dg-out">{old}</u>}</i>;
