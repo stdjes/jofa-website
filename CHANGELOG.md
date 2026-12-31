@@ -4,6 +4,8 @@
 
 ### What's new
 
+- Added email sending for forms, replies, invitations and forgotten passwords. It starts once an email account is connected.
+- Added what happened to each email to the Forms page: sent, waiting or could not be sent.
 - Added a version of the website that runs on Cloudflare, with its own database and picture storage.
 - Added a one-time copy of the website's content to its new home. It leaves out sign-ins, cards, attendance and forms.
 

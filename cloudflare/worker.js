@@ -14,6 +14,7 @@ export class Site extends DurableObject {
     ctx.blockConcurrencyWhile(async () => { const { listener } = await import('../lib/app.js'); if (!server) server = http.createServer(listener).listen(PORT); });
   }
   fetch(request) { return handleAsNodeRequest(PORT, request); }
+  async alarm() { await (await import('../lib/send.js')).deliver(); } // emails waiting to go
   // Content from the owner's computer. Only before the first owner has signed up, and only with the setup code.
   async load(code, part) { return (await import('./load.js')).load(code, part); }
 }

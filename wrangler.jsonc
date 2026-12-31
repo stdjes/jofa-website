@@ -10,6 +10,7 @@
   "durable_objects": { "bindings": [{ "name": "SITE", "class_name": "Site" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Site"] }],
   // The public address. TRUST_PROXY is safe here: only Cloudflare can reach the site.
-  // Secrets, never written here: DATA_KEY, ADMIN_PATH, PRIVATE_PATH, SETUP_CODE.
+  // Secrets, never written here: DATA_KEY, ADMIN_PATH, PRIVATE_PATH, SETUP_CODE, and MAIL_KEY for sending emails.
+  // Emails start once MAIL_KEY is set and MAIL_FROM is added below, like "JOFA <hello@example.org>".
   "vars": { "SITE_URL": "https://johnnyfootballacademy.com", "TRUST_PROXY": "1" }
 }

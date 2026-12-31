@@ -22,3 +22,12 @@ The same site also runs on Cloudflare, inside one Durable Object that holds the 
     npm run test:cloudflare
 
 The test runs it on this computer and compares every public page with the ordinary server. Before the first `npm run deploy:cloudflare`, set the public address in `wrangler.jsonc` and add four secrets with `wrangler secret put`: `DATA_KEY` (32 random bytes in base64, keep a copy somewhere safe: stored forms cannot be opened without it), `ADMIN_PATH`, `PRIVATE_PATH` and `SETUP_CODE`. `cloudflare/copy.js` then brings the content over, and works only until the first owner has signed up.
+
+## Emails
+
+Forms, replies and admin links are emailed through [Resend](https://resend.com). Until it is connected, emails are written and kept with each form, and nothing is sent. To connect it, verify a domain there and set:
+
+- `MAIL_KEY`: a key that may only send. On Cloudflare, add it with `wrangler secret put MAIL_KEY`.
+- `MAIL_FROM`: the sender, on the verified domain, like `JOFA <hello@example.org>`.
+
+Answers go to the email address in the academy's contact details. If Resend has trouble, the site tries again every ten minutes. An email that has waited two days is not sent.

@@ -31,6 +31,8 @@ export const privatePath = () => { const p = address('PRIVATE_PATH'); if (p === 
 export const firstCode = { read: () => need('SETUP_CODE', v => v.length >= 16).toUpperCase(), done() {} };
 // Only for a private preview on a computer.
 export const previewLink = () => '', previewDoor = () => '';
+// Wakes the email sender after a while, even if the site has gone to sleep: worker.js answers the alarm.
+export const later = ms => { storage.setAlarm(Date.now() + ms).catch(e => console.error('no alarm', e.name)); };
 export const linkNote = { leave() {}, done() {} };
 // As strong as the setting on a computer, in the smaller memory Cloudflare allows.
 export const COST = { N: 2 ** 14, r: 8, p: 5, maxmem: 64 * 2 ** 20 };

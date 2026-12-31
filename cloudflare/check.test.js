@@ -12,19 +12,20 @@ import { spawn, execFile } from 'node:child_process';
 const ROOT = path.resolve(import.meta.dirname, '..'), PORT = 8791, HOST = `localhost:${PORT}`, SITE = `https://${HOST}`, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jofa-cf-'));
 const rnd = n => crypto.randomBytes(n).toString('hex'), S = { DATA_KEY: crypto.randomBytes(32).toString('base64'), ADMIN_PATH: '/' + rnd(12), PRIVATE_PATH: '/' + rnd(16), SETUP_CODE: rnd(10).toUpperCase() }, PW = rnd(12);
 Object.assign(process.env, { DATA_DIR: dir, SITE_URL: SITE, ADMIN_PATH: S.ADMIN_PATH, PRIVATE_PATH: S.PRIVATE_PATH, DATA_KEY: S.DATA_KEY, TRUST_PROXY: '1' });
-let run, plain, log = '', main;
+let run, plain, log = '', main; const got = [], post = http.createServer((q, r) => { const b = []; q.on('data', d => b.push(d)); q.on('end', () => { got.push({ key: q.headers.authorization, ...JSON.parse(Buffer.concat(b)) }); r.setHeader('content-type', 'application/json'); r.end('{"id":"1"}'); }); }); // stands in for the email company
 const ask = (p, { method = 'GET', headers = {}, body, local } = {}) => new Promise((ok, no) => { const r = (local ? http : https).request({ host: '127.0.0.1', port: local ? 4496 : PORT, servername: 'localhost', rejectUnauthorized: false, path: p, method, headers: { host: HOST, 'user-agent': 'Mozilla/5.0 (iPhone) Safari/1', ...(body ? { 'content-length': Buffer.byteLength(body) } : {}), ...headers } }, x => { const b = []; x.on('data', d => b.push(d)); x.on('end', () => { const raw = Buffer.concat(b); let o; try { o = JSON.parse(raw); } catch { /* a page */ } ok({ status: x.statusCode, headers: x.headers, text: raw.toString(), raw, o }); }); }); r.on('error', no); r.end(body); });
 const api = (who, act, body = {}, headers = {}) => ask(`${S.ADMIN_PATH}/do/${act}`, { method: 'POST', headers: { origin: SITE, 'content-type': 'application/json', ...(who?.cookie ? { cookie: who.cookie } : {}), ...(who?.csrf ? { 'x-jofa': who.csrf } : {}), ...headers }, body: Buffer.isBuffer(body) ? body : JSON.stringify(body) });
 const jar = r => r.headers['set-cookie'][0].split(';')[0];
 const copy = code => new Promise(r => execFile(process.execPath, [path.join(ROOT, 'cloudflare/copy.js'), SITE], { env: { ...process.env, SETUP_CODE: code, NODE_TLS_REJECT_UNAUTHORIZED: '0', NODE_NO_WARNINGS: '1' } }, (e, out, err) => r({ ok: !e, text: out + err })));
 before(async () => {
-  fs.writeFileSync(path.join(dir, 'vars'), Object.entries(S).map(([k, v]) => `${k}="${v}"`).join('\n'), { mode: 0o600 });
-  run = spawn(path.join(ROOT, 'node_modules/.bin/wrangler'), ['dev', '--port', PORT, '--local-protocol', 'https', '--persist-to', path.join(dir, 'state'), '--env-file', path.join(dir, 'vars'), '--var', `SITE_URL:${SITE}`, '--show-interactive-dev-session=false'], { cwd: ROOT, detached: true, env: { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true', CI: '1' } });
+  await new Promise(r => post.listen(4495, '127.0.0.1', r));
+  fs.writeFileSync(path.join(dir, 'vars'), Object.entries({ ...S, MAIL_KEY: 'test-key' }).map(([k, v]) => `${k}="${v}"`).join('\n'), { mode: 0o600 });
+  run = spawn(path.join(ROOT, 'node_modules/.bin/wrangler'), ['dev', '--port', PORT, '--local-protocol', 'https', '--persist-to', path.join(dir, 'state'), '--env-file', path.join(dir, 'vars'), '--var', `SITE_URL:${SITE}`, 'MAIL_FROM:JOFA <hello@example.org>', 'MAIL_URL:http://127.0.0.1:4495/', '--show-interactive-dev-session=false'], { cwd: ROOT, detached: true, env: { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true', CI: '1' } });
   for (const s of [run.stdout, run.stderr]) s.on('data', d => { log += d; });
   let up; for (let i = 0; i < 90 && !up; i++) { await new Promise(r => setTimeout(r, 500)); up = await ask('/').then(r => r.status === 200, () => false); } assert.ok(up, log.slice(-3000));
   const { listener } = await import('../lib/app.js'); plain = http.createServer(listener); await new Promise(r => plain.listen(4496, '127.0.0.1', r));
 });
-after(() => { try { process.kill(-run.pid); } catch { /* already stopped */ } plain?.close(); fs.rmSync(dir, { recursive: true, force: true }); });
+after(() => { try { process.kill(-run.pid); } catch { /* already stopped */ } plain?.close(); post.close(); fs.rmSync(dir, { recursive: true, force: true }); });
 
 test('content comes over only with the setup code', async () => {
   assert.match((await copy('WRONG-WRONG-WRONG-WRONG')).text, /Not allowed/); const r = await copy(S.SETUP_CODE); assert.ok(r.ok, r.text + log.slice(-2000)); assert.match(r.text, /teams: 5/);
@@ -56,5 +57,9 @@ test('pictures can be added, and forms arrive locked', async () => {
   const pass = (await ask('/contact')).text.match(/"pass":"([^"]+)"/)[1]; await new Promise(r => setTimeout(r, 3000)); const f = await ask('/api/form/contact', { method: 'POST', headers: { origin: SITE, 'content-type': 'application/json' }, body: JSON.stringify({ pass, website: '', values: { name: 'Chinedu Balogun', email: 'chinedu@example.org', phone: '0800 000 0000', message: 'When does training start?' } }) }); assert.ok(f.status < 300, f.text);
   const l = await api(main, 'list', { of: 'forms' }); assert.equal(l.status, 200); assert.match(l.text, /Chinedu/);
   assert.equal((await ask('/api/form/contact', { method: 'POST', headers: { origin: 'https://evil.example', 'content-type': 'application/json' }, body: '{}' })).status, 403);
+});
+test('emails go out by themselves', async () => {
+  for (let i = 0; i < 40 && !got.length; i++) await new Promise(r => setTimeout(r, 250)); assert.equal(got.length, 1, log.slice(-1500)); assert.deepEqual(got[0].to, ['chinedu@example.org']); assert.equal(got[0].from, 'JOFA <hello@example.org>'); assert.equal(got[0].key, 'Bearer test-key'); assert.match(got[0].text, /^Dear Chinedu,/);
+  await new Promise(r => setTimeout(r, 500)); const l = (await api(main, 'list', { of: 'forms' })).o; assert.equal(l.sending, true); assert.equal(l.rows[0].mails[0].status, 'sent');
 });
 test('nothing went wrong behind the scenes', () => assert.doesNotMatch(log, /Uncaught|TypeError|SQLITE|SqliteError|ERROR/i, log.slice(-3000)));
