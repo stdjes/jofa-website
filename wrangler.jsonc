@@ -1,0 +1,15 @@
+{
+  "name": "jofa-website",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "assets": { "directory": "cloudflare/dist", "binding": "ASSETS", "html_handling": "none" },
+  "durable_objects": { "bindings": [{ "name": "SITE", "class_name": "Site" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Site"] }],
+  // The public address. TRUST_PROXY is safe here: only Cloudflare can reach the site.
+  // Secrets, never written here: DATA_KEY, ADMIN_PATH, PRIVATE_PATH, SETUP_CODE.
+  "vars": { "SITE_URL": "https://johnnyfootballacademy.com", "TRUST_PROXY": "1" }
+}

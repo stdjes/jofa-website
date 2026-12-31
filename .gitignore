@@ -7,3 +7,4 @@ data/
 # Real people and content stay on the owner's computer
 public/people/
 seed/local.json
+cloudflare/dist/

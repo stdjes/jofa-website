@@ -1,17 +1,15 @@
 // First content. The real academy content lives only on the owner's computer (seed/local.json);
 // anyone else gets invented sample content.
-import fs from 'node:fs';
-import path from 'node:path';
-const read = f => { try { return JSON.parse(fs.readFileSync(path.join(import.meta.dirname, f), 'utf8')); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
+import { first } from '#first';
 // Extra pictures for the line-up image; that table arrives after the first content does.
 export function seedFaces(db) {
-  const c = read('local.json') || read('sample.json'), add = db.prepare('INSERT INTO faces(team_id, file) SELECT id, ? FROM teams WHERE slug=?');
+  const c = first(), add = db.prepare('INSERT INTO faces(team_id, file) SELECT id, ? FROM teams WHERE slug=?');
   for (const { team, file } of c.faces || []) add.run(file, team);
 }
 // Puts the right picture on each of the first stories, unless someone has already changed it.
-export function seedPics(db) { for (const { slug, was, image, cutout } of (read('local.json') || read('sample.json')).newsPics || []) db.prepare('UPDATE news SET image=?, cutout=? WHERE slug=? AND image=?').run(image, cutout, slug, was); }
+export function seedPics(db) { for (const { slug, was, image, cutout } of first().newsPics || []) db.prepare('UPDATE news SET image=?, cutout=? WHERE slug=? AND image=?').run(image, cutout, slug, was); }
 export function seed(db) {
-  const c = read('local.json') || read('sample.json');
+  const c = first();
   const put = (table, rows) => rows.map(r => { const k = Object.keys(r); return Number(db.prepare(`INSERT INTO ${table}(${k.join(',')}) VALUES(${k.map(() => '?').join(',')})`).run(...Object.values(r)).lastInsertRowid); });
   put('teams', c.teams.map((t, i) => ({ ...t, sort: i })));
   const team = Object.fromEntries(db.prepare('SELECT id, slug FROM teams').all().map(t => [t.slug, t.id]));

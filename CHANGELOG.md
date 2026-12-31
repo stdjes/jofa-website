@@ -2,6 +2,11 @@
 
 ## Next version
 
+### What's new
+
+- Added a version of the website that runs on Cloudflare, with its own database and picture storage.
+- Added a one-time copy of the website's content to its new home. It leaves out sign-ins, cards, attendance and forms.
+
 ### Improvements
 
 - Added a limit of two days a month for signing in without a card. After that, the person needs their card.
