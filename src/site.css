@@ -195,7 +195,9 @@ table.wk{display:block}.wk thead{display:none}.wk tbody{margin:0;gap:18px}.wk tr
 @media(max-width:800px){.elx.kit{background:linear-gradient(180deg,#2B3A80,#1E2A5E 280px,#1E2A5E 60%,#161F4A)}.elx.kit .tx:before{background:linear-gradient(transparent,#1E2A5E 70%)}}
 /* the seconds tick; on the home page the four boxes sit under the words */
 #training .nx{flex-direction:column;align-items:stretch;gap:14px}#training .nx-c span{flex:1}.nx-c span{overflow:hidden}
-@media(prefers-reduced-motion:no-preference){.nx-c i{animation:tick .28s cubic-bezier(.16,1,.3,1)}}@keyframes tick{from{opacity:.2;translate:0 -9px}}
+/* the countdown rolls: both digits move together, and fade at the edges of their window */
+.nx-c i{position:relative;width:.6em;height:1.24em;line-height:1.24;overflow:hidden;text-align:center;vertical-align:top;-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}.nx-c u{display:block;text-decoration:none}.nx-c .dg-out{position:absolute;inset:0;translate:0 100%}
+@media(prefers-reduced-motion:no-preference){.nx-c .dg-in,.nx-c .dg-out{will-change:translate;animation:roll-in .6s cubic-bezier(.5,0,.15,1) both}.nx-c .dg-out{animation-name:roll-out}}@keyframes roll-in{from{translate:0 -100%}to{translate:0 0}}@keyframes roll-out{from{translate:0 0}to{translate:0 100%}}
 /* the four boxes share whatever width there is, so they never spill out on a narrow phone */
 @media(max-width:1250px){.nx-c{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.nx-c span{min-width:0}}
 #training .nx-c{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#training .nx-c span{min-width:0}
@@ -559,3 +561,26 @@ html:not(.dark) .btn.jn2{background:linear-gradient(180deg,#45413A,#2B2923);colo
 @media(max-width:800px){.lup .lu-bn .lu-co{padding-right:40px}.lup .lu-su ul{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lup .lu-su li{min-width:0;overflow-wrap:anywhere}}
 @media(max-width:800px){.lup .lu-bn{padding:22px 18px}.lup .lu-su,.lup .lu-su ul{width:100%}.lup .lu-su li{font-size:15px;padding-right:8px;gap:6px}.lup .lu-su li img{width:28px;flex:none}}
 .k3-kit:before{-webkit-mask-image:linear-gradient(#000 62%,transparent 80%);mask-image:linear-gradient(#000 62%,transparent 80%)}.k3 b{bottom:calc(6cqw + max(6.4cqw,16px) + 1cqw)}.k3 span{line-height:1.15}
+main{overflow-x:clip} /* a story sliding in never widens the page */
+/* slim screens: smaller type and pictures, so nothing breaks mid-word or runs off the side */
+.c2 .now .big,.lr .big,.fr .lu,.pk span{white-space:nowrap}footer .fcn>a span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:360px){
+footer{padding:28px 20px}footer .fcn>a{font-size:15px;gap:9px}
+.hero{margin-bottom:370px}.c2{padding:20px 18px;height:322px;bottom:-346px}.c2 .pp{left:18px;right:18px}.c2 .now{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 6px;margin:12px 0 10px;font-size:14px}.c2 .now .big{font-size:40px}.c2 .now .lg,.c2 .now .cr{height:52px}.c2 .now small{font-size:12.5px}.c2 .rl{gap:9px;font-size:14px}.c2 .rl small{font-size:12px}.c2 .rl span{justify-self:start;flex:1}
+.tms .t:not(.t-sempres) .lb svg{display:none}
+.lr{gap:10px}.lr>*{height:50px}.lr .big{font-size:42px;margin-left:4px}
+.fr{grid-template-columns:48px minmax(0,1fr) auto}.fr .dd{width:48px;height:58px}.fr .dd b{font-size:23px}.fr h3{font-size:15.5px}.fr .mut{font-size:13.5px}.fr .lu{font-size:13px}
+.ev{display:block}.ev .dd{float:left;margin:0 14px 10px 0}.ev h3{font-size:21px;clear:both;margin:0 0 8px}
+.sr-in{grid-template-columns:78px minmax(0,1fr);gap:12px}.sr-in>img{width:78px;height:86px}.sr h3{font-size:16px;overflow-wrap:anywhere}
+.wk td.on{padding:11px 12px;gap:10px}.wk .on i{flex-basis:34px;font-size:15px}.wk .on span{gap:8px;font-size:15px}.wk .on small{font-size:13px}
+.cts .g{gap:12px;padding:16px 14px}.cts .ic{width:46px;height:46px}.cts b{font-size:15.5px}
+}
+@media(max-width:319px){
+.c1 .vs{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr)}.c1 .vs>div{font-size:15px}
+.c2 .now .big{font-size:34px}.c2 .now .lg,.c2 .now .cr{height:46px}
+footer{padding:26px 16px;gap:22px 16px}footer .fcn>a{font-size:14px}footer .fcn>a svg{width:19px;height:19px}
+.elx h2{font-size:56px}.jn .f{padding-left:12px;padding-right:12px}.pk{padding-left:13px;padding-right:13px;gap:8px;font-size:15.5px}.pk span{font-size:13px}
+.pn{padding:18px 12px}.lb{padding:10px 11px;font-size:13px}.lb h3{font-size:17px}
+.wk .on span{display:block}.wk .on small{display:block;margin-top:2px}
+.duel .mid{font-size:14.5px;padding-left:14px;padding-right:14px}.cts .g{gap:9px;padding:14px 10px}.cts .ic{width:38px;height:38px}.cts b{font-size:12.5px;letter-spacing:-.015em}
+}

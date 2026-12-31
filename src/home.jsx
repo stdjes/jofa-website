@@ -43,8 +43,12 @@ function Today({ next, start }) {
   const gap = dayOf(n.at) - dayOf(now);
   return <a className="c3 gy" href="#training"><div className="ic"><Ico n="ca" /></div><div><b>{n.at <= now ? t('training.now') : gap === 0 ? 'Training today' : gap === 1 ? 'Training tomorrow' : `Next training, ${n.date.split(' ')[0]}`}</b><br />{names(n.titles)}, {n.time}</div></a>;
 }
-// Each digit is keyed by its place and value, so only a digit that changes is drawn again and moves.
-const digits = s => [...s].map((c, i) => <i key={`${s.length - i}:${c}`}>{c}</i>);
+// Only a digit that changes moves: the old one rolls down and out while the new one follows it in, like a scoreboard.
+function Digit({ v }) {
+  const [[now, old], set] = useState([v, null]); if (now !== v) set([v, now]);
+  return <i><u key={'n' + now} className={old === null ? undefined : 'dg-in'}>{now}</u>{old !== null && <u key={'o' + old} className="dg-out">{old}</u>}</i>;
+}
+const digits = s => [...s].map((c, i) => <Digit key={s.length - i} v={c} />);
 export function NextTraining({ next, start }) {
   const now = useNow(start, 1000), n = next.find(x => x.end > now); if (!n) return null;
   const left = Math.max(0, Math.ceil((n.at - now) / 1000)), parts = [[Math.floor(left / 86400), 'day'], [Math.floor(left / 3600) % 24, 'hour'], [Math.floor(left / 60) % 60, 'min'], [left % 60, 'sec']];
