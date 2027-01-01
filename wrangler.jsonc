@@ -9,7 +9,7 @@
   "assets": { "directory": "cloudflare/dist", "binding": "ASSETS", "html_handling": "none" },
   "durable_objects": { "bindings": [{ "name": "SITE", "class_name": "Site" }] },
   // Cloudflare's own AI, for voice reports and summaries. It is on unless an owner turns it off in the admin. Every morning at 6:00 in Nigeria the site writes the summaries that are due,
-  // and every ten minutes it tries again with any voice note still waiting for its words.
+  // and every ten minutes it tries again with any voice note still waiting for its words, and sends the notifications that are due.
   "ai": { "binding": "AI" },
   "triggers": { "crons": ["0 5 * * *", "*/10 * * * *"] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Site"] }],

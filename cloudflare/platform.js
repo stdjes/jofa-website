@@ -33,8 +33,17 @@ export const privatePath = () => { const p = address('PRIVATE_PATH'); if (p === 
 export const firstCode = { read: () => need('SETUP_CODE', v => v.length >= 16).toUpperCase(), done() {} };
 // Only for a private preview on a computer.
 export const previewLink = () => '', previewDoor = () => '';
-// Wakes the email sender after a while, even if the site has gone to sleep: worker.js answers the alarm.
-export const later = ms => { storage.setAlarm(Date.now() + ms).catch(e => console.error('no alarm', e.name)); };
+// Cloudflare gives the site one alarm. Emails and notifications share it: each keeps its own time in the database, and the alarm is set for the sooner one,
+// so neither ever cancels the other. worker.js answers the alarm with "ring".
+const wakes = () => db.prepare("SELECT key, value FROM upkeep WHERE key LIKE 'wake %' ORDER BY value").all(), aim = () => { const w = wakes()[0]; (w ? storage.setAlarm(w.value) : storage.deleteAlarm()).catch(e => console.error('no alarm', e.name)); };
+const setWake = (job, at) => db.prepare('INSERT INTO upkeep VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run(`wake ${job}`, at);
+export const later = (ms, fn, job = 'mail') => { setWake(job, Date.now() + Math.round(ms)); aim(); };
+// One job for each alarm, because every alarm may only make about 50 calls to other sites. If the site stops halfway, the job wakes again after seven minutes.
+export async function ring(jobs) {
+  const l = wakes(), job = l.length ? l[0].value <= Date.now() + 250 && l[0].key.slice(5) : 'mail', hold = Date.now() + 420e3; if (!job || !jobs[job]) return aim();
+  setWake(job, hold); aim(); try { await jobs[job](); } finally { db.prepare('DELETE FROM upkeep WHERE key=? AND value=?').run(`wake ${job}`, hold); aim(); }
+}
+export const CLOCK = true; // the ten-minute clock in wrangler.jsonc wakes the site too
 export const linkNote = { leave() {}, done() {} };
 // As strong as the setting on a computer, in the smaller memory Cloudflare allows.
 export const COST = { N: 2 ** 14, r: 8, p: 5, maxmem: 64 * 2 ** 20 };

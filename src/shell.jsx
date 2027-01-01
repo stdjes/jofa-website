@@ -1,4 +1,5 @@
 // The frame around every page: menu, search, footer and the phone's bottom bar.
+import { Bell, openBell } from './bell.jsx';
 import { socialOf } from '../lib/socials.js';
 import { t } from './words.jsx';
 import { useEffect, useRef, useState } from 'react';
@@ -82,7 +83,7 @@ export function Search({ open, close, showMatch }) {
 const Links = ({ list }) => list.map(([a, h], i) => <a key={i} href={h} rel={h[0] === '/' ? undefined : 'noopener'}>{a}</a>);
 export const Footer = ({ teams }) => { const c = useSite(), [who, host] = c.email.split('@'); return <footer className="w g"><div><Logo className="cl" /></div><div><b>{t('foot.teams')}</b>{teams.map(x => <a key={x.slug} href={`/teams/${x.slug}`}>{x.name}</a>)}</div>
   <div><b>{t('foot.one')}</b><Links list={t('foot.list1')} /></div><div className="gi"><b>{t('foot.two')}</b><Links list={t('foot.list2')} /></div>
-  <div className="fcn"><b>{t('foot.contact')}</b><a href={tel(c.phone)}><Ico n="tel" />{c.phone}</a><a href={'mailto:' + c.email}><Ico n="ml" /><span>{who}@<wbr />{host}</span></a><a href={maps(c.address || 'Okpanam')} rel="noopener"><Ico n="pin" />{c.address || 'Okpanam, Delta State'}</a><span className="so">{(c.socials || []).map(([k, h]) => <a key={h} href={h} rel="noopener" aria-label={`JOFA on ${socialOf(k).name}`}><Brand n={k} /></a>)}</span></div><p className="ft"><span suppressHydrationWarning>© {new Date(Date.now() + 36e5).getUTCFullYear()} {t('foot.own')}</span><a href="/privacy">{t('foot.privacy')}</a><span suppressHydrationWarning>Dev. by Zeuch Interactive Ltd. ({new Date(Date.now() + 36e5).getUTCFullYear()})</span></p></footer>; };
+  <div className="fcn"><b>{t('foot.contact')}</b><a href={tel(c.phone)}><Ico n="tel" />{c.phone}</a><a href={'mailto:' + c.email}><Ico n="ml" /><span>{who}@<wbr />{host}</span></a><a href={maps(c.address || 'Okpanam')} rel="noopener"><Ico n="pin" />{c.address || 'Okpanam, Delta State'}</a><span className="so">{(c.socials || []).map(([k, h]) => <a key={h} href={h} rel="noopener" aria-label={`JOFA on ${socialOf(k).name}`}><Brand n={k} /></a>)}</span></div><p className="ft"><span suppressHydrationWarning>© {new Date(Date.now() + 36e5).getUTCFullYear()} {t('foot.own')}</span><a href="/privacy">{t('foot.privacy')}</a>{c.push && <button type="button" className="ftb" onClick={openBell}><Ico n="bel" />Notifications</button>}<span suppressHydrationWarning>Dev. by Zeuch Interactive Ltd. ({new Date(Date.now() + 36e5).getUTCFullYear()})</span></p></footer>; };
 export const TabBar = ({ at }) => <nav className="tb g" aria-label="Quick links">{[['ho', t('head.tab1'), '/'], ['ba', t('head.tab2'), '/fixtures'], ['', t('head.tab3'), '/join'], ['ca', t('head.tab4'), '/training'], ['nw', t('head.tab5'), '/news']].map(([i, a, h]) => <a key={h} href={h} className={i ? '' : 'j'} aria-current={at === h ? 'page' : undefined}>{i ? <><Ico n={i} />{a}</> : <b>{a}</b>}</a>)}</nav>;
 // The way into a team, just above the footer. Team pages have their own form, and Coaches & staff asks for helpers instead.
 const NoJoin = at => !at || at === '/' || at === '/join' || at === '/meet-the-team' || at.startsWith('/teams/');
@@ -101,6 +102,6 @@ export function Shell({ teams, at, children }) {
     <Header at={at} teams={teams} find={look} menu={menu} setMenu={setMenu} /><PhoneMenu teams={teams} find={look} open={menu} close={() => setMenu(false)} />
     <main id="main">{typeof children === 'function' ? children(show) : children}{!NoJoin(at) && <JoinCard />}</main><Footer teams={teams} /><TabBar at={at} />
     <Search open={find} close={() => setFind(false)} showMatch={id => { setFind(false); setTimeout(() => popup(id), 320); }} />
-    <Dialog open={match} onClose={close} className="s-lu" label={m ? m.title : 'Match'}>{m && <div className="lup" data-back="1"><div className="bx2"><button type="button" className="x" aria-label="Close" onClick={close}><Ico n="x" /></button>{m.score ? <Result m={m} /> : <LineUp m={m} id="pop" />}</div></div>}</Dialog></div></ShareBox>;
+    <Dialog open={match} onClose={close} className="s-lu" label={m ? m.title : 'Match'}>{m && <div className="lup" data-back="1"><div className="bx2"><button type="button" className="x" aria-label="Close" onClick={close}><Ico n="x" /></button>{m.score ? <Result m={m} /> : <LineUp m={m} id="pop" />}</div></div>}</Dialog><Bell /></div></ShareBox>;
 }
 export const Loader = () => <div className="ld" role="status" aria-label="Loading"><div className="g"><Logo className="ldc" alt="" /><div className="bar"><i /></div></div></div>;

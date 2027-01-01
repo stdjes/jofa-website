@@ -1,0 +1,63 @@
+// Notifications for visitors: a small card that offers them once, and the sheet to choose, change or stop them.
+import { useEffect, useRef, useState } from 'react';
+import { Ico } from './icons.jsx';
+import { Dialog, useSite } from './tools.jsx';
+import { able, android, ask, inApp, installed, mine, phone, rest, resting, turnOff, turnOn } from './push.js';
+const TOPICS = [['matches', 'ba', 'Matches', 'New matches, changes and reminders'], ['training', 'ca', 'Training', 'The evening before, and days with no training'], ['news', 'nw', 'News', 'Stories and announcements'], ['events', 'tar', 'Events', 'Trials, JOFA Day and elections']];
+const OPEN = 'jofa-bell', list = l => l.length < 2 ? l[0] || '' : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`;
+// For example: matches and training for Elites, news and events.
+const told = (w, teams) => { const own = w.topics.filter(k => k === 'matches' || k === 'training'), rest = w.topics.filter(k => !own.includes(k)), names = list(teams.filter(x => w.teams.includes(x.slug)).map(x => x.name)); return names && own.length ? list([`${list(own)} for ${names}`, ...rest]).replace(/^(.*) and (\w+)$/, rest.length === 1 ? '$1, and $2' : '$1 and $2') : list(w.topics); };
+export const openBell = () => dispatchEvent(new Event(OPEN));
+// The two steps on an iPhone, drawn simply.
+const Screen = ({ children }) => <svg viewBox="0 0 150 190" aria-hidden="true"><rect className="d-ph" x="9" y="4" width="132" height="200" rx="24" /><path className="d-nc" d="M58 14h34" />{children}</svg>;
+const StepOne = () => <Screen><rect className="d-ln" x="26" y="32" width="98" height="9" rx="4.500" /><rect className="d-ln" x="26" y="48" width="66" height="9" rx="4.500" /><rect className="d-sh" x="17" y="78" width="116" height="104" rx="16" /><rect className="d-hi" x="25" y="122" width="100" height="26" rx="9" /><text x="34" y="138.500">Add to Home Screen</text><rect className="d-pl" x="111" y="130" width="10" height="10" rx="2.500" /><path className="d-ps" d="M116 132.500v5M113.500 135h5" /><rect className="d-ln" x="34" y="160" width="56" height="7" rx="3.500" /><g className="d-up"><circle cx="75" cy="99" r="14" /><path d="M75 104.500V91.500M70.500 95.500L75 91l4.500 4.500M70 98.500h-2v8.500h14v-8.500h-2" /></g></Screen>;
+const StepTwo = () => <Screen>{[[24, 34], [64, 34], [104, 34], [24, 78], [104, 78], [24, 122], [64, 122], [104, 122]].map(([x, y]) => <rect className="d-ap" key={`${x}${y}`} x={x} y={y} width="24" height="24" rx="7" />)}<circle className="d-ring" cx="76" cy="92" r="23" /><image href="/img/icon-192.png" x="61" y="75" width="30" height="30" /><text className="d-nm" x="76" y="128">JOFA</text></Screen>;
+const Steps = () => <><p className="bls">On an iPhone, notifications work once JOFA is on your Home Screen. It takes two steps.</p>{inApp() && <p className="bln">You are inside another app. Open this page in Safari first.</p>}
+  <ol className="bst"><li><StepOne /><div><b>Add JOFA to your Home Screen</b><p>Tap the Share button <span className="shi"><Ico n="up" /></span> in your browser. Scroll down and tap <strong>Add to Home Screen</strong>.</p></div></li><li><StepTwo /><div><b>Open JOFA from there</b><p>Tap the JOFA icon on your Home Screen, then turn on notifications when it offers.</p></div></li></ol><p className="blf">This needs iOS 16.4 or newer.</p></>;
+const Blocked = () => <><p className="bls">This {phone() ? 'phone' : 'browser'} is set to block notifications from JOFA, so we cannot ask again. You can change that:</p>
+  <ol className="bbl">{(phone() && !android() ? ['Open the Settings app on your phone.', 'Tap Notifications, then JOFA.', 'Turn on Allow Notifications.'] : android() ? installed() ? ['Hold your finger on the JOFA icon and tap App info.', 'Tap Notifications.', 'Turn them on, then come back here.'] : ['Tap the small icon beside the website address, at the top.', 'Tap Permissions, then Notifications.', 'Choose Allow, then open this again.'] : ['Click the small icon beside the website address, at the top.', 'Find Notifications and choose Allow.', 'Load the page again.']).map(s => <li key={s}>{s}</li>)}</ol></>;
+
+function Sheet({ close }) {
+  const [is, setIs] = useState('wait'), [key, setKey] = useState(null), [teams, setTeams] = useState([]), [want, setWant] = useState(TOPICS.map(t => t[0])), [only, setOnly] = useState([]), [was, setWas] = useState(null), [busy, setBusy] = useState(''), [say, setSay] = useState(''), head = useRef(null), thing = phone() ? 'phone' : 'computer';
+  const load = async () => {
+    const a = able(); if (a !== 'ok') return setIs(a); setSay('');
+    try { const [k, m] = await Promise.all([ask('key'), mine()]); if (!k.on) return setIs('off'); setKey(k.key); setTeams(k.teams); if (m) { setWas(m); setWant(m.topics); setOnly(m.teams); } setIs('choose'); } catch (e) { setSay(e.message); setIs('failed'); }
+  };
+  useEffect(() => { load(); }, []);
+  useEffect(() => { if (is === 'done' || is === 'stopped' || is === 'blocked') head.current?.focus({ preventScroll: true }); }, [is]);
+  const save = async () => { setBusy('save'); setSay(''); try { const r = await turnOn(key, want, sided ? only : []); if (r === 'on') { rest(); setWas({ topics: want, teams: sided ? only : [] }); setIs('done'); } else if (r === 'blocked') setIs('blocked'); else setSay('Your browser closed the question without an answer. Try once more, and choose Allow.'); } catch (e) { setSay(e.message); } setBusy(''); };
+  const stop = async () => { setBusy('stop'); setSay(''); try { await turnOff(); rest(); setWas(null); setIs('stopped'); } catch (e) { setSay(e.message); } setBusy(''); };
+  const flip = k => setWant(want.includes(k) ? want.filter(x => x !== k) : TOPICS.map(t => t[0]).filter(x => x === k || want.includes(x))), sided = want.includes('matches') || want.includes('training');
+  const pick = s => { const n = only.includes(s) ? only.filter(x => x !== s) : [...only, s]; setOnly(n.length === teams.length ? [] : n); };
+  const title = { iphone: 'Get JOFA updates on your iPhone', blocked: 'Notifications are blocked', no: 'This browser cannot do it', off: 'Notifications are off', done: 'You are all set', stopped: 'Notifications are stopped' }[is] || (was ? 'Your notifications' : `Get JOFA updates on your ${thing}`);
+  return <div className="bel" data-back="1"><div className="bp"><button type="button" className="x" aria-label="Close" onClick={close}><Ico n="x" /></button>
+    <span className={`bli${is === 'done' ? ' ok' : ''}`}><Ico n={is === 'done' ? 'chk' : 'bel'} /></span><h2 ref={head} tabIndex="-1">{title}</h2>
+    {is === 'wait' && <p className="bls" role="status">One moment</p>}
+    {is === 'failed' && <><p className="bls" role="alert">{say}</p><button type="button" className="btn" onClick={() => { setIs('wait'); load(); }}>Try again</button></>}
+    {is === 'iphone' && <Steps />}{is === 'blocked' && <Blocked />}
+    {is === 'no' && <p className="bls">{inApp() ? 'You are inside another app. Open this page in Chrome or Safari, then try again.' : 'Try Chrome, Edge, Firefox or Safari, and keep it up to date. A private window cannot do it either.'}</p>}
+    {is === 'off' && <p className="bls">JOFA is not sending any right now. Please look again another day.</p>}
+    {is === 'choose' && <>
+      <p className="bls">{was ? `They are on for this ${thing}. Change what you hear about, or stop them.` : 'Choose what you want to hear about. You can change it at any time.'}</p>
+      <fieldset className="blt"><legend className="vh">What you hear about</legend>{TOPICS.map(([k, i, n, d]) => <label key={k}><Ico n={i} /><span><b>{n}</b><small>{d}</small></span><input type="checkbox" role="switch" checked={want.includes(k)} onChange={() => flip(k)} /><i aria-hidden="true" /></label>)}</fieldset>
+      {sided && <fieldset className="blc"><legend>Matches and training for</legend><div><button type="button" aria-pressed={!only.length} onClick={() => setOnly([])}>All teams</button>{teams.map(x => <button type="button" key={x.slug} aria-pressed={only.includes(x.slug)} onClick={() => pick(x.slug)}>{x.name}</button>)}</div></fieldset>}
+      <div className="bla"><button type="button" className="btn" disabled={!!busy || !want.length} onClick={save}>{busy === 'save' ? 'One moment' : was ? 'Save' : 'Turn on notifications'}</button>{was && <button type="button" className="btn o" disabled={!!busy} onClick={stop}>{busy === 'stop' ? 'Stopping' : 'Stop them all'}</button>}</div>
+      <p className="bls er" role="alert">{say || (!want.length ? was ? 'Choose at least one, or stop them all.' : 'Choose at least one.' : '')}</p>
+      <p className="blf">None between 9 pm and 7 am GMT+1. We keep only what you choose here, and not your name. <a href="/privacy">Privacy policy</a></p></>}
+    {is === 'done' && <><p className="bls">We will tell you about {told(was, teams)}. To change this, tap Notifications at the bottom of any page.</p><button type="button" className="btn" onClick={close}>Done</button></>}
+    {is === 'stopped' && <><p className="bls">This {thing} will get no more from JOFA. To start again, tap Notifications at the bottom of any page.</p><button type="button" className="btn" onClick={close}>Done</button></>}
+  </div></div>;
+}
+// Shown once someone has had a moment to look around, never on top of a form, a menu or another window.
+const FORMS = /^\/(join|teams|contact|volunteer|partners|privacy|safety)(\/|$)/;
+export function Bell() {
+  const on = useSite().push, [open, setOpen] = useState(false), [n, setN] = useState(0), [card, setCard] = useState(''), [thing, setThing] = useState('phone');
+  useEffect(() => { const f = () => { setCard(c => c && 'bye'); setN(x => x + 1); setOpen(true); }; addEventListener(OPEN, f); return () => removeEventListener(OPEN, f); }, []);
+  useEffect(() => {
+    if (!on || self !== top || resting() || FORMS.test(location.pathname)) return; const a = able(); if (a !== 'iphone' && (a !== 'ok' || Notification.permission !== 'default')) return; setThing(phone() ? 'phone' : 'computer');
+    const t = setInterval(() => { if (document.hidden || document.querySelector('dialog[open], .m-open') || document.activeElement?.matches('input,textarea,select') || document.body.classList.contains('locked')) return; clearInterval(t); setCard('here'); }, 7000); return () => clearInterval(t);
+  }, [on]);
+  const shut = () => { rest(); setCard('bye'); };
+  return <>{card && <section className={`bcd ${card}`} aria-label="Notifications" inert={card === 'bye'} onAnimationEnd={() => card === 'bye' && setCard('')}><span className="bli"><Ico n="bel" /></span><div><b>Get JOFA updates on your {thing}</b><p>Matches, training, news and events. You choose which.</p><button type="button" className="btn s" onClick={openBell}>Choose updates</button></div><button type="button" className="x" aria-label="Close, and do not show this again for a while" onClick={shut}><Ico n="x" /></button></section>}
+    <Dialog open={open} onClose={() => setOpen(false)} className="s-bel" label="Notifications"><Sheet key={n} close={() => setOpen(false)} /></Dialog></>;
+}
