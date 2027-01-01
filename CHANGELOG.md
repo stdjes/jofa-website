@@ -1,5 +1,24 @@
 # Changelog
 
+## Version 2.0.2
+
+Released 1 January 2027
+
+### What's new
+
+**1. Website emails**
+
+- Connected email sending from info@johnnyfootballacademy.com: form replies, invitations and password links.
+
+**2. AI search**
+
+- Added a plain summary of the academy for AI assistants, kept up to date from the website's own content.
+- Added the five teams to the facts search engines read about the academy.
+
+### Improvements
+
+- Forwarded the old website's page list to the new one.
+
 ## Version 2.0.1
 
 Released 1 January 2027

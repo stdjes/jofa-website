@@ -83,5 +83,8 @@ test('search engines get a clear title, description and facts for every page', a
     const ld = t.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1], o = ld && JSON.parse(ld); if (/^\/(news|teams|matches)\/./.test(p)) assert.ok(o['@graph'].some(x => x['@type'] === 'BreadcrumbList' && x.itemListElement.length === 3), p);
     if (!p.startsWith('/news/') && /Okpanam/.test(title + about)) assert.match(title + about, /Asaba[\s\S]*Okpanam/, p);
   }
+  const ai = await ask('/llms.txt'), box = '/' + 'admin'; assert.equal(ai.status, 200); assert.match(ai.headers['content-type'], /text\/plain/); assert.match(ai.text, /^# Johnny Football Academy \(JOFA\)\n\n> [^\n]*Asaba and Okpanam, Delta State, Nigeria/); assert.equal((ai.text.match(/\/teams\//g) || []).length, 5); assert.doesNotMatch(ai.text, /undefined|null|\[object|<\w/); assert.ok(!ai.text.includes(box));
+  for (const [, p] of ai.text.matchAll(/\]\(https?:\/\/[^/)]+([^)]*)\)/g)) assert.equal((await ask(p)).status, 200, p);
+  const org = JSON.parse((await ask('/')).text.match(/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'][0]; assert.equal(org.subOrganization.length, 5); assert.match(org.description, /Asaba/);
   const home = (await ask('/')).text; assert.match(home, /<title>Football Academy in Asaba, Delta State, Nigeria \| JOFA</); assert.match((await ask('/teams/promise')).text, /<title>JOFA Promise: Under 13 Football in Asaba \| JOFA</);
 });
