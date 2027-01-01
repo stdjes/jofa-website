@@ -3,7 +3,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import http from 'node:http';
 import { handleAsNodeRequest } from 'cloudflare:node';
-import { connect } from './platform.js';
+import { connect, ring } from './platform.js';
 import { headers } from '../lib/headers.js';
 
 const PORT = 8080, MAX = 2 * 2 ** 20;
@@ -14,7 +14,8 @@ export class Site extends DurableObject {
     ctx.blockConcurrencyWhile(async () => { const { listener } = await import('../lib/app.js'); if (!server) server = http.createServer(listener).listen(PORT); });
   }
   fetch(request) { return handleAsNodeRequest(PORT, request); }
-  async alarm() { await (await import('../lib/send.js')).deliver(); } // emails waiting to go
+  async alarm() { await import('../lib/app.js'); await ring({ mail: (await import('../lib/send.js')).deliver, push: (await import('../lib/push.js')).tick }); } // emails and notifications waiting to go
+  async remind() { await import('../lib/app.js'); await (await import('../lib/push.js')).tick(); } // matches, training and events that are close
   async listen() { await import('../lib/app.js'); return (await import('../lib/admin/reports.js')).listen(); } // voice notes waiting for their words
   async morning() { await import('../lib/app.js'); return (await import('../lib/admin/reports.js')).morning(); } // writes the summaries that are due
   // Content from the owner's computer. Only before the first owner has signed up, and only with the setup code.
@@ -29,7 +30,9 @@ const protect = (r, env) => {
   return new Response(r.body, { status: r.status, headers: h });
 };
 export default {
-  async scheduled(event, env) { await (event.cron === '*/10 * * * *' ? site(env).listen() : site(env).morning()); },
+  async scheduled(event, env) {
+    if (event.cron !== '*/10 * * * *') return site(env).morning(); const r = await Promise.allSettled([site(env).remind(), site(env).listen()]); for (const x of r) if (x.status === 'rejected') console.error('clock', x.reason?.name);
+  },
   async fetch(request, env) {
     const url = new URL(request.url), main = new URL(env.SITE_URL), read = ['GET', 'HEAD'].includes(request.method);
     try {

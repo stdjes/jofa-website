@@ -2,6 +2,7 @@
  "name": "Johnny Football Academy",
  "short_name": "JOFA",
  "description": "Fixtures, training days, teams and news from Johnny Football Academy.",
+ "id": "/",
  "start_url": "/",
  "scope": "/",
  "display": "standalone",

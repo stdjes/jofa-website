@@ -59,3 +59,8 @@ test('every match has its own page, and the wrong number gets none', async () =>
   const slugs = db.prepare('SELECT id FROM matches').all(); assert.equal(new Set(await Promise.all(slugs.map(async m => (await get('/matches/' + m.id)).headers.location))).size, slugs.length, 'no two matches share an address'); for (const x of ['999999', '0', 'x', '-1', '1%27', '9999999999']) assert.equal((await get('/matches/' + x)).status, 404, x);
   const c = (await get('/matches.ics?match=' + db.prepare('SELECT id FROM matches WHERE jofa IS NULL LIMIT 1').get().id)).text; assert.equal(c.match(/BEGIN:VEVENT/g).length, 1);
 });
+
+test('the pages may start the notification file and no other script from text', async () => {
+  const r = await get('/'), csp = r.headers['content-security-policy']; assert.match(csp, /require-trusted-types-for 'script'; trusted-types jofa-sw(;|$)/); assert.ok(!/unsafe|worker-src/.test(csp)); const f = await get('/push.js'); assert.equal(f.status, 200); assert.match(f.headers['content-type'], /javascript/);
+  const body = fs.readFileSync(new URL('../public/push.js', import.meta.url), 'utf8'); assert.ok(!/addEventListener\('fetch'|caches|importScripts/.test(body), 'it never sits between the phone and the website'); assert.match((await get('/site.webmanifest')).text, /"id": "\/"/);
+});
