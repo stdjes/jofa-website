@@ -2,7 +2,7 @@
 
 ## Version 2.0.1
 
-1 January 2027
+Released 1 January 2027
 
 ### What's new
 
