@@ -1,5 +1,21 @@
 # Changelog
 
+## Version 2.3
+
+Released 1 January 2027
+
+### Website
+
+- Added notifications on phones and computers, even when the website is closed. Visitors choose matches, training, news or events, and which teams.
+- They cover new and changed matches, training days, stories, announcements, events and elections, with reminders the evening before and before kick-off. Nothing is sent between 9 pm and 7 am GMT+1.
+- Notifications can be changed or stopped from the bottom of any page.
+- After turning them on, visitors can add JOFA to their Home Screen. On an iPhone this comes first, with the steps shown, and the icon carries the number of notifications waiting.
+
+### Admin panel
+
+- Added Phone notifications, where owners and admins see how many phones signed up, choose what is sent, and write their own.
+- Matches, events, stories and announcements now have a switch for telling people on their phones.
+
 ## Version 2.2.3
 
 Released 1 January 2027

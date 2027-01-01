@@ -2,18 +2,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { Ico } from './icons.jsx';
 import { Dialog, useSite } from './tools.jsx';
-import { able, android, ask, inApp, installed, mine, phone, rest, resting, turnOff, turnOn } from './push.js';
+import { able, addable, addHome, android, ask, inApp, installed, mine, phone, rest, resting, seen, turnOff, turnOn } from './push.js';
 const TOPICS = [['matches', 'ba', 'Matches', 'New matches, changes and reminders'], ['training', 'ca', 'Training', 'The evening before, and days with no training'], ['news', 'nw', 'News', 'Stories and announcements'], ['events', 'tar', 'Events', 'Trials, JOFA Day and elections']];
 const OPEN = 'jofa-bell', list = l => l.length < 2 ? l[0] || '' : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`;
 // For example: matches and training for Elites, news and events.
 const told = (w, teams) => { const own = w.topics.filter(k => k === 'matches' || k === 'training'), rest = w.topics.filter(k => !own.includes(k)), names = list(teams.filter(x => w.teams.includes(x.slug)).map(x => x.name)); return names && own.length ? list([`${list(own)} for ${names}`, ...rest]).replace(/^(.*) and (\w+)$/, rest.length === 1 ? '$1, and $2' : '$1 and $2') : list(w.topics); };
+// Offered once notifications are on. On an iPhone it is there already, because notifications need it.
+function Home({ thing, close }) {
+  const [how] = useState(addable), [is, setIs] = useState(''), where = thing === 'phone' ? 'your Home Screen' : 'this computer'; if (!how) return <button type="button" className="btn" onClick={close}>Done</button>;
+  const add = async () => { setIs('busy'); try { setIs(await addHome() ? 'yes' : 'no'); } catch { setIs('no'); } };
+  return <><div className="bhm"><img src="/img/icon-192.png" alt="" width="56" height="56" /><div role="status"><b>{is === 'yes' ? 'JOFA is being added' : `Add JOFA to ${where}`}</b><p>{is === 'yes' ? `Look for the icon on ${where} in a moment.` : how === 'menu' ? 'Open your browser menu and tap Add to Home screen.' : 'Open it in one tap, like an app.'}</p></div></div>
+    <div className="bla">{how === 'ask' && (is === '' || is === 'busy') && <button type="button" className="btn" disabled={is === 'busy'} onClick={add}>Add JOFA</button>}<button type="button" className={`btn${how === 'ask' && (is === '' || is === 'busy') ? ' o' : ''}`} onClick={close}>{how === 'ask' && (is === '' || is === 'busy') ? 'Not now' : 'Done'}</button></div></>;
+}
 export const openBell = () => dispatchEvent(new Event(OPEN));
 // The two steps on an iPhone, drawn simply.
 const Screen = ({ children }) => <svg viewBox="0 0 150 190" aria-hidden="true"><rect className="d-ph" x="9" y="4" width="132" height="200" rx="24" /><path className="d-nc" d="M58 14h34" />{children}</svg>;
 const StepOne = () => <Screen><rect className="d-ln" x="26" y="32" width="98" height="9" rx="4.500" /><rect className="d-ln" x="26" y="48" width="66" height="9" rx="4.500" /><rect className="d-sh" x="17" y="78" width="116" height="104" rx="16" /><rect className="d-hi" x="25" y="122" width="100" height="26" rx="9" /><text x="34" y="138.500">Add to Home Screen</text><rect className="d-pl" x="111" y="130" width="10" height="10" rx="2.500" /><path className="d-ps" d="M116 132.500v5M113.500 135h5" /><rect className="d-ln" x="34" y="160" width="56" height="7" rx="3.500" /><g className="d-up"><circle cx="75" cy="99" r="14" /><path d="M75 104.500V91.500M70.500 95.500L75 91l4.500 4.500M70 98.500h-2v8.500h14v-8.500h-2" /></g></Screen>;
 const StepTwo = () => <Screen>{[[24, 34], [64, 34], [104, 34], [24, 78], [104, 78], [24, 122], [64, 122], [104, 122]].map(([x, y]) => <rect className="d-ap" key={`${x}${y}`} x={x} y={y} width="24" height="24" rx="7" />)}<circle className="d-ring" cx="76" cy="92" r="23" /><image href="/img/icon-192.png" x="61" y="75" width="30" height="30" /><text className="d-nm" x="76" y="128">JOFA</text></Screen>;
 const Steps = () => <><p className="bls">On an iPhone, notifications work once JOFA is on your Home Screen. It takes two steps.</p>{inApp() && <p className="bln">You are inside another app. Open this page in Safari first.</p>}
-  <ol className="bst"><li><StepOne /><div><b>Add JOFA to your Home Screen</b><p>Tap the Share button <span className="shi"><Ico n="up" /></span> in your browser. Scroll down and tap <strong>Add to Home Screen</strong>.</p></div></li><li><StepTwo /><div><b>Open JOFA from there</b><p>Tap the JOFA icon on your Home Screen, then turn on notifications when it offers.</p></div></li></ol><p className="blf">This needs iOS 16.4 or newer.</p></>;
+  <ol className="bst"><li><StepOne /><div><b>Add JOFA to your Home Screen</b><p>Tap the Share button <span className="shi"><Ico n="up" /></span>. If you cannot see it, tap the menu beside the website address first. Then tap <strong>Add to Home Screen</strong>, lower down or under View More.</p></div></li><li><StepTwo /><div><b>Open JOFA from there</b><p>Tap the JOFA icon on your Home Screen, then turn on notifications when it offers.</p></div></li></ol><p className="blf">This needs iOS 16.4 or newer.</p></>;
 const Blocked = () => <><p className="bls">This {phone() ? 'phone' : 'browser'} is set to block notifications from JOFA, so we cannot ask again. You can change that:</p>
   <ol className="bbl">{(phone() && !android() ? ['Open the Settings app on your phone.', 'Tap Notifications, then JOFA.', 'Turn on Allow Notifications.'] : android() ? installed() ? ['Hold your finger on the JOFA icon and tap App info.', 'Tap Notifications.', 'Turn them on, then come back here.'] : ['Tap the small icon beside the website address, at the top.', 'Tap Permissions, then Notifications.', 'Choose Allow, then open this again.'] : ['Click the small icon beside the website address, at the top.', 'Find Notifications and choose Allow.', 'Load the page again.']).map(s => <li key={s}>{s}</li>)}</ol></>;
 
@@ -44,7 +51,7 @@ function Sheet({ close }) {
       <div className="bla"><button type="button" className="btn" disabled={!!busy || !want.length} onClick={save}>{busy === 'save' ? 'One moment' : was ? 'Save' : 'Turn on notifications'}</button>{was && <button type="button" className="btn o" disabled={!!busy} onClick={stop}>{busy === 'stop' ? 'Stopping' : 'Stop them all'}</button>}</div>
       <p className="bls er" role="alert">{say || (!want.length ? was ? 'Choose at least one, or stop them all.' : 'Choose at least one.' : '')}</p>
       <p className="blf">None between 9 pm and 7 am GMT+1. We keep only what you choose here, and not your name. <a href="/privacy">Privacy policy</a></p></>}
-    {is === 'done' && <><p className="bls">We will tell you about {told(was, teams)}. To change this, tap Notifications at the bottom of any page.</p><button type="button" className="btn" onClick={close}>Done</button></>}
+    {is === 'done' && <><p className="bls">We will tell you about {told(was, teams)}. To change this, tap Notifications at the bottom of any page.</p><Home thing={thing} close={close} /></>}
     {is === 'stopped' && <><p className="bls">This {thing} will get no more from JOFA. To start again, tap Notifications at the bottom of any page.</p><button type="button" className="btn" onClick={close}>Done</button></>}
   </div></div>;
 }
@@ -52,6 +59,7 @@ function Sheet({ close }) {
 const FORMS = /^\/(join|teams|contact|volunteer|partners|privacy|safety)(\/|$)/;
 export function Bell() {
   const on = useSite().push, [open, setOpen] = useState(false), [n, setN] = useState(0), [card, setCard] = useState(''), [thing, setThing] = useState('phone');
+  useEffect(() => { seen(); document.addEventListener('visibilitychange', seen); return () => document.removeEventListener('visibilitychange', seen); }, []);
   useEffect(() => { const f = () => { setCard(c => c && 'bye'); setN(x => x + 1); setOpen(true); }; addEventListener(OPEN, f); return () => removeEventListener(OPEN, f); }, []);
   useEffect(() => {
     if (!on || self !== top || resting() || FORMS.test(location.pathname)) return; const a = able(); if (a !== 'iphone' && (a !== 'ok' || Notification.permission !== 'default')) return; setThing(phone() ? 'phone' : 'computer');

@@ -109,3 +109,12 @@ test('emails and notifications share the one alarm and never cancel each other',
   CF.later(0, null, 'push'); CF.later(HOUR, null, 'mail'); assert.ok(alarm <= Date.now()); await CF.ring(jobs); assert.deepEqual(ran, ['push']); assert.ok(alarm > now + 4 * MIN && alarm < now + 6 * MIN); CF.later(0, null, 'mail'); assert.ok(alarm <= Date.now()); await CF.ring(jobs); assert.deepEqual(ran, ['push', 'mail']); assert.ok(alarm > now + 4 * MIN && alarm < now + 6 * MIN, 'the other one still wakes');
   await assert.rejects((CF.later(0, null, 'mail'), CF.ring({ ...jobs, mail: async () => { throw new Error('no'); } }))); assert.ok(alarm > now + 4 * MIN && alarm < now + 6 * MIN);
 });
+test('the JOFA icon carries the number of notifications waiting', async () => {
+  const vm = await import('node:vm'), on = {}, up = [], set = []; let badge = true;
+  const self = { location: { origin: 'https://jofa.example' }, addEventListener: (k, f) => { on[k] = f; }, clients: { matchAll: async () => [], openWindow: async u => set.push(u) }, get navigator() { return badge ? { setAppBadge: async n => set.push(n), clearAppBadge: async () => set.push(0) } : {}; },
+    registration: { getNotifications: async () => up, showNotification: async (title, o) => { up.push({ title, data: o.data, close() { up.splice(up.indexOf(this), 1); } }); } } };
+  vm.runInNewContext(fs.readFileSync(new URL('../public/push.js', import.meta.url), 'utf8'), { self, URL }); const fire = async (k, e = {}) => { let p; on[k]({ ...e, waitUntil: x => { p = x; } }); await p; };
+  const push = t => fire('push', { data: { json: () => ({ t, u: '/fixtures' }) } });
+  await push('One'); await push('Two'); assert.deepEqual(set, [1, 2]); await fire('notificationclick', { notification: up[0] }); assert.deepEqual(set, [1, 2, 'https://jofa.example/fixtures', 1]);
+  up[0].close(); await fire('notificationclose'); assert.equal(set.at(-1), 0); badge = false; await push('Three'); assert.equal(up.length, 1, 'a phone without a number on its icons still shows the notification');
+});
