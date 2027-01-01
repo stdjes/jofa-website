@@ -17,18 +17,20 @@ function Home({ thing, close }) {
 // The bell beside the menu bar. It lists what went out in the last 14 days, so nobody has to sign up to read it, and its number is how many are new here.
 const READ = 'jofa-bell-read', readTo = () => { try { return Number(localStorage.getItem(READ) || 0); } catch { return Infinity; } }, NEW = 48 * 36e5;
 const SIGN = { 1: 'ba', 2: 'ca', 4: 'nw', 8: 'tar' }, ago = ms => { const m = Math.max(0, Date.now() - ms) / 6e4; return m < 2 ? 'Just now' : m < 60 ? `${Math.floor(m)} minutes ago` : m < 120 ? '1 hour ago' : m < 1440 ? `${Math.floor(m / 60)} hours ago` : m < 2880 ? 'Yesterday' : `${Math.floor(m / 1440)} days ago`; };
-export function BellButton({ shut }) {
-  const list = useSite().bell || [], box = useRef(null), [open, setOpen] = useState(false), [to, setTo] = useState(Infinity), fresh = x => x.id > to && (to > 0 || Date.now() - x.made < NEW), n = list.filter(fresh).length, [was, setWas] = useState([]), [on, setOn] = useState(false);
+// The bell sits inside the menu bar and its list hangs under the bar, so this gives the two apart: [the button, the list].
+export function useBell(shut) {
+  const list = useSite().bell || [], box = useRef(null), btn = useRef(null), [at, setAt] = useState(0), [open, setOpen] = useState(false), [to, setTo] = useState(Infinity), fresh = x => x.id > to && (to > 0 || Date.now() - x.made < NEW), n = list.filter(fresh).length, [was, setWas] = useState([]), [on, setOn] = useState(false);
   useEffect(() => setTo(readTo()), []);
-  const flip = () => { if (open) return setOpen(false); shut(); setOn('Notification' in window && Notification.permission === 'granted'); setWas(list.filter(fresh).map(x => x.id)); setOpen(true); const top = list[0]?.id; if (top) { setTo(top); try { localStorage.setItem(READ, top); } catch { /* it counts them again next time */ } } };
+  const flip = () => { if (open) return setOpen(false); shut(); const r = btn.current.getBoundingClientRect(); setAt(box.current.getBoundingClientRect().right - r.left - r.width / 2); setOn('Notification' in window && Notification.permission === 'granted'); setWas(list.filter(fresh).map(x => x.id)); setOpen(true); const top = list[0]?.id; if (top) { setTo(top); try { localStorage.setItem(READ, top); } catch { /* it counts them again next time */ } } };
   useEffect(() => {
-    if (!open) return; const y = scrollY, f = e => { if (e.type === 'scroll' ? Math.abs(scrollY - y) > 50 : e.type === 'keydown' ? e.key === 'Escape' : !box.current?.contains(e.target)) { setOpen(false); if (e.type === 'keydown') box.current?.querySelector('button').focus(); } }, l = ['pointerdown', 'keydown', 'scroll'];
+    if (!open) return; const y = scrollY, f = e => { if (e.type === 'scroll' ? Math.abs(scrollY - y) > 50 : e.type === 'keydown' ? e.key === 'Escape' : ![box, btn].some(x => x.current?.contains(e.target))) { setOpen(false); if (e.type === 'keydown') btn.current?.focus(); } }, l = ['pointerdown', 'keydown', 'scroll'];
     l.forEach(k => addEventListener(k, f)); return () => l.forEach(k => removeEventListener(k, f));
   }, [open]);
-  return <div className={`bb${open ? ' on' : ''}`} ref={box}><button type="button" className="bb-b" aria-expanded={open} aria-controls="bb-p" aria-label={n ? `Notifications, ${n} new` : 'Notifications'} onClick={flip}><Ico n="bel" />{n > 0 && <b key={n} aria-hidden="true">{n}</b>}</button><svg className="bb-a" viewBox="0 0 22 12" aria-hidden="true"><path d="M0 12 9.400 1.300a2.200 2.200 0 0 1 3.200 0L22 12" /></svg>
+  useEffect(() => { if (!open) return; const f = () => setOpen(false); addEventListener('resize', f); return () => removeEventListener('resize', f); }, [open]);
+  return [<button type="button" className="bb-b" ref={btn} key="b" aria-expanded={open} aria-controls="bb-p" aria-label={n ? `Notifications, ${n} new` : 'Notifications'} onClick={flip}><Ico n="bel" />{n > 0 && <b key={n} aria-hidden="true">{n}</b>}</button>, <div className={`bb${open ? ' on' : ''}`} ref={box} key="l" style={at ? { '--x': `${at}px` } : undefined}><svg className="bb-a" viewBox="0 0 22 12" aria-hidden="true"><path d="M0 12 9.400 1.300a2.200 2.200 0 0 1 3.200 0L22 12" /></svg>
     <section className="bb-p" id="bb-p" aria-label="Notifications" inert={!open}><h2>Notifications</h2>
       {list.length ? <ul>{list.map(x => <li key={x.id}><a href={x.url} onClick={() => setOpen(false)}><span><Ico n={SIGN[x.topic] || 'bel'} /></span><div><b>{x.title}</b>{x.body && <p>{x.body}</p>}<small>{open ? ago(x.made) : ''}</small></div>{was.includes(x.id) && <i><span className="vh">New</span></i>}</a></li>)}</ul> : <p className="bb-n">Nothing yet. New matches, training, news and events will show here.</p>}
-      <button type="button" className="btn" onClick={() => { setOpen(false); openBell(); }}><Ico n="bel" />{on ? 'Change what you get' : 'Turn on notifications'}</button></section></div>;
+      <button type="button" className="btn" onClick={() => { setOpen(false); openBell(); }}><Ico n="bel" />{on ? 'Change what you get' : 'Turn on notifications'}</button></section></div>];
 }
 export const openBell = () => dispatchEvent(new Event(OPEN));
 // The two steps on an iPhone, drawn simply.

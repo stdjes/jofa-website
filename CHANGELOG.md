@@ -1,5 +1,14 @@
 # Changelog
 
+## Version 2.4.1
+
+Released 2 January 2027
+
+### Website
+
+- Moved the bell inside the menu bar, on the right, without its circle.
+- Day and night are now one icon. A tap switches between them.
+
 ## Version 2.4
 
 Released 1 January 2027
