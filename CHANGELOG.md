@@ -1,5 +1,20 @@
 # Changelog
 
+## Version 2.2
+
+Released 1 January 2027
+
+### Website
+
+- Added a survey that opens by itself for 24 hours after training. Players, staff, parents and observers answer from one link, and no names are taken.
+- An election with a voting day now shows by itself on the Events page and the announcement bar.
+- Event announcements now open that event.
+
+### Admin panel
+
+- Added Surveys, where owners and admins share the link and read the answers by team.
+- Each election now has a switch to show it on the website.
+
 ## Version 2.1.2
 
 Released 1 January 2027
