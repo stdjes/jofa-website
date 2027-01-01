@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 2.3.1
+
+Released 1 January 2027
+
+### Website
+
+- Updates now fade and glide smoothly from one to the next.
+
 ## Version 2.3
 
 Released 1 January 2027
