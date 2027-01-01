@@ -50,15 +50,17 @@ test('two goes at once send nothing twice, and a long queue empties', async () =
 });
 
 test('a new version goes to every active owner once, with the main changes in the email and the changelog and PDF guide attached', async () => {
-  const { announce, versions } = await import('../lib/release.js'), md = '# Changelog\n\n## Version 9.2\n\nNot out yet\n\n## Version 9.1\n\nReleased 5 May 2030\n\n### What\'s new\n\n**1. Teams**\n\n- Added a page.\n\n## Version 9.0.3\n\nReleased 4 May 2030\n\n### Bug fixes\n\n- Fixed a form.\n\n## Version 2.0.2\n\nReleased 1 January 2027\n\n- Old.\n';
+  const { announce, versions } = await import('../lib/release.js'), md = '# Changelog\n\n## Version 9.2\n\nNot out yet\n\n## Version 9.1\n\nReleased 5 May 2030\n\n<!-- Official release: email the owners -->\n\n### What\'s new\n\n**1. Teams**\n\n- Added a page.\n\n## Version 9.0.3\n\nReleased 4 May 2030\n\n### Bug fixes\n\n- Fixed a form.\n\n## Version 2.0.2\n\nReleased 1 January 2027\n\n- Old.\n';
   assert.ok(versions().length > 3); assert.equal(versions()[0].n >= versions()[1].n, true);
   db.exec("INSERT INTO switches(name, value) VALUES('version', 2000002) ON CONFLICT(name) DO UPDATE SET value=2000002");
   const add = (name, login, main, active) => db.prepare("INSERT INTO admins(name, login, main, perms, active, created) VALUES(?,?,?,'[]',?,'2030-01-01')").run(name, login, main, active);
   add('Bola Adeyemi', 'bola@example.org', 2, 1); add('Kemi Obi', 'kemi@example.org', 2, 1); add('Musa Bello', 'musa@example.org', 2, 0); add('Ife Ojo', 'ife@example.org', 1, 1);
   const { guides } = await import('../dist/server/entry-server.js'); assert.match(Buffer.from(guides['2.1'], 'base64').subarray(0, 5).toString(), /^%PDF-/); guides['9.1'] = Buffer.from('%PDF-a guide').toString('base64');
-  assert.equal(announce(md), 2); await send.deliver(); assert.deepEqual(got.map(m => m.to[0]).sort(), ['bola@example.org', 'kemi@example.org']);
+  // Quiet versions wait for the next official release, and its email then lists every one of them.
+  assert.equal(announce(md.replace(/<!--.*?-->/, '')), 0, 'a quiet version sends nothing'); assert.equal(db.prepare("SELECT value v FROM switches WHERE name='version'").get().v, 2000002, 'and is not counted as told'); const later = '# Changelog\n\n## Version 9.1.1\n\nReleased 6 May 2030\n\n- A quiet fix.\n\n' + md.slice(12);
+  assert.equal(announce(later), 2); await send.deliver(); assert.deepEqual(got.map(m => m.to[0]).sort(), ['bola@example.org', 'kemi@example.org']);
   const m = got.find(x => x.to[0] === 'bola@example.org'), file = Buffer.from(m.attachments[1].content, 'base64').toString(); assert.equal(m.subject, 'JOFA website updated to version 9.1'); assert.match(m.text, /^Dear Bola,/); assert.match(m.text, /Version before this: 2\.0\.2/);
-  assert.match(file, /Version 9\.1\nReleased 5 May 2030\n\nWhat's new\n\n1\. Teams\n\n- Added a page\./); assert.match(m.text, /MAIN CHANGES\n\nVersion 9\.1\n- Teams: Added a page\.\n\nVersion 9\.0\.3\n- Fixed a form\./); assert.match(m.text, /attached PDF guide/); for (const t of [m.text, file]) { assert.match(t, /Version 9\.0\.3/); assert.doesNotMatch(t, /9\.2|\*\*|##|Old\./); } assert.equal(m.attachments[1].filename, 'JOFA website 9.1 changelog.txt');
+  assert.match(file, /Version 9\.1\nReleased 5 May 2030\n\nWhat's new\n\n1\. Teams\n\n- Added a page\./); assert.match(m.text, /MAIN CHANGES\n\nVersion 9\.1\n- Teams: Added a page\.\n\nVersion 9\.0\.3\n- Fixed a form\./); assert.match(m.text, /attached PDF guide/); for (const t of [m.text, file]) { assert.match(t, /Version 9\.0\.3/); assert.doesNotMatch(t, /9\.2|9\.1\.1|<!--|\*\*|##|Old\./); } assert.equal(m.attachments[1].filename, 'JOFA website 9.1 changelog.txt');
   assert.equal(m.attachments.length, 2); assert.equal(m.attachments[0].filename, 'JOFA website 9.1 guide.pdf'); assert.equal(Buffer.from(m.attachments[0].content, 'base64').toString(), '%PDF-a guide'); delete guides['9.1'];
-  got.length = 0; assert.equal(announce(md), 0); await send.deliver(); assert.equal(got.length, 0);
+  got.length = 0; assert.equal(announce(later), 0); await send.deliver(); assert.equal(got.length, 0);
 });

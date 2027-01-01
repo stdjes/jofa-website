@@ -1,5 +1,23 @@
 # Changelog
 
+## Version 2.1.2
+
+Released 1 January 2027
+
+### What's new
+
+- After recording, Transcribe shows the words before the report is sent.
+- A submitted report can be viewed and edited straight away.
+- Voice reports now use the names on the website, so a name that sounds the same is spelled right.
+- Several teams can now share one training day, time and field.
+- Social media accounts can now be added from a ready list, each with its own icon.
+- New events now go on the announcement bar by themselves and stay until they are over.
+- Announcements now stay for 7 days, then delete themselves.
+
+### Bug fixes
+
+- The moving bars now show the first time a phone asks to use the microphone.
+
 ## Version 2.1.1
 
 Released 1 January 2027

@@ -6,6 +6,7 @@ const ears = new Set(), tell = () => ears.forEach(f => f()); export const change
 const memory = new Map(); // for a browser that keeps nothing, such as a private window
 const sent = new Map(), gone = new Set(), safe = new Set(); // parts already on the site, recordings taken back, and recordings the site has saved
 export const isSafe = uid => safe.has(uid);
+const ids = new Map(); export const idOf = uid => ids.get(uid); // the site's own number for a report it has saved
 const store = async x => { memory.set(x.uid, x); try { await use('readwrite', s => s.put(x)); x.only = 0; } catch { x.only = 1; /* it stays in memory while the page is open */ } };
 // A recording is held as a draft the moment it ends, and becomes a full report when the person presses Send.
 export async function hold(x) { const parts = await Promise.all(x.parts.map(async b => ({ type: b.type, data: await b.arrayBuffer() }))); await store({ ...x, parts }); }
@@ -22,7 +23,7 @@ async function go(who, uid) {
     const f = x.form, tag = [x.parts.length, x.wrote, f.team, f.kind, f.match_id || 0].join('.');
     try {
       for (let i = sent.get(x.uid) ?? x.sent ?? 0; i < x.parts.length && !gone.has(x.uid); i++) { const r = await call('voice', { part: `${x.uid}.${i}.${tag}` }, new Blob([x.parts[i].data], { type: x.parts[i].type })); if (r.saved) safe.add(x.uid); sent.set(x.uid, i + 1); const now = memory.get(x.uid) || x; if (!gone.has(x.uid)) await store({ ...now, sent: i + 1 }); }
-      x = memory.get(x.uid) || x; if (!gone.has(x.uid)) { await call('reportsave', { ...x.form, uid: x.uid, parts: x.parts.length, wrote: x.wrote, ...(x.draft ? { auto: 1 } : {}) }); if (x.parts.length) safe.add(x.uid); }
+      x = memory.get(x.uid) || x; if (!gone.has(x.uid)) { ids.set(x.uid, (await call('reportsave', { ...x.form, uid: x.uid, parts: x.parts.length, wrote: x.wrote, ...(x.draft ? { auto: 1 } : {}) })).id); if (x.parts.length) safe.add(x.uid); }
       if (gone.has(x.uid)) { if (sent.has(x.uid)) await call('reportdrop', { uid: x.uid }); continue; }
       if (!memory.has(x.uid) || !!memory.get(x.uid).draft === !!x.draft) await letGo(x.uid); n++; // if Send was pressed meanwhile, the full report is still waiting here
     } catch (e) { if (e.need === 'parts') { sent.delete(x.uid); await store({ ...x, sent: 0 }); } if (!uid || uid === x.uid) bad = e; if (!e.lost && e.need !== 'signin' && e.need !== 'parts' && e.status < 500 && e.status !== 429) { if (uid !== x.uid) await store({ ...x, why: e.message }); continue; } break; }

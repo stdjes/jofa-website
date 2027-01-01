@@ -67,10 +67,12 @@ function Fixtures({ d, open }) {
     <div className="fx">{list.map(m => <Fixture key={m.id} m={m} open={open} />)}
       {!list.length && <p className="mut">{t('home.nofix')}</p>}</div><a className="btn o wide" href="/fixtures">{t('home.fixall')}</a></div>;
 }
+// Teams that train at the same time on the same field share one line.
+const together = l => { const out = []; for (const { title, ...s } of l) { const k = JSON.stringify(s), x = out.find(o => o.k === k); if (x) x.titles.push(title); else out.push({ ...s, k, titles: [title] }); } return out; };
 function Training({ week, next, start }) {
   const [i, set] = useState(week.findIndex(d => d.today)), d = week[i];
   return <div className="pn g" id="training"><div className="hd"><h2>{t('home.tr')}</h2></div><NextTraining next={next} start={start} /><div className="days">{week.map((x, k) => <button type="button" key={x.label} className={k === i ? 'on' : ''} aria-pressed={k === i} aria-label={`${x.long} ${x.day}`} onClick={() => set(k)}>{x.label}<b>{x.day}</b></button>)}</div>
-    <div className="day-in" key={i}>{d.sessions.map(s => <div className="ss" key={s.title}><div className="ic"><Ico n={s.title === 'Goalkeepers' ? 'tar' : 'ba'} /></div><div><h3>{s.title}</h3><div className="mut">{s.place}</div></div>{s.off ? <div><b>Cancelled</b><div className="mut">{s.off}</div></div> : <div><b>{s.time}</b><div className="mut">{s.length}</div></div>}</div>)}
+    <div className="day-in" key={i}>{together(d.sessions).map(s => <div className="ss" key={s.titles[0] + s.time}><div className="ic"><Ico n={s.titles[0] === 'Goalkeepers' && s.titles.length === 1 ? 'tar' : 'ba'} /></div><div><h3>{names(s.titles)}</h3><div className="mut">{s.place}</div></div>{s.off ? <div><b>Cancelled</b><div className="mut">{s.off}</div></div> : <div><b>{s.time}</b><div className="mut">{s.length}</div></div>}</div>)}
       {!d.sessions.length && <div className="ss"><div className="ic"><Ico n="ca" /></div><div><h3>{t('home.rest')}</h3><div className="mut">{t('home.restl', { day: d.long })}</div></div></div>}</div>
     <a className="btn o wide" href="/training">{t('home.trall')}</a></div>;
 }
