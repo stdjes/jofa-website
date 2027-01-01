@@ -79,7 +79,7 @@ const Teams = ({ teams }) => <section id="teams" className="slab coal find-t"><P
   <Tiles teams={teams} /></div></section>;
 function Sempres({ m, open }) {
   return <section id="sempres" className="slab kit elx"><Run c="r-sempres" /><div className="cut"><img src="/people/sempres-ball-cut.webp" alt="" loading="lazy" /></div><div className="w"><div className="tx"><h2>{t('home.sem').split(/ (?=\S+$)/).map((x, i, a) => i === a.length - 1 && i ? <em key={i}>{x}</em> : `${x} `)}</h2><p>{t('home.semt')}</p><a className="btn k" href="/teams/sempres">{t('home.semb')}</a></div>
-    {m && <div className="f gw"><div className="cs"><Logo on="dark" /><Versus small /><Crest k={m.crest} /></div><b>{t('home.semn')}</b><div className="big">Sempres v {m.club.replace(/ FC$/, '')}</div><span className="mut">{m.long}, {m.time}</span><button type="button" className="hit" aria-label={`Match details, ${m.title}`} onClick={() => open(m)} /></div>}</div></section>;
+    {m && <div className="f gw"><div className="cs"><Logo on="dark" /><Versus small /><Crest k={m.crest} /></div><b>{t('home.semn')}</b><div className="big">{m.name} v {m.club.replace(/ FC$/, '')}</div><span className="mut">{m.long}, {m.time}</span><button type="button" className="hit" aria-label={`Match details, ${m.title}`} onClick={() => open(m)} /></div>}</div></section>;
 }
 export function NewsBlock({ list }) {
   const [i, go, box] = useTurn(list.length, 7000), n = list[i]; if (!n) return null;

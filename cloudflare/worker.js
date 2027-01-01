@@ -10,11 +10,13 @@ const PORT = 8080, MAX = 2 * 2 ** 20;
 let server; // one per running copy, shared if the site wakes up again in it
 export class Site extends DurableObject {
   constructor(ctx, env) {
-    super(ctx, env); connect(ctx.storage);
+    super(ctx, env); connect(ctx.storage, env.AI);
     ctx.blockConcurrencyWhile(async () => { const { listener } = await import('../lib/app.js'); if (!server) server = http.createServer(listener).listen(PORT); });
   }
   fetch(request) { return handleAsNodeRequest(PORT, request); }
   async alarm() { await (await import('../lib/send.js')).deliver(); } // emails waiting to go
+  async listen() { await import('../lib/app.js'); return (await import('../lib/admin/reports.js')).listen(); } // voice notes waiting for their words
+  async morning() { await import('../lib/app.js'); return (await import('../lib/admin/reports.js')).morning(); } // writes the summaries that are due
   // Content from the owner's computer. Only before the first owner has signed up, and only with the setup code.
   async load(code, part) { return (await import('./load.js')).load(code, part); }
 }
@@ -27,6 +29,7 @@ const protect = (r, env) => {
   return new Response(r.body, { status: r.status, headers: h });
 };
 export default {
+  async scheduled(event, env) { await (event.cron === '*/10 * * * *' ? site(env).listen() : site(env).morning()); },
   async fetch(request, env) {
     const url = new URL(request.url), main = new URL(env.SITE_URL), read = ['GET', 'HEAD'].includes(request.method);
     try {

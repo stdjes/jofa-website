@@ -3,6 +3,7 @@ import '@fontsource-variable/urbanist/wght.css';
 import '@fontsource-variable/hanken-grotesk/wght.css';
 import '../card/card.css';
 import './vote.css';
+import { startNudge } from '../nudge.js';
 import { createRoot } from 'react-dom/client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { beep, read } from '../read-card.js';
@@ -26,9 +27,9 @@ const Stop = ({ title, text, again }) => <main className="pin"><Crest /><h1>{tit
 function Nominate({ d }) {
   const empty = { race: d.races.length === 1 ? d.races[0].id : '', who: '', why: '', name: '', phone: '' }, [v, setV] = useState(empty), [err, setErr] = useState({}), [say, setSay] = useState(''), [busy, setBusy] = useState(false), [done, setDone] = useState(''), [bot, setBot] = useState(''), pass = useRef(d.pass), form = useRef(null);
   const put = (k, x) => { setV(o => ({ ...o, [k]: x })); if (err[k]) setErr(({ [k]: _, ...o }) => o); };
-  const send = async e => { e.preventDefault(); if (busy) return; const miss = { ...(v.race ? {} : { race: 'Choose what they should stand for.' }), ...(v.who.trim().length > 1 ? {} : { who: 'Add their name.' }), ...(v.name.trim().length > 1 ? {} : { name: 'Add your name.' }) }; if (Object.keys(miss).length) { setErr(miss); setSay('Some answers need another look.'); return requestAnimationFrame(() => form.current?.querySelector('[aria-invalid=true]')?.focus()); } setBusy(true); setSay(''); try {
+  const send = async e => { e.preventDefault(); if (busy) return; const miss = { ...(v.race ? {} : { race: 'Choose what they should stand for.' }), ...(v.who.trim().length > 1 ? {} : { who: 'Add their name.' }), ...(v.name.trim().length > 1 ? {} : { name: 'Add your name.' }) }; if (Object.keys(miss).length) { setErr(miss); setSay('Some answers need another look.'); return } setBusy(true); setSay(''); try {
     for (let i = 0; i < 3; i++) try { const r = await call('nominate', { ...v, race: +v.race, website: bot, pass: pass.current }); pass.current = r.pass || ''; setDone(v.who.trim()); setV({ ...empty, name: v.name, phone: v.phone }); scrollTo(0, 0); break; } catch (x) { if (x.status !== 409 || !x.pass || i === 2) throw x; pass.current = x.pass; await new Promise(ok => setTimeout(ok, 2800)); }
-  } catch (x) { setErr(x.errors || {}); setSay(x.message); requestAnimationFrame(() => form.current?.querySelector('[aria-invalid=true]')?.focus()); } setBusy(false); };
+  } catch (x) { setErr(x.errors || {}); setSay(x.message); } setBusy(false); };
   const p = k => ({ id: 'n-' + k, className: 'in', value: v[k], onChange: e => put(k, e.target.value), 'aria-invalid': !!err[k] || undefined, 'aria-describedby': err[k] ? `n-${k}-e` : undefined }), Er = ({ k }) => err[k] ? <span className="er" id={`n-${k}-e`}>{err[k]}</span> : null;
   if (done) return <section className="card thx" role="status"><i><Ico n="ok" /></i><h2>Thank you</h2><p>JOFA has your nomination for {done}. An owner or admin decides who stands.</p><button type="button" className="btn q" onClick={() => setDone('')}>Put another name forward</button></section>;
   return <form className="card nom" ref={form} noValidate onSubmit={send}><h2>Put a name forward</h2><p className="sum">JOFA reads every nomination and decides who stands.{d.until && ` Send yours by ${day(d.until)}.`}</p>
@@ -87,4 +88,5 @@ function Booth() {
   return <main><Bar /><h1 className="hey">{d.title}<small>Hold your JOFA card in front of the camera to vote.</small></h1><Camera got={got} say={say} /><p className="cnt"><b>{d.voted}</b> of {d.able} have voted</p><p className="small">Your vote is secret. JOFA can see who has voted, never what anyone chose.</p></main>;
 }
 function App() { const [h, set] = useState(hash); useEffect(() => { const f = () => set(hash()); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []); return h[0] === 'v' ? <Booth key={h} /> : h[0] === 'e' ? <Info key={h} /> : <Stop title="Open the full link" text="This page opens with the private link JOFA sends." />; }
+startNudge({ fields: true });
 createRoot(document.getElementById('root')).render(<App />);

@@ -8,6 +8,10 @@
   "observability": { "enabled": true },
   "assets": { "directory": "cloudflare/dist", "binding": "ASSETS", "html_handling": "none" },
   "durable_objects": { "bindings": [{ "name": "SITE", "class_name": "Site" }] },
+  // Cloudflare's own AI, for voice reports and summaries. It is on unless an owner turns it off in the admin. Every morning at 6:00 in Nigeria the site writes the summaries that are due,
+  // and every ten minutes it tries again with any voice note still waiting for its words.
+  "ai": { "binding": "AI" },
+  "triggers": { "crons": ["0 5 * * *", "*/10 * * * *"] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Site"] }],
   // The public address. TRUST_PROXY is safe here: only Cloudflare can reach the site.
   // Secrets, never written here: DATA_KEY, ADMIN_PATH, PRIVATE_PATH, SETUP_CODE, and MAIL_KEY for sending emails.

@@ -1,5 +1,45 @@
 # Changelog
 
+## Version 2.1
+
+Released 1 January 2027
+
+### What's new
+
+**1. Player cards**
+
+- Added a card for every player, opened by tapping them in a team or a line-up, in three looks.
+
+**2. Teams**
+
+- Added editing of each team's name, ages and description in the admin.
+
+**3. Session reports**
+
+- Added reports after training and matches: typed, recorded on the site or uploaded as a voice note.
+- Added a private reports page outside the dashboard, with the same sign-in as the scanning page.
+
+**4. AI summaries**
+
+- Added written summaries for each team by week, month, quarter and year, from reports, attendance and results.
+- Voice notes are turned into words automatically. An owner can turn AI off at any time.
+
+**5. Links card**
+
+- Added a printable A4 card with QR codes for the scanning page, reports page, dashboard and website.
+
+**6. Update emails**
+
+- Owners now get an email with the changelog and a short guide when a new version goes live.
+
+### Improvements
+
+- Split attendance into two pages: Attendance for sign-ins and QR cards, Register for players' statistics.
+- Error messages now show beside the button that was pressed, across the website and the admin.
+- Email addresses and phone numbers are checked as they are filled in, with an example of what is expected.
+- Admin pages now warn before unsaved changes are lost.
+- Other small fixes and improvements.
+
 ## Version 2.0.2
 
 Released 1 January 2027

@@ -2,20 +2,20 @@
 import { useEffect, useState } from 'react';
 import { css } from '../tools.jsx';
 import { call, useApp, Ico, Btn, Top, Wait, day, clock } from './kit.jsx';
-const FORM = { contact: 'Contact', partner: 'Partner', volunteer: 'Volunteer' }, formOf = k => FORM[k] || k[0].toUpperCase() + k.slice(1), HOW = { won: ['W', 'Won'], drawn: ['D', 'Drew'], lost: ['L', 'Lost'] };
-const month = (k, long) => new Intl.DateTimeFormat('en-GB', { month: long ? 'long' : 'short', year: long ? 'numeric' : undefined, timeZone: 'UTC' }).format(new Date(k + '-15T12:00:00Z')), some = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-const Empty = ({ children }) => <p className="mut st-0">{children}</p>;
-const Card = ({ title, sub, wide, children }) => <section className={`pn st-c${wide ? ' wide' : ''}`}><h2>{title}</h2>{sub && <p className="mut">{sub}</p>}{children}</section>;
+const FORM = { contact: 'Contact', partner: 'Partner', volunteer: 'Volunteer' }, formOf = (k, teams) => FORM[k] || teams.find(t => t[0] === k)?.[1] || k, HOW = { won: ['W', 'Won'], drawn: ['D', 'Drew'], lost: ['L', 'Lost'] };
+export const month = (k, long) => new Intl.DateTimeFormat('en-GB', { month: long ? 'long' : 'short', year: long ? 'numeric' : undefined, timeZone: 'UTC' }).format(new Date(k + '-15T12:00:00Z')), some = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+export const Empty = ({ children }) => <p className="mut st-0">{children}</p>;
+export const Card = ({ title, sub, wide, children }) => <section className={`pn st-c${wide ? ' wide' : ''}`}><h2>{title}</h2>{sub && <p className="mut">{sub}</p>}{children}</section>;
 // The same numbers as words, for anyone who would rather read than look at a chart.
-const Numbers = ({ head, rows }) => <details className="st-t"><summary>See the numbers</summary><table><thead><tr>{head.map(h => <th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => j ? <td key={j}>{c}</td> : <th key={j} scope="row">{c}</th>)}</tr>)}</tbody></table></details>;
-const Bars = ({ rows, to }) => { const top = Math.max(1, ...rows.map(r => r.n)); return <ul className="st-b">{rows.map(r => <li key={r.id || r.name}><span>{to && r.id ? <a href={`#${to}/${r.id}`}>{r.name}</a> : r.name}</span><i><b ref={css({ '--w': r.n / top })} /></i><strong>{r.n}</strong></li>)}</ul>; };
-function Ring({ part, children }) {
+export const Numbers = ({ head, rows }) => <details className="st-t"><summary>See the numbers</summary><table><thead><tr>{head.map(h => <th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => j ? <td key={j}>{c}</td> : <th key={j} scope="row">{c}</th>)}</tr>)}</tbody></table></details>;
+export const Bars = ({ rows, to, of, unit = '' }) => { const top = of || Math.max(1, ...rows.map(r => r.n)); return <ul className="st-b">{rows.map(r => <li key={r.id || r.name}><span>{to && r.id ? <a href={`#${to}/${r.id}`}>{r.name}</a> : r.name}</span><i><b ref={css({ '--w': r.n / top })} /></i><strong>{r.n}{unit}</strong></li>)}</ul>; };
+export function Ring({ part, children }) {
   const r = 52, c = 2 * Math.PI * r;
   return <div className="st-r"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r={r} /><circle className="on" cx="60" cy="60" r={r} pathLength={c} strokeDasharray={`${c * part} ${c}`} strokeOpacity={part ? 1 : 0} /></svg><div>{children}</div></div>;
 }
 // Columns that say what they are when touched, pointed at or reached with the Tab key.
 const sum = x => x.parts.reduce((a, p) => a + p[1], 0);
-const Columns = ({ list, label }) => { const top = Math.max(1, ...list.map(sum)); return <div className="st-g" role="group" aria-label={label}>{list.map((x, i) => <button type="button" key={x.k} className={i >= list.length / 2 ? 'rt' : ''} aria-label={x.say}><span className="st-s">{sum(x) === top && list.findIndex(y => sum(y) === top) === i && <small>{top}</small>}{x.parts.filter(p => p[1]).map(p => <i key={p[0]} className={p[0]} ref={css({ '--h': p[1] / top })} />)}</span><em>{x.name}</em><span className="st-p" aria-hidden="true">{x.say}</span></button>)}</div>; };
+export const Columns = ({ list, label }) => { const top = Math.max(1, ...list.map(sum)); return <div className="st-g" role="group" aria-label={label}>{list.map((x, i) => <button type="button" key={x.k} className={i >= list.length / 2 ? 'rt' : ''} aria-label={x.say}><span className="st-s">{sum(x) === top && list.findIndex(y => sum(y) === top) === i && <small>{top}</small>}{x.parts.filter(p => p[1]).map(p => <i key={p[0]} className={p[0]} ref={css({ '--h': p[1] / top })} />)}</span><em>{x.name}</em><span className="st-p" aria-hidden="true">{x.say}</span></button>)}</div>; };
 
 export function Stats() {
   const app = useApp(), [team, setTeam] = useState(''), [year, setYear] = useState(''), [d, set] = useState(null), [busy, setBusy] = useState(true);
@@ -36,7 +36,7 @@ export function Stats() {
         <Card title="Top scorers" sub="From the scorers named on each result">{d.scorers.length ? <Bars rows={d.scorers} to="players" /> : <Empty>Name the scorers when you add a score and they show here.</Empty>}</Card>
         <Card wide title="Players at training" sub={d.days.length ? `${some(d.sessions, 'training day')} marked. ${d.average} came on average.` : ''}>{d.days.length ? <><Columns label="Players at training" list={d.days.map(x => ({ k: x.day, name: `${+x.day.slice(8)} ${month(x.day.slice(0, 7))}`, say: `${day(x.day)}: ${some(x.n, 'player')}`, parts: [['one', x.n]] }))} /><Numbers head={['Day', 'Players']} rows={d.days.map(x => [day(x.day), x.n])} /></> : <Empty>The numbers show here once players sign in at training.</Empty>}</Card>
         <Card title="Most starts" sub="From published line-ups in matches already played">{d.apps.length ? <Bars rows={d.apps} to="players" /> : <Empty>Publish line-ups and the players who start most show here.</Empty>}</Card>
-        <Card title="Forms received" sub={d.formsAll ? d.fresh ? `${d.fresh} not read yet` : 'All of them have been read' : ''}>{d.forms.length ? <Bars rows={d.forms.map(f => ({ name: formOf(f.kind), n: f.n }))} /> : <Empty>Forms sent through the website are counted here.</Empty>}</Card>
+        <Card title="Forms received" sub={d.formsAll ? d.fresh ? `${d.fresh} not read yet` : 'All of them have been read' : ''}>{d.forms.length ? <Bars rows={d.forms.map(f => ({ name: formOf(f.kind, d.teams), n: f.n }))} /> : <Empty>Forms sent through the website are counted here.</Empty>}</Card>
         <Card wide={!d.site} title="Player details to finish" sub="Line-ups and profiles look best with these filled in">{todo.length ? <ul className="st-d">{todo.map(([k, t]) => <li key={k}><b>{d.todo[k]}</b><span>{t}</span></li>)}</ul> : <Empty>{d.players ? 'Every player is complete.' : 'No players yet.'}</Empty>}{todo.length > 0 && <Btn to="players">Open players</Btn>}</Card>
         {d.site && <Card title="On the website now"><ul className="st-o">{[['stories', 'News stories'], ['photos', 'Photos'], ['videos', 'Videos'], ['events', 'Upcoming events'], ['coaches', 'Coaches and staff']].map(([k, n]) => <li key={k}><b>{d.site[k]}</b><span>{n}</span></li>)}</ul></Card>}
       </div>

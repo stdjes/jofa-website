@@ -20,7 +20,7 @@ const copy = code => new Promise(r => execFile(process.execPath, [path.join(ROOT
 before(async () => {
   await new Promise(r => post.listen(4495, '127.0.0.1', r));
   fs.writeFileSync(path.join(dir, 'vars'), Object.entries({ ...S, MAIL_KEY: 'test-key' }).map(([k, v]) => `${k}="${v}"`).join('\n'), { mode: 0o600 });
-  run = spawn(path.join(ROOT, 'node_modules/.bin/wrangler'), ['dev', '--port', PORT, '--local-protocol', 'https', '--persist-to', path.join(dir, 'state'), '--env-file', path.join(dir, 'vars'), '--var', `SITE_URL:${SITE}`, 'MAIL_FROM:JOFA <hello@example.org>', 'MAIL_URL:http://127.0.0.1:4495/', '--show-interactive-dev-session=false'], { cwd: ROOT, detached: true, env: { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true', CI: '1' } });
+  run = spawn(path.join(ROOT, 'node_modules/.bin/wrangler'), ['dev', '--local', '--port', PORT, '--local-protocol', 'https', '--persist-to', path.join(dir, 'state'), '--env-file', path.join(dir, 'vars'), '--var', `SITE_URL:${SITE}`, 'MAIL_FROM:JOFA <hello@example.org>', 'MAIL_URL:http://127.0.0.1:4495/', '--show-interactive-dev-session=false'], { cwd: ROOT, detached: true, env: { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true', CI: '1' } });
   for (const s of [run.stdout, run.stderr]) s.on('data', d => { log += d; });
   let up; for (let i = 0; i < 90 && !up; i++) { await new Promise(r => setTimeout(r, 500)); up = await ask('/').then(r => r.status === 200, () => false); } assert.ok(up, log.slice(-3000));
   const { listener } = await import('../lib/app.js'); plain = http.createServer(listener); await new Promise(r => plain.listen(4496, '127.0.0.1', r));

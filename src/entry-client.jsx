@@ -9,6 +9,7 @@ import { startMotion } from './motion.js';
 import { startSweep } from './sweep.js';
 import { startLively } from './lively.js';
 import { calm } from './tools.jsx';
+import { startNudge } from './nudge.js';
 const view = JSON.parse(document.getElementById('view').textContent), root = document.getElementById('root'), t0 = performance.now();
 let begun = false;
 // The loading screen leaves once the letters and the main picture are ready, or after three seconds.
@@ -19,5 +20,6 @@ async function begin() {
   if (!calm()) await new Promise(r => setTimeout(r, Math.max(0, 650 - (performance.now() - t0))));
   document.documentElement.classList.add('ready'); startMotion(root); startSweep(root); startLively();
 }
+startNudge();
 const Start = () => { useEffect(() => { begin(); }, []); return <App view={view} />; };
 hydrateRoot(root, <Start />);

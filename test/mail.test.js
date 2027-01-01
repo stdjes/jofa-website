@@ -48,3 +48,17 @@ test('two goes at once send nothing twice, and a long queue empties', async () =
   for (let i = 0; i < 25; i++) contact(); answer = async () => { await new Promise(r => setTimeout(r, 5)); return [200]; }; await Promise.all([send.deliver(), send.deliver()]); for (let i = 0; i < 60 && states().some(s => s !== 'received sent'); i++) await new Promise(r => setTimeout(r, 50));
   assert.equal(got.length, 25); assert.equal(new Set(got.map(m => m.once)).size, 25);
 });
+
+test('a new version goes to every active owner once, with the changelog in the email and attached', async () => {
+  const { announce, guides, versions } = await import('../lib/release.js'), md = '# Changelog\n\n## Version 9.2\n\nNot out yet\n\n## Version 9.1\n\nReleased 5 May 2030\n\n### What\'s new\n\n**1. Teams**\n\n- Added a page.\n\n## Version 9.0.3\n\nReleased 4 May 2030\n\n### Bug fixes\n\n- Fixed a form.\n\n## Version 2.0.2\n\nReleased 1 January 2027\n\n- Old.\n';
+  assert.ok(versions().length > 3); assert.equal(versions()[0].n >= versions()[1].n, true);
+  db.exec("INSERT INTO switches(name, value) VALUES('version', 2000002) ON CONFLICT(name) DO UPDATE SET value=2000002");
+  const add = (name, login, main, active) => db.prepare("INSERT INTO admins(name, login, main, perms, active, created) VALUES(?,?,?,'[]',?,'2030-01-01')").run(name, login, main, active);
+  add('Bola Adeyemi', 'bola@example.org', 2, 1); add('Kemi Obi', 'kemi@example.org', 2, 1); add('Musa Bello', 'musa@example.org', 2, 0); add('Ife Ojo', 'ife@example.org', 1, 1);
+  const how = guides('# G\n\n## Version 9.1\n\n**1. Teams**\n\n1. Open Teams.\n\n## Version 8.0\n\n1. Too old.\n'); assert.ok(guides().size > 0);
+  assert.equal(announce(md, Date.now(), how), 2); await send.deliver(); assert.deepEqual(got.map(m => m.to[0]).sort(), ['bola@example.org', 'kemi@example.org']);
+  const m = got.find(x => x.to[0] === 'bola@example.org'), file = Buffer.from(m.attachments[0].content, 'base64').toString(); assert.equal(m.subject, 'JOFA website updated to version 9.1'); assert.match(m.text, /^Dear Bola,/); assert.match(m.text, /Version before this: 2\.0\.2/);
+  for (const t of [m.text, file]) { assert.match(t, /Version 9\.1\nReleased 5 May 2030\n\nWhat's new\n\n1\. Teams\n\n- Added a page\./); assert.match(t, /Version 9\.0\.3/); assert.doesNotMatch(t, /9\.2|\*\*|##|Old\./); } assert.equal(m.attachments[0].filename, 'JOFA website 9.1 changelog.txt');
+  const g = Buffer.from(m.attachments[1].content, 'base64').toString(); assert.equal(m.attachments[1].filename, 'JOFA website 9.1 guide.txt'); for (const t of [m.text, g]) { assert.match(t, /1\. Teams\n\n1\. Open Teams\./); assert.doesNotMatch(t, /Too old/); }
+  got.length = 0; assert.equal(announce(md), 0); await send.deliver(); assert.equal(got.length, 0);
+});

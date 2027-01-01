@@ -2,6 +2,8 @@
 // a Durable Object, and the design files are served by Cloudflare itself.
 import built from '../dist/client/.vite/manifest.json';
 
+let model; // Cloudflare's own AI, if the site was given one
+export const ai = { get ready() { return !!model; }, run: (name, input) => model.run(name, input) };
 let storage; // the live database, handed over each time the site wakes up
 const plain = v => v instanceof ArrayBuffer ? Buffer.from(v) : v;
 const bind = v => ArrayBuffer.isView(v) ? v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength) : v;
@@ -13,8 +15,8 @@ export const db = {
     run(...a) { rows(sql, a); const r = rows('SELECT last_insert_rowid() id, changes() n', [])[0]; return { lastInsertRowid: r.id, changes: r.n }; },
   }),
 };
-export function connect(s) {
-  storage = s;
+export function connect(s, m) {
+  storage = s; model = m;
   db.exec(`CREATE TABLE IF NOT EXISTS upkeep(key TEXT PRIMARY KEY, value INTEGER NOT NULL) STRICT;
   CREATE TABLE IF NOT EXISTS pictures(name TEXT PRIMARY KEY, body BLOB NOT NULL) STRICT;`);
 }

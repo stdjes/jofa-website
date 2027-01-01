@@ -17,13 +17,13 @@ export const HERE = location.pathname.replace(/\/+$/, '');
 let key = ''; export const setKey = k => { key = k || ''; };
 // Resolves with the answer, or throws an Error that carries the server's plain sentence.
 export async function call(act, body = {}, raw) {
-  let r, o; try { r = await fetch(`${HERE}/do/${act}`, { method: 'POST', headers: { 'Content-Type': raw ? raw.type : 'application/json', 'X-Jofa': key }, body: raw || JSON.stringify(body) }); } catch { throw new Error('No connection. Check your internet and try again.'); }
-  try { o = await r.json(); } catch { throw new Error('Something went wrong. Try again.'); } if (!r.ok) throw Object.assign(new Error(o.error), o); return o;
+  let r, o; try { r = await fetch(`${HERE}/do/${act}`, { method: 'POST', headers: { 'Content-Type': raw ? raw.type : 'application/json', 'X-Jofa': key, ...(raw && body.part ? { 'X-Part': body.part } : {}) }, body: raw || JSON.stringify(body) }); } catch { throw Object.assign(new Error('No connection. Check your internet and try again.'), { lost: 1 }); }
+  try { o = await r.json(); } catch { throw new Error('Something went wrong. Try again.'); } if (!r.ok) throw Object.assign(new Error(o.error), o, { status: r.status }); return o;
 }
 export const go = to => { location.hash = to; };
 export const Btn = ({ to, y, g, r, icon, children, ...p }) => { const c = `btn${y ? ' y' : ''}${g ? ' g' : ''}${r ? ' rd' : ''}${icon === 'back' ? ' bk' : ''}`; return to !== undefined ? <a className={c} href={'#' + to}>{icon && <Ico n={icon} />}{children}</a> : <button type="button" className={c} {...p}>{icon && <Ico n={icon} />}{children}</button>; };
 // Where you are, from Home down to this page. Every step but the last opens that page.
-const PARTS = { 'register/people': 'Players\' attendance', 'matches/clubs': 'Clubs and badges', 'photos/videos': 'Videos', 'forms/replies': 'Automatic replies', 'info/partners': 'Partners', 'info/questions': 'Common questions', 'settings/people': 'Admins', 'register/cards': 'QR cards' };
+const PARTS = { 'register/people': 'Full statistics', 'register/person': 'Full statistics', 'matches/clubs': 'Clubs and badges', 'photos/videos': 'Videos', 'forms/replies': 'Automatic replies', 'info/partners': 'Partners', 'info/questions': 'Common questions', 'settings/people': 'Admins', 'attendance/cards': 'QR cards', 'register/best': 'Best attendance', 'reports/summaries': 'Summaries' };
 function Trail({ title }) {
   const app = useApp(), [a, b] = location.hash.slice(1).split('/'), place = app?.places.find(p => p.to === a); if (!a || a === 'home' || (!place && a !== 'find')) return null;
   const list = [['home', 'Home'], ...(place ? [[a, place.name]] : []), ...(PARTS[`${a}/${b}`] ? [[`${a}/${b}`, PARTS[`${a}/${b}`]]] : [])]; if (list.at(-1)[1] !== title) list.push(['', title]);
@@ -39,6 +39,16 @@ export function useList(of, extra) { const app = useApp(), [d, set] = useState(n
 export const Wait = ({ d }) => <p className="mut wait" role="status">{d?.error || 'Loading'}</p>;
 export const Tabs = ({ list, at, pick, label }) => <div className="ch" role="group" aria-label={label}>{list.map(([k, n]) => <button type="button" key={k} className={k === at ? 'on' : ''} aria-pressed={k === at} onClick={() => pick(k)}>{n}</button>)}</div>;
 export const Switch = ({ on, set, children, id }) => <label className="sw" htmlFor={id}><input id={id} type="checkbox" role="switch" checked={!!on} onChange={e => set(e.target.checked)} /><i /><span>{children}</span></label>;
+// Knows whether anything on the page is unsaved, and asks before it is lost.
+export function useGuard() {
+  const [ask, setAsk] = useState(null), dirty = useRef(false), marks = useRef(new Set()), lost = () => dirty.current || marks.current.size > 0;
+  useEffect(() => { const b = e => { if (lost()) e.preventDefault(); }; addEventListener('beforeunload', b); return () => removeEventListener('beforeunload', b); }, []);
+  return { lost, setAsk, dirty: x => { dirty.current = x; }, mark: (k, on) => { marks.current[on ? 'add' : 'delete'](k); }, leave: (then, on = lost()) => on ? setAsk(() => then) : then(),
+    pop: ask && <Pop title="Leave without saving?" onClose={() => setAsk(null)}><p>Your changes have not been saved or published. If you leave now, they will be lost.</p><div className="pa"><Btn y onClick={() => setAsk(null)}>Stay here</Btn><Btn r onClick={() => { const to = ask; setAsk(null); if (typeof to === 'function') return to(); dirty.current = false; marks.current.clear(); location.hash = to; }}>Discard changes</Btn></div></Pop> };
+}
+// Warns before unsaved changes are lost, however the person leaves: a link, the phone's back button, closing a pop-up, signing out or closing the tab.
+// Give it what the person can change. It answers a way to close that asks first, and a way to say everything is saved.
+export function useUnsaved(now, close) { const app = useApp(), k = JSON.stringify(now), first = useRef(k), me = useRef({}), on = k !== first.current; useEffect(() => { app.mark(me.current, on); return () => app.mark(me.current, false); }, [on]); return [() => app.leave(close, on), () => app.mark(me.current, false)]; }
 export function Pop({ title, onClose, children, wide }) { const d = useRef(null); useEffect(() => { const keys = document.activeElement?.matches(':focus-visible'), el = d.current; el.showModal(); if (!keys && !document.activeElement?.matches('input,textarea,select')) el.focus({ preventScroll: true }); }, []); return <dialog ref={d} tabIndex="-1" className={`pop${wide ? ' wd' : ''}`} aria-label={title} onCancel={e => { e.preventDefault(); onClose?.(); }}><h2>{title}</h2>{children}</dialog>; }
 
 // Pictures are made smaller on the device before they are sent. The server checks them again.
@@ -116,7 +126,7 @@ export function Editor({ title, sub, kind, id = null, start, fields, publish = '
   useEffect(() => { app.dirty(dirty); return () => app.dirty(false); }, [dirty]);
   const set = (f, x) => { setV(o => ({ ...o, [f]: x, ...(fields.find(y => y.k === f)?.also?.(x, o) || {}) })); if (err[f]) setErr(({ [f]: _, ...o }) => o); };
   const one = f => <Field key={f.k} f={f} v={v[f.k]} all={{ v, set }} set={x => set(f.k, x)} err={err[f.k]} />;
-  const save = async () => { setBusy(true); setErr({}); try { const r = await call('save', { kind, id, values: map(v) }); app.dirty(false); setSaved(k); app.say(said || 'Published. It is on the website now.', r.change); done?.(r); } catch (e) { if (e.errors) { setErr(e.errors); if (parts) setAt(fields.find(f => e.errors[f.k])?.part ?? at); requestAnimationFrame(() => form.current?.querySelector('.bad input,.bad select,.bad textarea,.bad button')?.focus()); } app.fail(e); } setBusy(false); };
+  const save = async () => { setBusy(true); setErr({}); try { const r = await call('save', { kind, id, values: map(v) }); app.dirty(false); setSaved(k); app.say(said || 'Published. It is on the website now.', r.change); done?.(r); } catch (e) { if (e.errors) { setErr(e.errors); if (parts) setAt(fields.find(f => e.errors[f.k])?.part ?? at); } app.fail(e); } setBusy(false); };
   return <><Top title={title} sub={sub}><Btn to={back} icon="back">Back</Btn></Top><form className={`ed${preview ? '' : ' solo'}`} ref={form} noValidate onSubmit={e => { e.preventDefault(); save(); }}>{parts ? <div className="prts">{parts.map((p, i) => <section key={p} className={`pn prt${i === at ? ' op' : ''}`}><h2><button type="button" aria-expanded={i === at} onClick={() => setAt(i === at ? -1 : i)}><span>{p}</span>{fields.some(f => f.part === i && f.own?.(v)) && <span className="pill p1">Changed</span>}<Ico n="go" /></button></h2>{i === at && <div className="fs">{fields.filter(f => f.part === i).map(one)}</div>}</section>)}</div> : <div className="pn fs">{fields.filter(f => !f.if || f.if(v)).map(one)}{extra?.(v, set)}</div>}{preview && <Preview at={parts ? Math.max(0, at) : undefined} always={always} kind={kind} id={id} values={map(v)} live={!dirty && !once && id !== null && v.visible !== false} />}
     <div className="act">{canDrop && app.me.main && id !== null && <Btn r onClick={() => setAsk(true)}>Remove</Btn>}<button className="btn y" disabled={busy || (!dirty && id !== null && !once)}>{busy ? 'Saving' : dirty || id === null || once ? typeof publish === 'function' ? publish(v) : publish : 'Saved'}</button></div></form>
     {ask && <Remove kind={kind} id={id} onClose={() => setAsk(false)} done={() => { app.dirty(false); go(back); app.fresh(); }} />}</>;
