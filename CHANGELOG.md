@@ -1,5 +1,20 @@
 # Changelog
 
+## Version 2.4
+
+Not released yet
+
+### Website
+
+- Added a bell beside the menu bar. It lists the notifications of the last 14 days and counts the new ones.
+- Reminders now come on the day: at 7 am, an hour before, and as a match, training or event starts.
+- Notifications can go out at any time of day.
+
+### Admin panel
+
+- Simplified Send a notification. Choose what it is about, and it opens that page, or one match, story or event.
+- Removed the team choice. A notification can now be removed from the website after it is sent.
+
 ## Version 2.3.1
 
 Released 1 January 2027

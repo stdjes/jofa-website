@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Ico } from './icons.jsx';
 import { Dialog, useSite } from './tools.jsx';
 import { able, addable, addHome, android, ask, inApp, installed, mine, phone, rest, resting, seen, turnOff, turnOn } from './push.js';
-const TOPICS = [['matches', 'ba', 'Matches', 'New matches, changes and reminders'], ['training', 'ca', 'Training', 'The evening before, and days with no training'], ['news', 'nw', 'News', 'Stories and announcements'], ['events', 'tar', 'Events', 'Trials, JOFA Day and elections']];
+const TOPICS = [['matches', 'ba', 'Matches', 'New matches, changes and reminders'], ['training', 'ca', 'Training', 'Reminders, and days with no training'], ['news', 'nw', 'News', 'Stories and announcements'], ['events', 'tar', 'Events', 'Trials, JOFA Day and elections']];
 const OPEN = 'jofa-bell', list = l => l.length < 2 ? l[0] || '' : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`;
 // For example: matches and training for Elites, news and events.
 const told = (w, teams) => { const own = w.topics.filter(k => k === 'matches' || k === 'training'), rest = w.topics.filter(k => !own.includes(k)), names = list(teams.filter(x => w.teams.includes(x.slug)).map(x => x.name)); return names && own.length ? list([`${list(own)} for ${names}`, ...rest]).replace(/^(.*) and (\w+)$/, rest.length === 1 ? '$1, and $2' : '$1 and $2') : list(w.topics); };
@@ -13,6 +13,22 @@ function Home({ thing, close }) {
   const add = async () => { setIs('busy'); try { setIs(await addHome() ? 'yes' : 'no'); } catch { setIs('no'); } };
   return <><div className="bhm"><img src="/img/icon-192.png" alt="" width="56" height="56" /><div role="status"><b>{is === 'yes' ? 'JOFA is being added' : `Add JOFA to ${where}`}</b><p>{is === 'yes' ? `Look for the icon on ${where} in a moment.` : how === 'menu' ? 'Open your browser menu and tap Add to Home screen.' : 'Open it in one tap, like an app.'}</p></div></div>
     <div className="bla">{how === 'ask' && (is === '' || is === 'busy') && <button type="button" className="btn" disabled={is === 'busy'} onClick={add}>Add JOFA</button>}<button type="button" className={`btn${how === 'ask' && (is === '' || is === 'busy') ? ' o' : ''}`} onClick={close}>{how === 'ask' && (is === '' || is === 'busy') ? 'Not now' : 'Done'}</button></div></>;
+}
+// The bell beside the menu bar. It lists what went out in the last 14 days, so nobody has to sign up to read it, and its number is how many are new here.
+const READ = 'jofa-bell-read', readTo = () => { try { return Number(localStorage.getItem(READ) || 0); } catch { return Infinity; } }, NEW = 48 * 36e5;
+const SIGN = { 1: 'ba', 2: 'ca', 4: 'nw', 8: 'tar' }, ago = ms => { const m = Math.max(0, Date.now() - ms) / 6e4; return m < 2 ? 'Just now' : m < 60 ? `${Math.floor(m)} minutes ago` : m < 120 ? '1 hour ago' : m < 1440 ? `${Math.floor(m / 60)} hours ago` : m < 2880 ? 'Yesterday' : `${Math.floor(m / 1440)} days ago`; };
+export function BellButton({ shut }) {
+  const list = useSite().bell || [], box = useRef(null), [open, setOpen] = useState(false), [to, setTo] = useState(Infinity), fresh = x => x.id > to && (to > 0 || Date.now() - x.made < NEW), n = list.filter(fresh).length, [was, setWas] = useState([]), [on, setOn] = useState(false);
+  useEffect(() => setTo(readTo()), []);
+  const flip = () => { if (open) return setOpen(false); shut(); setOn('Notification' in window && Notification.permission === 'granted'); setWas(list.filter(fresh).map(x => x.id)); setOpen(true); const top = list[0]?.id; if (top) { setTo(top); try { localStorage.setItem(READ, top); } catch { /* it counts them again next time */ } } };
+  useEffect(() => {
+    if (!open) return; const y = scrollY, f = e => { if (e.type === 'scroll' ? Math.abs(scrollY - y) > 50 : e.type === 'keydown' ? e.key === 'Escape' : !box.current?.contains(e.target)) { setOpen(false); if (e.type === 'keydown') box.current?.querySelector('button').focus(); } }, l = ['pointerdown', 'keydown', 'scroll'];
+    l.forEach(k => addEventListener(k, f)); return () => l.forEach(k => removeEventListener(k, f));
+  }, [open]);
+  return <div className={`bb${open ? ' on' : ''}`} ref={box}><button type="button" className="bb-b" aria-expanded={open} aria-controls="bb-p" aria-label={n ? `Notifications, ${n} new` : 'Notifications'} onClick={flip}><Ico n="bel" />{n > 0 && <b key={n} aria-hidden="true">{n}</b>}</button><svg className="bb-a" viewBox="0 0 22 12" aria-hidden="true"><path d="M0 12 9.400 1.300a2.200 2.200 0 0 1 3.200 0L22 12" /></svg>
+    <section className="bb-p" id="bb-p" aria-label="Notifications" inert={!open}><h2>Notifications</h2>
+      {list.length ? <ul>{list.map(x => <li key={x.id}><a href={x.url} onClick={() => setOpen(false)}><span><Ico n={SIGN[x.topic] || 'bel'} /></span><div><b>{x.title}</b>{x.body && <p>{x.body}</p>}<small>{open ? ago(x.made) : ''}</small></div>{was.includes(x.id) && <i><span className="vh">New</span></i>}</a></li>)}</ul> : <p className="bb-n">Nothing yet. New matches, training, news and events will show here.</p>}
+      <button type="button" className="btn" onClick={() => { setOpen(false); openBell(); }}><Ico n="bel" />{on ? 'Change what you get' : 'Turn on notifications'}</button></section></div>;
 }
 export const openBell = () => dispatchEvent(new Event(OPEN));
 // The two steps on an iPhone, drawn simply.
@@ -50,9 +66,9 @@ function Sheet({ close }) {
       {sided && <fieldset className="blc"><legend>Matches and training for</legend><div><button type="button" aria-pressed={!only.length} onClick={() => setOnly([])}>All teams</button>{teams.map(x => <button type="button" key={x.slug} aria-pressed={only.includes(x.slug)} onClick={() => pick(x.slug)}>{x.name}</button>)}</div></fieldset>}
       <div className="bla"><button type="button" className="btn" disabled={!!busy || !want.length} onClick={save}>{busy === 'save' ? 'One moment' : was ? 'Save' : 'Turn on notifications'}</button>{was && <button type="button" className="btn o" disabled={!!busy} onClick={stop}>{busy === 'stop' ? 'Stopping' : 'Stop them all'}</button>}</div>
       <p className="bls er" role="alert">{say || (!want.length ? was ? 'Choose at least one, or stop them all.' : 'Choose at least one.' : '')}</p>
-      <p className="blf">None between 9 pm and 7 am GMT+1. We keep only what you choose here, and not your name. <a href="/privacy">Privacy policy</a></p></>}
-    {is === 'done' && <><p className="bls">We will tell you about {told(was, teams)}. To change this, tap Notifications at the bottom of any page.</p><Home thing={thing} close={close} /></>}
-    {is === 'stopped' && <><p className="bls">This {thing} will get no more from JOFA. To start again, tap Notifications at the bottom of any page.</p><button type="button" className="btn" onClick={close}>Done</button></>}
+      <p className="blf">We keep only what you choose here, and not your name. <a href="/privacy">Privacy policy</a></p></>}
+    {is === 'done' && <><p className="bls">We will tell you about {told(was, teams)}. To change this, tap the bell at the top of any page.</p><Home thing={thing} close={close} /></>}
+    {is === 'stopped' && <><p className="bls">This {thing} will get no more from JOFA. To start again, tap the bell at the top of any page.</p><button type="button" className="btn" onClick={close}>Done</button></>}
   </div></div>;
 }
 // Shown once someone has had a moment to look around, never on top of a form, a menu or another window.

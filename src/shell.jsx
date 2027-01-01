@@ -1,5 +1,5 @@
 // The frame around every page: menu, search, footer and the phone's bottom bar.
-import { Bell, openBell } from './bell.jsx';
+import { Bell, BellButton, openBell } from './bell.jsx';
 import { socialOf } from '../lib/socials.js';
 import { t } from './words.jsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -51,16 +51,16 @@ function Notice() {
 }
 const useAbout = () => useSite().profiles ? ABOUT() : ABOUT().filter(x => x[3] !== '/players');
 export function Header({ teams, find, menu, setMenu, at = '' }) {
-  const about = useAbout(), fix = FIX();
+  const about = useAbout(), fix = FIX(), bell = useSite().push;
   const [open, set] = useState(''), [away, hide] = useState(false), [low, setLow] = useState(false);
   useEffect(() => { let y = scrollY; const f = () => { const n = scrollY; setLow(n > 60); if (Math.abs(n - y) > 8) { hide(n > y && n > 260); if (n > y) set(''); y = n; } }; addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
-  return <header className={`${away && !menu ? 'away' : ''}${low || menu ? ' low' : ''}`}><div className="w g"><a href="/" aria-label="JOFA home"><Logo className="cl" alt="" /></a>
+  return <header className={`${away && !menu ? 'away' : ''}${low || menu ? ' low' : ''}`}><div className={`w hw${bell ? ' hb' : ''}`}><div className="g"><a href="/" aria-label="JOFA home"><Logo className="cl" alt="" /></a>
     <nav aria-label="Main"><Drop id="t" label={t('head.teams')} open={open} set={set} wide here={at.startsWith('/teams')}>{teams.map(x => <a key={x.slug} href={`/teams/${x.slug}`}><div className={`mi mi-${x.slug}`}><img src={x.image} alt="" loading="lazy" /></div>JOFA {x.name}<small>{x.ages}</small></a>)}</Drop>
       <Drop id="f" label={t('head.fixtures')} open={open} set={set} here={fix.some(f => f[3] === at)}>{fix.map(([i, a, s, h]) => <a key={h} href={h}><span className="ics"><Ico n={i} /></span><span>{a}<small>{s}</small></span></a>)}</Drop>
       <div><a className={`it${at.startsWith('/meet-the-team') ? ' here' : ''}`} aria-current={at === '/meet-the-team' ? 'page' : undefined} href="/meet-the-team">{t('head.people')}</a></div><div><a className={`it${at.startsWith('/news') ? ' here' : ''}`} aria-current={at === '/news' ? 'page' : undefined} href="/news">{t('head.news')}</a></div><div><a className={`it${at.startsWith('/partners') ? ' here' : ''}`} aria-current={at === '/partners' ? 'page' : undefined} href="/partners">{t('head.partners')}</a></div>
       <Drop id="a" label={t('head.about')} open={open} set={set} here={about.some(f => f[3] === at)}>{about.map(([i, a, s, h]) => <a key={h} href={h}><span className="ics"><Ico n={i} /></span><span>{a}<small>{s}</small></span></a>)}</Drop></nav>
     <button type="button" className="sbt" aria-label="Search" onClick={find}><Ico n="sea" /></button><Theme /><a className="btn run" href="/join">{t('head.join')}</a>
-    <button type="button" className="burger" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}><i /><i /></button></div>{at === '/' && <Notice />}</header>;
+    <button type="button" className="burger" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}><i /><i /></button></div>{bell && <BellButton shut={() => setMenu(false)} />}{at === '/' && <Notice />}</div></header>;
 }
 export function PhoneMenu({ teams, find, open, close }) {
   const box = useRef(null), about = useAbout();
