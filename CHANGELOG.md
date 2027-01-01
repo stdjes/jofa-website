@@ -6,7 +6,7 @@ Not released yet
 
 ### Website
 
-- Added a bell beside the menu bar. It lists the notifications of the last 14 days and counts the new ones.
+- Added a bell beside the menu bar. It lists the notifications of the last 14 days and counts the new ones. A reminder leaves once its match, training or event is over.
 - Reminders now come on the day: at 7 am, an hour before, and as a match, training or event starts.
 - Notifications can go out at any time of day.
 
