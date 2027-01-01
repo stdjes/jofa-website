@@ -1,5 +1,15 @@
 # Changelog
 
+## Version 2.1.1
+
+Released 1 January 2027
+
+### Improvements
+
+- Recording now shows moving bars that follow the voice, and the sound is clearer.
+- Recordings are now deleted after 24 hours, and a voice note shows when.
+- Update emails are shorter and come with a PDF guide.
+
 ## Version 2.1
 
 Released 1 January 2027

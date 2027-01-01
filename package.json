@@ -20,6 +20,7 @@
     "build": "vite build --outDir dist/client && vite build --ssr src/entry-server.jsx --outDir dist/server --config vite.server.js",
     "start": "node server.js",
     "test": "node --test test/",
+    "guide": "node tools/guide.mjs",
     "build:cloudflare": "npm run build && node cloudflare/files.js",
     "test:cloudflare": "node --test cloudflare/check.test.js cloudflare/accounts.test.js",
     "deploy:cloudflare": "npm run build:cloudflare && wrangler deploy --route 'johnnyfootballacademy.com/*' --route 'www.johnnyfootballacademy.com/*'"
