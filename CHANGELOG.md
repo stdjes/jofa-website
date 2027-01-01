@@ -2,11 +2,13 @@
 
 ## Version 2.2.2
 
-Not released yet
+Released 1 January 2027
+
+<!-- Official release: email the owners -->
 
 ### Website
 
-- Announcements are now a larger Updates bar, where each one rolls into view and opens to show its details.
+- Announcements are now an Updates tab under the menu, where each one rolls into view and opens to show its details.
 - New stories, matches, results, photos, videos, partners and coaches now show in Updates by themselves for 48 hours.
 - Training that is called off shows in Updates until that day is over.
 
