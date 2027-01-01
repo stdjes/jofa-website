@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 2.2.3
+
+Not released yet
+
+### Admin panel
+
+- Any update the website added by itself can now be removed, and put back, on the Announcements page.
+
 ## Version 2.2.2
 
 Released 1 January 2027
