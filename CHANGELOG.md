@@ -1,5 +1,26 @@
 # Changelog
 
+## Version 2.6
+
+Released 2 January 2027
+
+<!-- Official release: email the owners -->
+
+### Admin panel
+
+- Added Cancel several days in Training: call off every training between two dates, for all teams or the ones you choose. A break can be changed or ended early.
+- Added the stronger foot, and scores out of 30 for technique, physicality and mentality, to each player.
+
+### Website
+
+- Partner logos now show on the home page and at the bottom of every page.
+- Player cards now show the stronger foot and a Details part with the scores, and no longer show the age. Scores show only for players who agreed to it.
+- People who follow training get one notification for a whole break, and the website shows the day training returns.
+
+### Improvements
+
+- Widened the admin's side menu, so every name fits on one line.
+
 ## Version 2.5
 
 Released 2 January 2027

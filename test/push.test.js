@@ -71,6 +71,11 @@ test('what is taken down in time, hidden, made up, old or kept quiet is never to
   K.save(who, 'match', q, { ...match({ club: 'Quiet Rovers' }), tell: true }); await go(at('12:00', 2)); assert.equal((await go(at('12:06', 2)))[0].t, 'New match: JOFA Elites v Quiet Rovers', 'turned on later');
   K.save(who, 'postpone', e, {}); await go(at('13:00', 2)); const p = await go(at('13:06', 2)); assert.equal(p[0].t, 'Postponed: Open trial day'); K.save(who, 'postpone', e, { day: on(6) }); await go(at('14:00', 2)); assert.equal((await go(at('14:06', 2)))[0].t, 'New date: Open trial day');
 });
+test('a break is told once, and not once for each day', async () => {
+  clear(); await join('Ronke', ['training'], ['elites']); await join('Zainab', ['training']); const t = at('12:00'), wd = n => new Date(on(n) + 'T12:00:00Z').getUTCDay() || 7; for (const [title, n] of [['Elites', 2], ['Elites', 4], ['Talents', 2]]) db.prepare("INSERT INTO sessions(title, weekday, start, minutes, place, sample) VALUES(?,?,'16:00',90,'St. Mulumba Field',0)").run(title, wd(n)); await go(t);
+  const v = { titles: ['Elites', 'Talents'], from: on(1), to: on(30), reason: 'Christmas break' }, { spanText } = await import('../lib/content.js'), title = to => `No training ${spanText(`${on(1)}/${to}`, on(0))}`; K.takeBreak(who, { values: v }); await go(t + MIN); let l = await go(t + 7 * MIN); assert.equal(l.length, 2, 'one for each phone'); assert.ok(l.every(x => x.t === title(on(30)))); assert.deepEqual(l.map(x => x.b).sort(), ['Elites\nChristmas break', 'Elites\nTalents']);
+  for (let n = 1; n < 4; n++) assert.equal((await go(at('15:30', n))).length, 0, 'silent during the break'); K.takeBreak(who, { values: { ...v, was: `${v.from}/${v.to}`, back: true } }); await go(at('12:00', 5)); l = await go(at('12:06', 5)); assert.equal(l.length, 2, 'and once when it ends early'); assert.match(l[0].t, /^Training is back on/);
+});
 test('there are no silent hours', async () => {
   clear(); await join('Ebuka'); K.save(who, 'match', null, match()); await go(at('23:30')); assert.equal((await go(at('23:36')))[0].t, 'New match: JOFA Elites v Riverside FC'); P.tell({ title: 'Good night', now: at('02:00', 1) }); assert.equal((await go(at('02:00', 1)))[0].t, 'Good night');
 });

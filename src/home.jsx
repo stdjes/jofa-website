@@ -2,7 +2,7 @@ import { t } from './words.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Ico, Crest, Arrow } from './icons.jsx';
 import { Pitch, Run, Trail, Ribbon, Versus } from './art.jsx';
-import { own, useTurn, Pips, Logo, Dialog, css, calm, maps, useSite } from './tools.jsx';
+import { own, useTurn, Pips, Logo, Dialog, css, calm, maps, useSite, Partners } from './tools.jsx';
 import { LineUp } from './lineup.jsx';
 import { Shell } from './shell.jsx';
 import { Reels } from './reels.jsx';
@@ -41,7 +41,7 @@ const dayOf = ms => Math.floor((ms + 36e5) / 864e5); // Lagos is one hour ahead 
 function Today({ next, start }) {
   const now = useNow(start), n = next.find(x => x.end > now); if (!n) return null;
   const gap = dayOf(n.at) - dayOf(now);
-  return <a className="c3 gy" href="#training"><div className="ic"><Ico n="ca" /></div><div><b>{n.at <= now ? t('training.now') : gap === 0 ? 'Training today' : gap === 1 ? 'Training tomorrow' : `Next training, ${n.date.split(' ')[0]}`}</b><br />{names(n.titles)}, {n.time}</div></a>;
+  return <a className="c3 gy" href="#training"><div className="ic"><Ico n="ca" /></div><div><b>{n.at <= now ? t('training.now') : gap === 0 ? 'Training today' : gap === 1 ? 'Training tomorrow' : `Next training, ${gap < 7 ? n.date.split(' ')[0] : n.date.split(' ').slice(1).join(' ')}`}</b><br />{names(n.titles)}, {n.time}</div></a>;
 }
 // Only a digit that changes moves: the old one drifts up and fades while the next one rises in behind it.
 function Digit({ v }) {
@@ -117,10 +117,12 @@ export const Join = ({ teams }) => <section id="join" className="js"><div classN
 
 // Opens WhatsApp once the academy has added its number; until then, the contact page.
 function Fab() { const n = useSite().whatsapp.replace(/\D/g, ''); return <a className="fab gy" href={n ? 'https://wa.me/' + n : '/contact'} rel="noopener" aria-label={n ? 'Message JOFA on WhatsApp' : 'Contact JOFA'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 20l1.3-4A8.500 8.500 0 1 1 8.500 19z" /></svg></a>; }
+// Right after the first screen, so partners are seen early without crowding the top.
+function Backers() { return useSite().partners?.length > 0 && <section className="pst" aria-label={t('home.par')}><div className="w"><h2>{t('home.par')}</h2><Partners /></div></section>; }
 export function Home({ data: d }) {
   const next = d.fixtures.find(x => x.lineup.length);
   return <Shell teams={d.teams} at="/">{open => <>
-    <Hero d={d} open={open} /><section className="slab lite fxs"><Pitch c="p-fix" /><div className="w ben"><Fixtures d={d} open={open} /><Training week={d.week} next={d.next} start={d.now} /></div></section>
+    <Hero d={d} open={open} /><Backers /><section className="slab lite fxs"><Pitch c="p-fix" /><div className="w ben"><Fixtures d={d} open={open} /><Training week={d.week} next={d.next} start={d.now} /></div></section>
     {next && <LineUp m={next} id="home" home />}<Soon list={d.events} /><Teams teams={d.teams} /><Sempres m={d.fixtures.find(x => x.team === 'sempres')} open={open} /><News list={d.news} /><Watch list={d.clips} /><Photos list={d.photos} /><Join teams={d.teams} />
     <Fab /></>}</Shell>;
 }
