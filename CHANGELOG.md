@@ -2,7 +2,9 @@
 
 ## Version 2.4
 
-Not released yet
+Released 1 January 2027
+
+<!-- Official release: email the owners -->
 
 ### Website
 
