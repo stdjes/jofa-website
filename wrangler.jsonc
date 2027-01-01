@@ -12,5 +12,5 @@
   // The public address. TRUST_PROXY is safe here: only Cloudflare can reach the site.
   // Secrets, never written here: DATA_KEY, ADMIN_PATH, PRIVATE_PATH, SETUP_CODE, and MAIL_KEY for sending emails.
   // Emails need both MAIL_KEY and MAIL_FROM below, on the domain verified with Resend. Replies go to the academy's own email.
-  "vars": { "SITE_URL": "https://johnnyfootballacademy.com", "TRUST_PROXY": "1", "MAIL_FROM": "Johnny Football Academy <noreply@johnnyfootballacademy.com>" }
+  "vars": { "SITE_URL": "https://johnnyfootballacademy.com", "TRUST_PROXY": "1", "MAIL_FROM": "Johnny Football Academy <info@johnnyfootballacademy.com>" }
 }
