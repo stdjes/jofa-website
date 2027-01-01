@@ -4,6 +4,8 @@
 
 Released 1 January 2027
 
+<!-- Official release: email the owners -->
+
 ### Website
 
 - Added notifications on phones and computers, even when the website is closed. Visitors choose matches, training, news or events, and which teams.
