@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 2.2.2
+
+Not released yet
+
+### Admin panel
+
+- The list for adding social media accounts now leaves out the ones already added.
+
 ## Version 2.2.1
 
 Released 1 January 2027
