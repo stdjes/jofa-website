@@ -2,15 +2,19 @@
 
 ## Version 2.5
 
+Released 2 January 2027
+
+<!-- Official release: email the owners -->
+
+### Admin panel
+
+- Added scheduled notifications: choose the date, the time, how often and how many times. They can be changed or stopped.
+
 ### Website
 
 - A sign-up for notifications that was lost is now repaired when the website opens, or a card offers to turn them back on.
 - Added Send me a test, with steps to follow when a phone or computer is hiding notifications.
 - A notification now also shows on the page when the website is open.
-
-### Admin panel
-
-- Added scheduled notifications: choose the date, the time, how often and how many times. They can be changed or stopped.
 
 ### Bug fixes
 
