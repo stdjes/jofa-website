@@ -1,12 +1,27 @@
 # Changelog
 
+## Version 2.2.1
+
+Released 1 January 2027
+
+<!-- Official release: email the owners -->
+
+### Website
+
+- Surveys now have an optional name box. An answer without a name shows as Anonymous.
+
+### Admin panel
+
+- Owners and admins can now create, view, edit and delete surveys. Each has its own link, questions and answers, and opens after training or until a chosen day.
+- Questions can be answered with faces, stars, buttons, drop-down lists, tick boxes or short answers, and each is shown only to the people it is for.
+
 ## Version 2.2
 
 Released 1 January 2027
 
 ### Website
 
-- Added a survey that opens by itself for 24 hours after training. Players, staff, parents and observers answer from one link, and no names are taken.
+- Added a survey that opens by itself for 24 hours after training. Players, staff, parents and observers answer from one link.
 - An election with a voting day now shows by itself on the Events page and the announcement bar.
 - Event announcements now open that event.
 
@@ -19,15 +34,18 @@ Released 1 January 2027
 
 Released 1 January 2027
 
-### What's new
+### Website
+
+- New events now go on the announcement bar by themselves and stay until they are over.
+- Announcements now stay for 7 days, then delete themselves.
+
+### Admin panel
 
 - After recording, Transcribe shows the words before the report is sent.
 - A submitted report can be viewed and edited straight away.
 - Voice reports now use the names on the website, so a name that sounds the same is spelled right.
 - Several teams can now share one training day, time and field.
 - Social media accounts can now be added from a ready list, each with its own icon.
-- New events now go on the announcement bar by themselves and stay until they are over.
-- Announcements now stay for 7 days, then delete themselves.
 
 ### Bug fixes
 
