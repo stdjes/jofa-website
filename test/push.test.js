@@ -119,6 +119,25 @@ test('one written by hand opens only public pages and holds nothing private', as
   P.tell({ title: 'Kit day', body: 'Bring your boots.', url: '/join', topic: 1, teams: P.maskOf(['elites']), now: t }); assert.deepEqual((await go(t)).map(x => [x.name, x.t, x.b, x.u]), [['Kemi', 'Kit day', 'Bring your boots.', '/join']]);
   P.tell({ title: 'For one person', who: 'a7', now: t }); assert.equal((await go(t)).length, 0, 'not for everyone'); db.prepare("UPDATE push_subs SET who='a7' WHERE id=(SELECT min(id) FROM push_subs)").run(); P.tell({ title: 'For one person', who: 'a7', now: t }); assert.deepEqual((await go(t)).map(x => x.name), ['Ayo']);
 });
+test('a scheduled one goes out at its time, as many times as chosen, and no more', async () => {
+  clear(); db.exec('DELETE FROM push_plans'); await join('Ifeoma', ['news']); await join('Chidi', ['matches']); const now = Date.parse('2026-05-04T08:00:00+01:00'), base = { title: 'Bring your boots', by: 'Ngozi Eze', day: '2026-05-04', time: '16:00', now }, four = Date.parse('2026-05-04T16:00:00+01:00');
+  P.plan(base); assert.equal((await go(four - MIN)).length, 0); assert.equal((await go(four)).length, 2); assert.equal((await go(four + MIN)).length, 0); assert.equal((await go(four + 24 * HOUR)).length, 0); assert.equal(db.prepare('SELECT state FROM push_plans').get().state, 'done');
+  P.plan({ ...base, every: 'day', times: 3, topic: 4 }); for (const [d, n] of [[0, 1], [1, 1], [2, 1], [3, 0]]) { const l = await go(four + d * 24 * HOUR); assert.equal(l.length, n, `day ${d}`); if (n) { assert.equal(l[0].name, 'Ifeoma'); assert.equal(l[0].head.urgency, 'high'); } }
+  // Away for two days: one is not late, the missed ones never pile up, and they still count.
+  const { id } = P.plan({ ...base, every: 'day', times: 4 }); await go(four); assert.equal((await go(four + 3 * 24 * HOUR + MIN)).length, 2); assert.deepEqual({ ...db.prepare('SELECT used, sent, state FROM push_plans WHERE id=?').get(id) }, { used: 4, sent: 2, state: 'done' });
+  P.plan(base); assert.equal((await go(four + 3 * HOUR)).length, 0); // too late to be right
+  const off = P.plan(base).id; P.pushSet('', false); assert.equal((await go(four)).length, 0); P.pushSet('', true); assert.equal((await go(four + MIN)).length, 0); assert.equal(db.prepare('SELECT sent FROM push_plans WHERE id=?').get(off).sent, 0);
+  const s = P.plan(base).id; P.unplan(s); assert.equal((await go(four)).length, 0); assert.throws(() => P.unplan(s), { status: 404 });
+  const c = P.plan(base).id; P.plan({ ...base, id: c, time: '17:00' }); assert.equal((await go(four)).length, 0); assert.equal((await go(four + HOUR)).length, 2);
+});
+test('a month keeps its day, and wrong schedules are refused', () => {
+  const day = (f, n) => new Date(P.planAt(Date.parse(f), 'month', n) + HOUR).toISOString().slice(0, 16); assert.deepEqual([0, 1, 2, 12].map(n => day('2027-01-31T00:30:00+01:00', n)), ['2027-01-31T00:30', '2027-02-28T00:30', '2027-03-31T00:30', '2028-01-31T00:30']);
+  const ok = { title: 'Hi', by: 'Ngozi Eze', day: '2026-05-05', time: '16:00', now: Date.parse('2026-05-04T08:00:00+01:00') }; for (const b of [{ day: '2026-05-03' }, { day: '2026-02-30' }, { day: '2028-05-05' }, { day: undefined }, { time: '25:00' }, { time: '' }, { every: 'minute' }, { every: 'day', times: 1 }, { every: 'day', times: 61 }, { every: 'day', times: 2.5 }, { title: '' }, { url: 'https://evil.example' }]) assert.throws(() => P.plan({ ...ok, ...b }), { status: 422 }, JSON.stringify(b));
+});
+test('a test goes to the one phone that asked, and says when its sign-up has ended', async () => {
+  clear(); calm(); const a = await join('Amaka'); await join('Uche'); got.length = 0; assert.equal((await ask('test', { endpoint: a.endpoint })).o.is, 'sent'); assert.deepEqual(got.map(g => [g.name, g.g]), [['Amaka', 'test']]); assert.equal(db.prepare('SELECT count(*) n FROM push_notes').get().n, 0);
+  assert.equal((await ask('test', { endpoint: phone('Bola').endpoint })).o.is, 'gone'); const was = answer; answer = () => 410; assert.equal((await ask('test', { endpoint: a.endpoint })).o.is, 'gone'); answer = was; assert.equal((await ask('look', { endpoint: a.endpoint })).o.in, false);
+});
 test('emails and notifications share the one alarm and never cancel each other', async () => {
   const { DatabaseSync } = await import('node:sqlite'), d = new DatabaseSync(':memory:'), CF = await import('../cloudflare/platform.js'); let alarm = null, ran = [];
   CF.connect({ sql: { exec: (sql, ...a) => { const l = a.length || /^\s*select/i.test(sql) ? d.prepare(sql).all(...a) : (d.exec(sql), []); return { toArray: () => l }; } }, setAlarm: async t => { alarm = t; }, deleteAlarm: async () => { alarm = null; }, transactionSync: f => f() }); const jobs = { mail: async () => { ran.push('mail'); }, push: async () => { ran.push('push'); CF.later(5 * MIN, null, 'push'); } }, now = Date.now();
