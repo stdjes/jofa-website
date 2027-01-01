@@ -4,8 +4,16 @@
 
 Not released yet
 
+### Website
+
+- Announcements are now a larger Updates bar, where each one rolls into view and opens to show its details.
+- New stories, matches, results, photos, videos, partners and coaches now show in Updates by themselves for 48 hours.
+- Training that is called off shows in Updates until that day is over.
+
 ### Admin panel
 
+- Each story has a switch for showing it in Updates, and a shorter headline can be added.
+- Announcements has a switch for putting everything new in Updates by itself.
 - The list for adding social media accounts now leaves out the ones already added.
 
 ## Version 2.2.1
