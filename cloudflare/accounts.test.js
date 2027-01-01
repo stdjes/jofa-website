@@ -18,7 +18,7 @@ before(async () => {
   await import('../lib/db.js'); ({ db } = await import('../lib/platform.js')); A = await import('../lib/admin/auth.js'); const add = (id, name, main, joined) => db.prepare("INSERT INTO admins(id, name, login, main, perms, created, joined) VALUES(?,?,?,?,'[\"news\"]','2026-01-01',?)").run(id, name, `${name.toLowerCase()}@example.org`, main, joined);
   add(1, 'Ifeanyi', 2, 1); add(2, 'Ngozi', 0, 1); add(3, 'Bamidele', 0, 0); await A.setPassword(1, PW); await A.setPassword(2, PW2); secret = A.newTotp(); A.keep(1, secret, 0); codes = A.newBackup(1);
   fs.writeFileSync(path.join(dir, 'vars'), Object.entries(S).map(([k, v]) => `${k}="${v}"`).join('\n'), { mode: 0o600 });
-  run = spawn(path.join(ROOT, 'node_modules/.bin/wrangler'), ['dev', '--port', PORT, '--local-protocol', 'https', '--persist-to', path.join(dir, 'state'), '--env-file', path.join(dir, 'vars'), '--var', `SITE_URL:${SITE}`, '--show-interactive-dev-session=false'], { cwd: ROOT, detached: true, env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
+  run = spawn(path.join(ROOT, 'node_modules/.bin/wrangler'), ['dev', '--port', PORT, '--local-protocol', 'https', '--persist-to', path.join(dir, 'state'), '--env-file', path.join(dir, 'vars'), '--var', `SITE_URL:${SITE}`, 'MAIL_FROM:', '--show-interactive-dev-session=false'], { cwd: ROOT, detached: true, env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
   for (const s of [run.stdout, run.stderr]) s.on('data', d => { log += d; });
   let up; for (let i = 0; i < 90 && !up; i++) { await new Promise(r => setTimeout(r, 500)); up = await ask('/').then(r => r.status === 200, () => false); } assert.ok(up, log.slice(-3000));
 });
