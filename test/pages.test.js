@@ -16,6 +16,14 @@ const child = { name: 'Sample Child', dob: '2018-03-04', guardian: 'Sample Paren
 const send = (kind, values, x = {}) => forms.receive(kind, { pass: forms.pass(NOW - 60e3), website: '', values, ...x }, NOW);
 const count = () => db.prepare('SELECT count(*) n FROM entries').get().n;
 
+test('an open page can ask whether anything is new, and is told only what has changed', async () => {
+  const live = async (at, v = '') => { const r = await ask(`/api/live?at=${encodeURIComponent(at)}&v=${v}`); return { status: r.status, headers: r.headers, o: JSON.parse(r.text) }; }, shown = async p => JSON.parse((await ask(p)).text.match(/id="view">([\s\S]*?)<\/script>/)[1]);
+  for (const p of ['/', '/training', '/fixtures', '/news', '/events', '/contact', '/photos', '/teams/promise']) { const v = await shown(p), r = await live(p, v.v); assert.equal(r.status, 200, p); assert.deepEqual(r.o, { v: v.v, b: v.b }, `${p} has not changed, so nothing else is sent`); assert.equal(r.headers['cache-control'], 'no-store'); }
+  const was = await shown('/training'); db.prepare("INSERT INTO push_notes(kind, title, body, url, tag, topic, teams, who, by, made, due, ends, state) VALUES('hand','Kit day moved','Now on Friday','/news','kit1',4,0,'','',?,?,?,'done')").run(Date.now(), Date.now(), Date.now() + 864e5);
+  const r = (await live('/training', was.v)).o; assert.notEqual(r.v, was.v); assert.equal(r.bell[0].title, 'Kit day moved'); assert.equal(r.view.name, 'training'); assert.deepEqual(r.view, { ...await shown('/training'), ...(r.view.data.now && { data: r.view.data }) }, 'the same as a fresh page'); db.prepare("DELETE FROM push_notes WHERE tag='kit1'").run(); assert.equal((await live('/training', was.v)).o.view, undefined);
+  const gone = (await live('/news/never-written', 'x')).o; assert.ok(gone.v && gone.bell && !gone.view, 'a page that has gone is not replaced'); const { adminPath, privatePath } = await import('#platform'), { surveyPath } = await import('../lib/survey.js');
+  for (const p of ['', 'x', '//evil.example', '/a?b', '/<b>', '/' + 'a'.repeat(200), adminPath(), privatePath() + '/card', privatePath() + '/register', surveyPath()]) assert.notEqual((await ask(`/api/live?at=${encodeURIComponent(p)}`)).status, 200, p);
+});
 test('every page opens, and every link and picture on it leads somewhere', async () => {
   const seen = new Set(), todo = ['/'], files = new Set();
   while (todo.length) {

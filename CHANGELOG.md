@@ -1,5 +1,26 @@
 # Changelog
 
+## Version 2.7
+
+Released 2 January 2027
+
+<!-- Official release: email the owners -->
+
+### Admin panel
+
+- Added Coach as a type of person, beside Owner, Admin and Staff. You choose what each coach can do, and line-ups can be part of it.
+- Added tags, such as Media, News or Register. A tag shows beside the person's name and does not change what they can do.
+
+### Website
+
+- An open page now keeps itself up to date. New notifications, matches and training changes show without a refresh, and the page checks again whenever it is opened.
+- Automatic notifications now go out about one minute after something is published, instead of five.
+- Send me a test now shows only after notifications are saved.
+
+### Bug fixes
+
+- A new notification no longer stays hidden when the website or app is reopened on a phone.
+
 ## Version 2.6.1
 
 Released 2 January 2027
