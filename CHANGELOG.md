@@ -2,7 +2,7 @@
 
 ## Version 3.1.4
 
-Not released yet
+Released 2 January 2027
 
 ### Website
 
