@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 3.1.2
+
+Not released yet
+
+### Admin panel
+
+- Swipe a message to the right in the chat to reply to it, on a phone or tablet.
+
 ## Version 3.1.1
 
 Released 2 January 2027
