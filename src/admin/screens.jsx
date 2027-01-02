@@ -8,7 +8,7 @@ import { Brand, Crest } from '../icons.jsx';
 import { css } from '../tools.jsx';
 import { FORMS, ageOn } from '../../lib/fields.js';
 import { QR } from './gate.jsx';
-import { call, go, Secret, Remove, RowTools, Picture, Btn, Top, Ico, Tabs, Pop, Switch, Wait, Editor, Preview, undoAll, sendPicture, useApp, useUnsaved, useList, day, clock, when, today } from './kit.jsx';
+import { call, go, pub, Secret, Remove, RowTools, Picture, Btn, Top, Ico, Tabs, Pop, Switch, Wait, Editor, Preview, undoAll, sendPicture, useApp, useUnsaved, useList, day, clock, when, today } from './kit.jsx';
 import { Codes, Phone } from './gate.jsx';
 import { wat } from '../clock.js';
 import { Best, Cards, Dashboard, Everyone, PersonStats, ScanLink, Visits, seed } from './attend.jsx';
@@ -33,7 +33,7 @@ function Offer() {
 export function Home() {
   const app = useApp(), [d, set] = useState(null), load = () => call('home').then(x => { set(x); app.count(x.forms); }, app.fail); useEffect(() => { load(); }, []);
   const h = wat(Date.now()).getUTCHours();
-  return <><section className="hi" aria-labelledby="hi-t"><img src="/img/crest-dark.webp" alt="" width="320" height="365" /><div className="hi-a"><div><h1 id="hi-t">{`Good ${h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}, ${app.me.name.split(' ')[0]}`}</h1><p>{day(today())}</p></div><a className="btn" href="/" target="_blank" rel="noopener"><Ico n="e" />View website</a></div>
+  return <><section className="hi" aria-labelledby="hi-t"><img src="/img/crest-dark.webp" alt="" width="320" height="365" /><div className="hi-a"><div><h1 id="hi-t">{`Good ${h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}, ${app.me.name.split(' ')[0]}`}</h1><p>{day(today())}</p></div><a className="btn" href={pub('/')} target="_blank" rel="noopener"><Ico n="e" />View website</a></div>
       {d?.next && <p className="hi-m"><Ico n="m" /><span><b>Next match</b> {d.next.name} v {d.next.club}, {day(d.next.kickoff)}, {clock(d.next.kickoff.slice(11, 16))}</span></p>}
       {app.me.main && <dl className="hi-n">{[['players', 'Players'], ['played', 'Played'], ['won', 'Won'], ['ahead', 'Upcoming']].map(([k, n]) => <div key={k}><dt>{n}</dt><dd>{d?.nums ? d.nums[k] : '–'}</dd></div>)}</dl>}</section>
     <Offer /><div className="k-hm"><AppCard /></div>
@@ -138,7 +138,7 @@ export function Register({ rest: [a, who] }) { return a === 'best' ? <Best /> : 
 function Days({ rest: [id] }) { const app = useApp();
   const [d, load] = useList('register'), [t, setT] = useState(''); if (!d?.rows) return <Wait d={d} />; const r = d.rows.find(x => x.id === +id); if (r) return <Came key={id} d={d} r={r} load={load} />; if (id) return <Gone back="attendance" />;
   const team = t || d.teamList[0].slug, rows = d.rows.filter(x => x.team === team), men = d.players.filter(p => p.team === team).map(p => ({ ...p, n: rows.filter(x => x.present.includes(p.id)).length })).sort((a, b) => b.n - a.n);
-  return <><Top title="Attendance" sub={app.me.main ? 'Who came, and when. Only owners and admins see this.' : 'Who is here today.'}><Btn y icon="qr" to="scan">Scan cards</Btn>{app.me.main && <Btn icon="qr" to="attendance/cards">QR cards</Btn>}{app.me.main && <Btn icon="chart" to="register">Statistics</Btn>}</Top><ScanLink />{app.me.main && <Visits />}{app.me.main && <h2 className="dy">Registers by team</h2>}<Tabs label="Team" at={team} pick={setT} list={chips(d)} /><div className="two eq sub"><div className="pn"><h2>Training days</h2>{rows.map(x => <div className="r" key={x.id}><div><b>{day(x.day)}</b><br /><span className="mut">{x.present.length} came</span></div><Btn to={'attendance/' + x.id}>Open</Btn></div>)}{!rows.length && <None>{app.me.main ? 'No training days for this team in the last three months.' : 'Nobody from this team has signed in yet today.'}</None>}</div>
+  return <><Top title="Attendance" sub={app.me.main ? 'Who came, and when. Only owners and admins see this.' : 'Who is here today.'}>{app.can('scan') && <Btn y icon="qr" to="scan">Scan cards</Btn>}{app.me.main && <Btn icon="qr" to="attendance/cards">QR cards</Btn>}{app.me.main && <Btn icon="chart" to="register">Statistics</Btn>}</Top>{app.can('scan') && <ScanLink />}{app.me.main && <Visits />}{app.me.main && <h2 className="dy">Registers by team</h2>}<Tabs label="Team" at={team} pick={setT} list={chips(d)} /><div className="two eq sub"><div className="pn"><h2>Training days</h2>{rows.map(x => <div className="r" key={x.id}><div><b>{day(x.day)}</b><br /><span className="mut">{x.present.length} came</span></div><Btn to={'attendance/' + x.id}>Open</Btn></div>)}{!rows.length && <None>{app.me.main ? 'No training days for this team in the last three months.' : 'Nobody from this team has signed in yet today.'}</None>}</div>
     <div className="pn"><h2>{app.me.main ? 'Last three months' : 'Today'}</h2>{rows.length > 0 && men.map(p => <div className="r" key={p.id}><div><b>{p.first} {p.last}</b></div><span className="mut">{p.n} of {rows.length}</span></div>)}{(!rows.length || !men.length) && <None>Each player's total shows here once they sign in at training.</None>}</div></div></>;
 }
 
@@ -241,7 +241,7 @@ function Sent({ rest: [id] }) {
     {write && e && <Write e={e} load={load} onClose={() => setWrite(false)} />}{ask && <Remove kind="entry" id={e.id} what="this form" onClose={() => setAsk(false)} done={() => { go('forms'); load(); }} />}</>;
 }
 
-export const JOBS = { lineups: ['Line-ups', 'Pick the team for a match, and make the line-up picture'], fixtures: ['Fixtures', "Add and change matches, clubs and badges"], results: ['Results', 'Add scores'], training: ['Training', 'Set days, times and cancellations'], register: ['Attendance', 'Sign people in without a card on the scanning page, and see who is here today'], events: ['Events', 'Trials, JOFA Day, camps and more'], news: ['News', "Write stories, the announcement bar and common questions"], photos: ['Photos and videos', 'Add photos and videos'],  };
+export const JOBS = { lineups: ['Line-ups', 'Pick the team for a match, and make the line-up picture'], fixtures: ['Fixtures', "Add and change matches, clubs and badges"], results: ['Results', 'Add scores'], training: ['Training', 'Set days, times and cancellations'], scan: ['Scan cards', 'Sign people in and out with their cards, here or on the scanning page'], register: ['Attendance', 'See who is here today. With Scan cards on too, sign in people who left their card at home'], events: ['Events', 'Trials, JOFA Day, camps and more'], news: ['News', "Write stories, the announcement bar and common questions"], photos: ['Photos and videos', 'Add photos and videos'],  };
 // A coach works like staff, with line-ups as well. Only owners see all four.
 const LEVELS = [['staff', 'Staff'], ['coach', 'Coach'], ['admin', 'Admin'], ['owner', 'Owner']], levelOf = p => p.coach ? 'coach' : ['staff', 'admin', 'owner'][p.main], jobsFor = level => Object.entries(JOBS).filter(([k]) => level === 'coach' || k !== 'lineups');
 // A tag says what someone does. It shows beside their name, the way roleOf in lib/admin/auth.js writes it.

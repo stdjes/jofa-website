@@ -1,7 +1,7 @@
 // The team chat: the icon on every page with its small chat, and the Chats page with the chat, the updates and the tasks.
 import './chat.css';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { call, clock, day, go, today, useApp, Btn, HERE, Ico, Pop, Tabs, Top } from './kit.jsx';
+import { call, clock, day, go, pub, today, useApp, Btn, HERE, Ico, Pop, Tabs, Top } from './kit.jsx';
 import { time, wat } from '../clock.js';
 import * as L from './live.js';
 import { Record } from './voice.jsx';
@@ -50,7 +50,7 @@ function TaskCard({ r }) {
   return <div className="k-k"><p className="k-kl tk"><i><Ico n={r.done ? 'ok' : 'r'} /></i>{r.done ? 'Task done' : 'Task'}</p><h3 className={r.done ? 'dn' : ''}>{r.title}</h3>{r.note && <p className="k-nt">{r.note}</p>}<div className="k-as"><Av id={r.to} name={r.toName} s={30} /><span>{r.to === me ? 'You' : r.toName}</span><Due t={r} /></div>{!r.done && mayEnd(r, app.me) && <button type="button" className="btn k-sb" disabled={busy} onClick={() => { setBusy(true); finish(app, r).finally(() => setBusy(false)); }}><Ico n="ok" />Mark done</button>}</div>;
 }
 const finish = (app, t, on = true) => L.act('chatdone', { id: t.id, on }).then(() => app.say(on ? 'Marked as done.' : 'Opened again.', on ? () => L.act('chatdone', { id: t.id, on: false }) : undefined), app.fail);
-const Share = ({ r }) => <div className="k-mc"><b>{r.title}</b><p>{r.off ? 'No longer on the website' : r.sub}</p>{r.can ? <a className="btn k-sb" href={'#' + r.go}>{r.button}</a> : r.url && <a className="btn k-sb" href={r.url} target="_blank" rel="noopener">See it on the website</a>}</div>;
+const Share = ({ r }) => <div className="k-mc"><b>{r.title}</b><p>{r.off ? 'No longer on the website' : r.sub}</p>{r.can ? <a className="btn k-sb" href={'#' + r.go}>{r.button}</a> : r.url && <a className="btn k-sb" href={pub(r.url)} target="_blank" rel="noopener">See it on the website</a>}</div>;
 // One tick: sent. Two: it has reached everybody. Two blue: everybody has viewed it. People added after a message was written do not count for it.
 const reach = (r, p) => p.seen >= r.id ? 3 : p.got >= r.id ? 2 : 1, others = (r, team) => team.filter(p => p.id !== r.by && p.since <= r.at), ticks = (r, team) => { const l = others(r, team); return l.length ? Math.min(...l.map(p => reach(r, p))) : 1; };
 const Seen = ({ n, quiet }) => <svg className={`k-ti t${n}`} viewBox="0 0 19 12" role={quiet ? undefined : 'img'} aria-hidden={quiet || undefined} aria-label={quiet ? undefined : ['Sent', 'Delivered to everybody', 'Viewed by everybody'][n - 1]}><path d={n === 1 ? 'M4.500 6.600 8 10l7-8' : 'M1.500 6.600 5 10l7-8M8.800 9.200l.8.8 7-8'} /></svg>;

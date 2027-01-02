@@ -34,11 +34,12 @@ export default {
     if (event.cron !== '*/10 * * * *') return site(env).morning(); const r = await Promise.allSettled([site(env).remind(), site(env).listen()]); for (const x of r) if (x.status === 'rejected') console.error('clock', x.reason?.name);
   },
   async fetch(request, env) {
-    const url = new URL(request.url), main = new URL(env.SITE_URL), read = ['GET', 'HEAD'].includes(request.method);
+    const url = new URL(request.url), main = new URL(env.SITE_URL), own = env.ADMIN_SITE ? new URL(env.ADMIN_SITE) : null, read = ['GET', 'HEAD'].includes(request.method);
     try {
       // One public address: www and plain http both lead to it.
       if (main.protocol === 'https:' && read && (url.host === 'www.' + main.host || (url.host === main.host && url.protocol === 'http:'))) return protect(new Response(null, { status: 301, headers: { Location: main.origin + url.pathname + url.search } }), env);
-      if (url.host !== main.host) return protect(text(421, 'Unknown address.'), env);
+      if (own && url.host === own.host && own.protocol === 'https:' && url.protocol === 'http:') return read ? protect(new Response(null, { status: 301, headers: { Location: own.origin + url.pathname + url.search } }), env) : protect(text(421, 'Unknown address.'), env);
+      if (url.host !== main.host && url.host !== own?.host) return protect(text(421, 'Unknown address.'), env);
       if (read && /^\/people\/[a-z0-9-]+\.webp$/.test(url.pathname)) return protect(await env.ASSETS.fetch(new URL('/img/placeholder.svg', url)), env); // a photo that is not here
       if (request.method === 'POST' && env.ADMIN_PATH && url.pathname === env.ADMIN_PATH + '/load') {
         if (!(Number(request.headers.get('content-length')) <= MAX)) return protect(text(413, 'That is too large.'), env);

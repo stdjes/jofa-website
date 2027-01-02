@@ -14,7 +14,7 @@
   "triggers": { "crons": ["0 5 * * *", "*/10 * * * *"] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Site"] }],
   // The public address. TRUST_PROXY is safe here: only Cloudflare can reach the site.
-  // Secrets, never written here: DATA_KEY, ADMIN_PATH, PRIVATE_PATH, SETUP_CODE, and MAIL_KEY for sending emails.
+  // Secrets, never written here: DATA_KEY, ADMIN_PATH, PRIVATE_PATH, SETUP_CODE, MAIL_KEY for sending emails, and ADMIN_SITE for an admin with an address of its own.
   // Emails need both MAIL_KEY and MAIL_FROM below, on the domain verified with Resend. Replies go to the academy's own email.
   "vars": { "SITE_URL": "https://johnnyfootballacademy.com", "TRUST_PROXY": "1", "MAIL_FROM": "Johnny Football Academy <info@johnnyfootballacademy.com>" }
 }

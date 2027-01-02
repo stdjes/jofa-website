@@ -20,6 +20,8 @@ export async function call(act, body = {}, raw, signal) {
   let r, o; try { r = await fetch(`${HERE}/do/${act}`, { method: 'POST', signal, headers: { 'Content-Type': raw ? raw.type : 'application/json', 'X-Jofa': key, ...(raw && body.part ? { 'X-Part': body.part } : {}) }, body: raw || JSON.stringify(body) }); } catch { throw Object.assign(new Error('No connection. Check your internet and try again.'), { lost: 1 }); }
   try { o = await r.json(); } catch { throw new Error('Something went wrong. Try again.'); } if (!r.ok) throw Object.assign(new Error(o.error), o, { status: r.status }); return o;
 }
+// A public page, from here: the admin may be on an address of its own.
+let site = ''; export const setSite = s => { site = s || ''; }, pub = url => typeof url === 'string' && url.startsWith('/') ? site + url : url;
 export const go = to => { location.hash = to; };
 export const Btn = ({ to, y, g, r, icon, children, ...p }) => { const c = `btn${y ? ' y' : ''}${g ? ' g' : ''}${r ? ' rd' : ''}${icon === 'back' ? ' bk' : ''}`; return to !== undefined ? <a className={c} href={'#' + to}>{icon && <Ico n={icon} />}{children}</a> : <button type="button" className={c} {...p}>{icon && <Ico n={icon} />}{children}</button>; };
 // Where you are, from Home down to this page. Every step but the last opens that page.

@@ -4,6 +4,7 @@ import { HERE, call, clock, day, today, useApp, useUnsaved, Btn, Ico, Pop, Switc
 import { drawCard } from '../draw/card.js';
 import { beep, read } from '../read-card.js';
 import { time, wat } from '../clock.js';
+import { phone } from '../push.js';
 import { Bars, Card, Columns, Empty, Numbers, Ring, month } from './stats.jsx';
 const None = ({ children }) => <p className="mut none">{children}</p>, Pill = ({ c, children }) => <span className={`pill${c ? ` p${c}` : ''}`}>{children}</span>;
 const stay = (a, b) => { const m = Math.max(0, Math.round((b - a) / 6e4)); if (!m) return 'less than a minute'; const h = m / 60 | 0, r = m % 60, w = (n, x) => `${n} ${x}${n === 1 ? '' : 's'}`; return [h && w(h, 'hour'), (r || !h) && w(r, 'minute')].filter(Boolean).join(' '); };
@@ -98,8 +99,8 @@ export function Visits() {
 
 // The register's own page, apart from the dashboard. Anyone with an account can sign in there and scan.
 export function ScanLink({ plain }) {
-  const app = useApp(), [g, setGate] = useGate(), u = app.me.door, copy = async () => { try { await navigator.clipboard.writeText(u); app.say('Scanning page link copied.'); } catch { app.say('Press and hold the link to copy it.'); } };
-  return <div className="pn rlk"><div><b>Scanning page</b><p className="mut">A page of its own, outside the dashboard. Send the link to anyone with a JOFA account, and they sign in there to scan cards. Someone who left their card at home can be signed in by name there.</p><p className="lk">{u}</p>{!plain && g && <p role="status"><Pill c={g.open ? '1' : '5'}>{g.open ? 'Open' : 'Closed'}</Pill> <span className="mut">{g.open ? `Until ${till(g)}` : g.next ? `Opens ${opensAt(g.next)}` : 'Opens two hours before training'}</span></p>}</div><div className="rlb"><a className="btn" href={u} target="_blank" rel="noopener noreferrer">Open the page</a><Btn onClick={copy}>Copy the link</Btn>{!plain && g && app.me.main && (g.open ? g.hand && <Btn onClick={() => setGate(false)}>Close the register</Btn> : <Btn y onClick={() => setGate(true)}>Open it now</Btn>)}</div></div>;
+  const app = useApp(), [g, setGate] = useGate(), u = app.me.door, copy = async () => { try { await navigator.clipboard.writeText(u); app.say('Scanning page link copied.'); } catch { app.say('Press and hold the link to copy it.'); } }, send = async () => { try { await navigator.share({ title: 'JOFA scanning page', url: u }); } catch (e) { if (e.name !== 'AbortError') copy(); } };
+  return <div className="pn rlk"><div><b>Scanning page</b><p className="mut">A page of its own, outside the dashboard. Send the link to anyone with a JOFA account, and they sign in there to scan cards. Someone who left their card at home can be signed in by name there.</p><p className="lk">{u}</p>{!plain && g && <p role="status"><Pill c={g.open ? '1' : '5'}>{g.open ? 'Open' : 'Closed'}</Pill> <span className="mut">{g.open ? `Until ${till(g)}` : g.next ? `Opens ${opensAt(g.next)}` : 'Opens two hours before training'}</span></p>}</div><div className="rlb"><a className="btn" href={u} target="_blank" rel="noopener noreferrer">Open the page</a>{navigator.share && phone() ? <Btn onClick={send}>Share the link</Btn> : <Btn onClick={copy}>Copy the link</Btn>}{!plain && g && app.me.main && (g.open ? g.hand && <Btn onClick={() => setGate(false)}>Close the register</Btn> : <Btn y onClick={() => setGate(true)}>Open it now</Btn>)}</div></div>;
 }
 
 // A story started from another page: News picks it up once.
