@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 3.1.1
+
+Released 2 January 2027
+
+### Admin panel
+
+- Added a quiet button to put JOFA Admins on a phone or computer at any time. It is under More on a phone, and below your name on a computer. It does not show inside the app itself.
+
 ## Version 3.1.0
 
 Released 2 January 2027
