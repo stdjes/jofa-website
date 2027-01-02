@@ -55,7 +55,7 @@ test('a new version goes to every active owner once, with the main changes in th
   db.exec("INSERT INTO switches(name, value) VALUES('version', 2000002) ON CONFLICT(name) DO UPDATE SET value=2000002");
   const add = (name, login, main, active) => db.prepare("INSERT INTO admins(name, login, main, perms, active, created) VALUES(?,?,?,'[]',?,'2030-01-01')").run(name, login, main, active);
   add('Bola Adeyemi', 'bola@example.org', 2, 1); add('Kemi Obi', 'kemi@example.org', 2, 1); add('Musa Bello', 'musa@example.org', 2, 0); add('Ife Ojo', 'ife@example.org', 1, 1);
-  const { guides } = await import('../dist/server/entry-server.js'); assert.match(Buffer.from(guides['2.1'], 'base64').subarray(0, 5).toString(), /^%PDF-/); guides['9.1'] = Buffer.from('%PDF-a guide').toString('base64');
+  const { guides } = await import('../dist/server/entry-server.js'); for (const g of Object.values(guides)) assert.match(Buffer.from(g, 'base64').subarray(0, 5).toString(), /^%PDF-/); guides['9.1'] = Buffer.from('%PDF-a guide').toString('base64');
   // Quiet versions wait for the next official release, and its email then lists every one of them.
   assert.equal(announce(md.replace(/<!--.*?-->/, '')), 0, 'a quiet version sends nothing'); assert.equal(db.prepare("SELECT value v FROM switches WHERE name='version'").get().v, 2000002, 'and is not counted as told'); const later = '# Changelog\n\n## Version 9.1.1\n\nReleased 6 May 2030\n\n- A quiet fix.\n\n' + md.slice(12);
   assert.equal(announce(later), 2); await send.deliver(); assert.deepEqual(got.map(m => m.to[0]).sort(), ['bola@example.org', 'kemi@example.org']);

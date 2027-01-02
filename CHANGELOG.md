@@ -1,27 +1,31 @@
 # Changelog
 
-## Version 3.0
+## Version 3.0.0
 
-Not released yet
+Released 2 January 2027
+
+<!-- Official release: email the owners -->
 
 ### Admin panel
 
-- Added Chats: a live team chat for everyone who signs in, with text, voice recordings, and replies. Press and hold a message to reply, copy it, or see who has viewed it and who has not. Messages arrive without refreshing.
-- Owners and admins can make polls, give tasks to a person with a date, turn a message into a task, and pin one message at the top.
+- Added Chats: a live team chat for everyone who signs in, with text, voice recordings, photos, documents and emojis. Messages arrive without refreshing.
+- Added the JOFA Admins app, with a white icon, for a phone's Home Screen or a computer. Chat notifications count the new messages.
+- Added polls, tasks and a pinned message. Owners and admins can also turn a message into a task for one person, with a date.
+- Added Updates: what went on the website, and what each person is working on. Staff and coaches see website changes only, never forms.
+- Press and hold a message to reply, copy it, or see who has viewed it and who has not.
+- Added ticks to your own messages: one when sent, two when everybody has it, two blue when everybody has viewed it.
 - Each person's tag shows beside their name in the chat. Coaches are tagged Coach by themselves.
-- Anyone can share a match, an event or a story in the chat.
-- Anyone can share photos, made small on the phone first, and PDF, Word, Excel, PowerPoint or text files up to 5 MB. Videos go in as links.
+- A match, an event or a story can be shared in the chat.
+- Photos are made small on the phone first. PDF, Word, Excel, PowerPoint and text files can be up to 5 MB. Videos go in as links.
 - The chat is never cleared by itself. Owners and admins see how much room it uses in Settings.
-- Added Updates: what went on the website and what someone is working on now. Staff see website changes only, never forms.
-- Added the JOFA Admins app, with a white icon, for a phone's Home Screen or a computer. It opens on the chat.
-- Added chat notifications. Only the chat shows on a phone, as one notification that counts the new messages.
-- Added a light and a dark look for the chat, and a sound that can be turned off.
-- The chat's words follow the text size set on the phone.
-- Added ticks to your own messages: one when sent, two when everybody has it, two blue when everybody has viewed it. "See who has viewed it" shows the same for each person.
-- Added emojis beside the plus button, with skin colours and the ones used last.
+- Added a light and a dark look for the chat, and a sound that can be turned off. Its words follow the text size set on the phone.
 - Chats is now in the menu at the bottom on a phone.
 
-## Version 2.7
+### Guide
+
+- Added a PDF guide to everything new since version 2.1.1.
+
+## Version 2.7.0
 
 Released 2 January 2027
 
@@ -50,7 +54,7 @@ Released 2 January 2027
 
 - People who follow training now hear about a cancelled or restored day after about one minute, instead of five.
 
-## Version 2.6
+## Version 2.6.0
 
 Released 2 January 2027
 
@@ -71,7 +75,7 @@ Released 2 January 2027
 
 - Widened the admin's side menu, so every name fits on one line.
 
-## Version 2.5
+## Version 2.5.0
 
 Released 2 January 2027
 
@@ -101,7 +105,7 @@ Released 2 January 2027
 - Moved the bell inside the menu bar, on the right, without its circle.
 - Day and night are now one icon. A tap switches between them.
 
-## Version 2.4
+## Version 2.4.0
 
 Released 1 January 2027
 
@@ -126,7 +130,7 @@ Released 1 January 2027
 
 - Updates now fade and glide smoothly from one to the next.
 
-## Version 2.3
+## Version 2.3.0
 
 Released 1 January 2027
 
@@ -185,7 +189,7 @@ Released 1 January 2027
 - Owners and admins can now create, view, edit and delete surveys. Each has its own link, questions and answers, and opens after training or until a chosen day.
 - Questions can be answered with faces, stars, buttons, drop-down lists, tick boxes or short answers, and each is shown only to the people it is for.
 
-## Version 2.2
+## Version 2.2.0
 
 Released 1 January 2027
 
@@ -231,7 +235,7 @@ Released 1 January 2027
 - Recordings are now deleted after 24 hours, and a voice note shows when.
 - Update emails are shorter and come with a PDF guide.
 
-## Version 2.1
+## Version 2.1.0
 
 Released 1 January 2027
 
@@ -317,7 +321,7 @@ Released 1 January 2027
 - Fixed the year in the footer changing an hour late.
 - Fixed the email address breaking onto an extra line on phones.
 
-## Version 2.0
+## Version 2.0.0
 
 Released 31 December 2026
 
@@ -355,7 +359,7 @@ Released 31 December 2026
 - Fixed invitation links being refused on a private preview.
 - Other minor fixes.
 
-## Version 1.1
+## Version 1.1.0
 
 Released 29 December 2026
 

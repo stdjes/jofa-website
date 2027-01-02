@@ -10,3 +10,5 @@ seed/local.json
 cloudflare/dist/
 # The test address, only on the owner's computer
 wrangler.test.jsonc
+# This guide shows the real home page, with a real person. It goes out with the website, but not on GitHub
+guides/3.0.0.pdf
