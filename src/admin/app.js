@@ -1,5 +1,5 @@
-// JOFA Admins on a phone or computer: its chat notifications and its place on the Home Screen. Nothing here runs until someone taps, except the quiet
-// look at what this browser can do. The dashboard keeps its own sign-up, apart from the one the public website may have on the same phone.
+// JOFA Admins on a phone or computer: its chat notifications and its place on the Home Screen. Chat notifications are on unless the person turns them
+// off, but every browser asks its own question first, and only after a tap. So the first tap in the chat brings that question up. The dashboard keeps its own sign-up, apart from the one the public website may have on the same phone.
 import { call, HERE } from './kit.jsx';
 import { able, addable, addHome, android, inApp, installed, phone, system } from '../push.js';
 export { able, addHome, android, inApp, installed, phone, system };
@@ -20,8 +20,11 @@ async function join() {
 // Must be called straight from a tap: the browser asks its own question first, before anything else is waited for.
 export async function turnOn() { const say = await Notification.requestPermission(); if (say !== 'granted') return say === 'denied' ? 'blocked' : 'closed'; try { await join(); } catch (e) { throw e?.message ? e : new Error('This browser could not turn notifications on. Try again in a minute.'); } return 'on'; }
 export async function turnOff() { keep('off'); const s = await current(); if (!s) return; await bell('stop', { endpoint: s.endpoint }); await s.unsubscribe().catch(() => {}); }
-// Runs quietly after signing in. Signing out ends the sign-up on the site, so this makes it again for someone who had turned it on.
-export async function heal() { if (kept() !== 'on' || able() !== 'ok' || Notification.permission !== 'granted') return false; try { if (!await isOn()) await join(); return true; } catch { return false; } }
+// Runs quietly after signing in, wherever the browser already allows notifications, unless the person turned them off here. Signing out ends the sign-up
+// on the site, so this makes it again too.
+let healing; export const heal = () => healing ||= (async () => { if (kept() === 'off' || able() !== 'ok' || Notification.permission !== 'granted') return false; try { if (!await isOn()) await join(); return true; } catch { return false; } })().finally(() => { healing = null; });
+// Whether the first tap in the chat should bring up the browser's question: not after "off" or the card's cross, and at most once in three days.
+const ASKED = 'jofa-admins-asked'; export const toAsk = () => { try { return able() === 'ok' && Notification.permission === 'default' && kept() !== 'off' && !resting() && Date.now() - Number(localStorage.getItem(ASKED) || 0) > 3 * 864e5; } catch { return false; } }, askedNow = () => { try { localStorage.setItem(ASKED, Date.now()); } catch { /* toAsk says no when nothing can be kept */ } };
 export async function test() { const s = await current(); return s ? (await bell('test', { endpoint: s.endpoint })).is : 'gone'; }
 // Whether this phone or computer has the app: the person said so, the browser said it was added, or it was opened as the app. An iPhone keeps the app and
 // Safari apart, so there only the person can say.

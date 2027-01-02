@@ -7,6 +7,7 @@ Not released yet
 ### Admin panel
 
 - Swipe a message to the right in the chat to reply to it, on a phone or tablet.
+- Chat notifications are now on by default. The phone or computer asks once, at the first tap in the chat. Anyone can turn them off in Settings.
 
 ## Version 3.1.1
 
