@@ -1,5 +1,15 @@
 # Changelog
 
+## Version 3.1.4
+
+Not released yet
+
+### Website
+
+- "Take a survey" is in the menu. On phones it sits just above Join JOFA now, and on computers it is under About.
+- It opens a page with every survey that is open, each on its own card with its closing time and a button to take it. In the last day it counts the hours left. A survey with no closing date says that it can close at any moment. Each phone or computer can answer a survey once. When none is open, the page says so and leads to the Contact page.
+- The page stays out of search engines and the website's own search.
+
 ## Version 3.1.3
 
 Released 2 January 2027

@@ -14,11 +14,11 @@ import { flushSync } from 'react-dom';
 const FIX = () => [['ba', '/fixtures'], ['nw', '/results'], ['ca', '/training'], ['tar', '/events']].map(([i, h], k) => [i, t(`head.fix${k + 1}`), t(`head.fix${k + 1}s`), h]);
 const ABOUT = () => [['sta', '/about'], ['ppl', '/players'], ['eye', '/photos'], ['cam', '/videos'], ['med', '/volunteer'], ['saf', '/safety'], ['tel', '/contact']].map(([i, h], k) => [i, t(`head.ab${k + 1}`), t(`head.ab${k + 1}s`), h]);
 
-function Drop({ label, id, open, set, wide, here, children }) {
+function Drop({ label, id, open, set, wide, two, here, children }) {
   const box = useRef(null);
   return <div ref={box} className={open === id ? 'op1' : ''} onPointerEnter={e => e.pointerType === 'mouse' && set(id)} onPointerLeave={e => e.pointerType === 'mouse' && set('')} onBlur={e => !box.current.contains(e.relatedTarget) && set('')} onKeyDown={e => { if (e.key === 'Escape') { set(''); box.current.querySelector('button').focus(); } }}>
     <button type="button" className={`it${open === id ? ' op' : here ? ' here' : ''}`} aria-expanded={open === id} onClick={e => set(e.detail === 0 || open !== id ? (open === id ? '' : id) : id)}>{label}<Chev /></button>
-    <div className={`dd1${wide ? ' wide' : ''}`}>{children}</div></div>;
+    <div className={`dd1${wide ? ' wide' : two ? ' duo' : ''}`}>{children}</div></div>;
 }
 // One sign: the sun while the site is dark, the moon while it is light. A tap changes over.
 export function Theme() {
@@ -52,25 +52,25 @@ function Notice() {
 }
 const useAbout = () => useSite().profiles ? ABOUT() : ABOUT().filter(x => x[3] !== '/players');
 export function Header({ teams, find, menu, setMenu, at = '' }) {
-  const about = useAbout(), fix = FIX(), bell = useSite().push;
+  const about = useAbout(), fix = FIX(), { push: bell, survey } = useSite();
   const [open, set] = useState(''), [away, hide] = useState(false), [low, setLow] = useState(false), [ring, heard] = useBell(() => { setMenu(false); set(''); });
   useEffect(() => { let y = scrollY; const f = () => { const n = scrollY; setLow(n > 60); if (Math.abs(n - y) > 8) { hide(n > y && n > 260); if (n > y) set(''); y = n; } }; addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
   return <header className={`${away && !menu ? 'away' : ''}${low || menu ? ' low' : ''}`}><div className={`w hw${bell ? ' hb' : ''}`}><div className="g"><a href="/" aria-label="JOFA home"><Logo className="cl" alt="" /></a>
     <nav aria-label="Main"><Drop id="t" label={t('head.teams')} open={open} set={set} wide here={at.startsWith('/teams')}>{teams.map(x => <a key={x.slug} href={`/teams/${x.slug}`}><div className={`mi mi-${x.slug}`}><img src={x.image} alt="" loading="lazy" /></div>JOFA {x.name}<small>{x.ages}</small></a>)}</Drop>
       <Drop id="f" label={t('head.fixtures')} open={open} set={set} here={fix.some(f => f[3] === at)}>{fix.map(([i, a, s, h]) => <a key={h} href={h}><span className="ics"><Ico n={i} /></span><span>{a}<small>{s}</small></span></a>)}</Drop>
       <div><a className={`it${at.startsWith('/meet-the-team') ? ' here' : ''}`} aria-current={at === '/meet-the-team' ? 'page' : undefined} href="/meet-the-team">{t('head.people')}</a></div><div><a className={`it${at.startsWith('/news') ? ' here' : ''}`} aria-current={at === '/news' ? 'page' : undefined} href="/news">{t('head.news')}</a></div><div><a className={`it${at.startsWith('/partners') ? ' here' : ''}`} aria-current={at === '/partners' ? 'page' : undefined} href="/partners">{t('head.partners')}</a></div>
-      <Drop id="a" label={t('head.about')} open={open} set={set} here={about.some(f => f[3] === at)}>{about.map(([i, a, s, h]) => <a key={h} href={h}><span className="ics"><Ico n={i} /></span><span>{a}<small>{s}</small></span></a>)}</Drop></nav>
+      <Drop id="a" label={t('head.about')} open={open} set={set} two here={about.some(f => f[3] === at)}>{about.map(([i, a, s, h]) => <a key={h} href={h}><span className="ics"><Ico n={i} /></span><span>{a}<small>{s}</small></span></a>)}{survey && <a href={survey} rel="nofollow"><span className="ics"><Ico n="frm" /></span><span>Take a survey<small>Tell us what you think</small></span></a>}</Drop></nav>
     <button type="button" className="sbt" aria-label="Search" onClick={find}><Ico n="sea" /></button><Theme />{bell && ring}<a className="btn run" href="/join">{t('head.join')}</a>
     <button type="button" className="burger" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}><i /><i /></button></div>{bell && heard}{at === '/' && <Notice />}</div></header>;
 }
 export function PhoneMenu({ teams, find, open, close }) {
-  const box = useRef(null), about = useAbout();
+  const box = useRef(null), about = useAbout(), { survey } = useSite();
   useEffect(() => { document.body.classList.toggle('locked', open); if (!open) return; const k = e => { if (e.key === 'Escape') close(); }, m = matchMedia('(min-width:981px)'), w = () => m.matches && close(); addEventListener('keydown', k); m.addEventListener('change', w); return () => { removeEventListener('keydown', k); m.removeEventListener('change', w); }; }, [open]);
   return <div className="mm" ref={box} inert={!open}><button type="button" className="ms" onClick={find}><Ico n="sea" />Search JOFA</button>
     <div className="g"><div className="r1">{t('head.teams')}</div><div className="mt">{teams.map(x => <a key={x.slug} className={`mt-${x.slug}`} href={`/teams/${x.slug}`}>{x.name}<small>{x.ages}</small><img src={x.image} alt="" loading="lazy" /></a>)}</div></div>
     <div className="g"><div className="r1">{t('head.fixtures')}</div><div className="sb">{FIX().map(([i, a, , h]) => <a key={h} href={h}><Ico n={i} />{a === 'Training days' ? 'Training' : a}</a>)}</div></div>
     <div className="two">{[['ppl', t('head.people'), '/meet-the-team'], ['nw', t('head.news'), '/news'], ['cas', t('head.partners'), '/partners'], ...about.map(([i, a, , h]) => [i, a, h])].map(([i, a, h]) => <a className="g r1" key={h} href={h}><Ico n={i} />{a}</a>)}</div>
-    <a className="btn run" href="/join">{t('head.join')}</a></div>;
+    {survey && <a className="btn o" href={survey} rel="nofollow">Take a survey</a>}<a className="btn run" href="/join">{t('head.join')}</a></div>;
 }
 // Shows which part of a result matched, as plain text pieces.
 function Mark({ text, q }) {

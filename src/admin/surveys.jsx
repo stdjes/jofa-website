@@ -9,7 +9,7 @@ export function Surveys({ rest: [id, part] }) {
 }
 function List() {
   const app = useApp(), [d, set] = useState(null); useEffect(() => { call('surveys').then(set, e => { app.fail(e); set({ error: e.message }); }); }, []); if (!d?.rows) return <Wait d={d} />;
-  return <><Top title="Surveys" sub="Ask players, staff, parents or observers anything. Each survey has its own link."><Btn y icon="plus" to="surveys/new">Create a survey</Btn></Top><div className="pn">{d.rows.map(x => <div className="r" key={x.id}><div><b>{x.title}</b> <Pill c={status(x)[1]}>{status(x)[0]}</Pill><br /><span className="mut">{plural(x.n, 'answer')}. {about(x)}</span></div><div className="rb"><Btn to={'surveys/' + x.id}>View</Btn><Btn to={`surveys/${x.id}/edit`}>Edit</Btn></div></div>)}</div></>;
+  return <><Top title="Surveys" sub="Ask players, staff, parents or observers anything. Each survey has its own link, and shows on the website under Take a survey while it is open."><Btn y icon="plus" to="surveys/new">Create a survey</Btn></Top><div className="pn">{d.rows.map(x => <div className="r" key={x.id}><div><b>{x.title}</b> <Pill c={status(x)[1]}>{status(x)[0]}</Pill><br /><span className="mut">{plural(x.n, 'answer')}. {about(x)}</span></div><div className="rb"><Btn to={'surveys/' + x.id}>View</Btn><Btn to={`surveys/${x.id}/edit`}>Edit</Btn></div></div>)}</div></>;
 }
 function View({ id }) {
   const app = useApp(), [d, set] = useState(null), [ask, setAsk] = useState(false); useEffect(() => { call('survview', { id }).then(set, e => { app.fail(e); set({ error: e.message }); }); }, []); if (!d?.days) return <Wait d={d} />; const put = (b, say) => call('survset', { id, ...b }).then(r => { set(o => ({ ...o, ...r })); app.say(say); }, app.fail);

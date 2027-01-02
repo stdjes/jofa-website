@@ -25,14 +25,14 @@ test('an open page can ask whether anything is new, and is told only what has ch
   for (const p of ['', 'x', '//evil.example', '/a?b', '/<b>', '/' + 'a'.repeat(200), adminPath(), privatePath() + '/card', privatePath() + '/register', surveyPath()]) assert.notEqual((await ask(`/api/live?at=${encodeURIComponent(p)}`)).status, 200, p);
 });
 test('every page opens, and every link and picture on it leads somewhere', async () => {
-  const seen = new Set(), todo = ['/'], files = new Set();
+  const seen = new Set(), todo = ['/'], files = new Set(), survey = (await import('../lib/survey.js')).surveyPath();
   while (todo.length) {
-    const p = todo.pop(); if (seen.has(p)) continue; seen.add(p); const r = await ask(p); assert.equal(r.status, 200, p); if (!/html/.test(r.headers['content-type'])) continue;
+    const p = todo.pop(); if (seen.has(p)) continue; seen.add(p); const r = await ask(p); assert.equal(r.status, 200, p); if (!/html/.test(r.headers['content-type'])) continue; if (p === survey) { assert.match(r.headers['x-robots-tag'], /noindex/); continue; } // it draws itself once it is open
     assert.doesNotMatch(r.text, /<[^>]+\s(?:style|on[a-z]+)=/, p); assert.match(r.text, /<h1/, p); assert.equal(r.text.match(/<h1/g).length, 1, p + ' has one main heading'); assert.match(r.text, /<title>[^<]+<\/title>/);
     for (const [, h] of r.text.matchAll(/href="(\/[^"#]*)(?:#[^"]*)?"/g)) if (!/^\/(assets|img|fonts)/.test(h)) todo.push(h.replaceAll('&amp;', '&'));
     for (const [, s] of r.text.matchAll(/src="(\/img\/[^"]+)"/g)) files.add(s);
   }
-  assert.ok(seen.size > 20, [...seen].join(' ')); for (const f of files) assert.equal((await ask(f)).status, 200, f);
+  assert.ok(seen.has(survey), 'the menu leads to the surveys'); assert.ok(seen.size > 20, [...seen].join(' ')); for (const f of files) assert.equal((await ask(f)).status, 200, f);
 });
 test('unknown and awkward addresses are turned away', async () => { for (const p of ['/teams/nobody', '/teams/__proto__', '/news/none', '/news/..%2f..%2fdata%2fkey', '/data/key', '/constructor', '/api/form/contact']) assert.equal((await ask(p)).status, 404, p); });
 test('a child\'s form is stored locked, once, and can be opened only with the key', () => {
