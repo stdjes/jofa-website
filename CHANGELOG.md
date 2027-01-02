@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 2.6.1
+
+Released 2 January 2027
+
+### Website
+
+- People who follow training now hear about a cancelled or restored day after about one minute, instead of five.
+
 ## Version 2.6
 
 Released 2 January 2027
