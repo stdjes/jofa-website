@@ -1,7 +1,7 @@
 // The chat as this page knows it. One question to the site stays open until something is new, so messages arrive by themselves on every page of the admin.
 import { useSyncExternalStore } from 'react';
 import { call } from './kit.jsx';
-const none = () => ({ ready: false, rows: [], out: [], team: [], tasks: [], pin: null, doing: [], n: 0, news: 0, newsTop: 0, seen: 0, me: 0, more: false, lost: false, peek: null });
+const none = () => ({ ready: false, rows: [], out: [], team: [], tasks: [], pin: null, doing: [], n: 0, news: 0, newsTop: 0, seen: 0, me: 0, from: -1, more: false, lost: false, peek: null });
 let s = none(), run = 0, stop = null, rev = -1, turn = ''; const ears = new Set(), set = p => { s = { ...s, ...p }; ears.forEach(f => f()); };
 export const now = () => s, useChat = () => useSyncExternalStore(f => { ears.add(f); return () => ears.delete(f); }, now);
 const top = l => l.reduce((n, r) => Math.max(n, r.id), 0), nap = ms => new Promise(r => setTimeout(r, ms));
@@ -17,8 +17,9 @@ function arrived(l) {
   if (soundOn() && !(document.hidden && window.Notification?.permission === 'granted' && localStorage.getItem('jofa-admins-push') === 'on')) ring();
 }
 function take(d) {
+  if (s.ready && !d.all && d.from !== s.from) { rev = -1; turn = ''; return; } // the older messages were just shown or hidden, so this page starts again
   const first = !s.ready, was = top(s.rows), rows = d.all ? d.rows : merge(s.rows, d.rows), news = first ? [] : d.rows.filter(r => !r.gone && r.id > was && r.by !== d.me); rev = d.rev; turn = d.turn;
-  const got = new Set(rows.map(r => r.uid)); set({ ready: true, lost: false, rows, out: s.out.filter(o => !got.has(o.uid)), team: d.team, tasks: d.tasks, pin: d.pin, doing: d.doing, n: d.n, news: d.news, newsTop: d.newsTop, seen: Math.max(s.seen, d.seen), me: d.me, ...(d.all ? { more: d.more } : {}), ...(news.length ? { peek: news.at(-1) } : {}) });
+  const got = new Set(rows.map(r => r.uid)); set({ ready: true, lost: false, rows, out: s.out.filter(o => !got.has(o.uid)), team: d.team, tasks: d.tasks, pin: d.pin, doing: d.doing, n: d.n, news: d.news, newsTop: d.newsTop, seen: Math.max(s.seen, d.seen), me: d.me, from: d.from, ...(d.all ? { more: d.more } : {}), ...(news.length ? { peek: news.at(-1) } : {}) });
   if (news.length) arrived(news);
 }
 const TAB = Math.random().toString(36).slice(2, 12), LONG = 30 * 6e4; let hidden = 0; const shown = () => document.visibilityState === 'visible', at = () => location.hash.slice(1, 80);
