@@ -8,7 +8,7 @@ Not released yet
 
 - Swipe a message to the right in the chat to reply to it, on a phone or tablet.
 - Chat notifications are now on by default. The phone or computer asks once, at the first tap in the chat. Anyone can turn them off in Settings.
-- A new person sees only the chat messages sent after they were added. An owner or admin can show them the older ones, and hide them again, in Settings, then Admins.
+- A new person sees only the chat messages sent after they were added. An owner or admin can show the older ones to a particular new person, and hide them again, under the plus button in the chat, Message history.
 
 ## Version 3.1.1
 
