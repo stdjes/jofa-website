@@ -115,8 +115,8 @@ export const EventCard = ({ e, pic }) => <div className={`g ev${e.state === 'Pos
 const Soon = ({ list }) => list.length > 0 && <section id="events" className="slab coal"><div className="w"><div className="hd"><h2>{t('home.ev')}</h2><a className="btn o s" href="/events">{t('home.evall')}</a></div><div className={`evs${list.length > 1 ? ' two2' : ''}`}>{list.map(e => <EventCard key={e.id} e={e} />)}</div></div></section>;
 export const Join = ({ teams }) => <section id="join" className="js"><div className="w"><div className="jn"><Pitch c="p-join" /><div className="tx"><h2>{t('home.jn')}</h2><p>{t('home.jnt')}</p><a className="btn k" href="/join">{t('home.jnb')}</a></div><div className="cl2"><img src="/people/group.webp" alt="" loading="lazy" /></div><div className="f gw"><b>{t('home.jnc')}</b>{teams.map(t => <a className="pk" key={t.slug} href={`/teams/${t.slug}#form`}>{t.name}<span>{t.ages}</span></a>)}</div></div></div></section>;
 
-// Opens WhatsApp once the academy has added its number; until then, the contact page.
-function Fab() { const n = useSite().whatsapp.replace(/\D/g, ''); return <a className="fab gy" href={n ? 'https://wa.me/' + n : '/contact'} rel="noopener" aria-label={n ? 'Message JOFA on WhatsApp' : 'Contact JOFA'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 20l1.3-4A8.500 8.500 0 1 1 8.500 19z" /></svg></a>; }
+// Opens the contact page, where the phone numbers, WhatsApp, email and address are.
+const Fab = () => <a className="fab gy" href="/contact" aria-label="Contact JOFA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 20l1.3-4A8.500 8.500 0 1 1 8.500 19z" /></svg></a>;
 // Right after the first screen, so partners are seen early without crowding the top.
 function Backers() { return useSite().partners?.length > 0 && <section className="pst" aria-label={t('home.par')}><div className="w"><h2>{t('home.par')}</h2><Partners /></div></section>; }
 export function Home({ data: d }) {

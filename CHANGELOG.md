@@ -1,5 +1,14 @@
 # Changelog
 
+## Version 3.0.1
+
+Released 2 January 2027
+
+### Website
+
+- Player cards now show the scores for every player who has them. Only the face still needs the player to agree.
+- The round button on the home page opens the Contact page again, not WhatsApp.
+
 ## Version 3.0.0
 
 Released 2 January 2027

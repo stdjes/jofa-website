@@ -355,10 +355,10 @@ test('a profile needs agreement, and never shows anything private', async () => 
   await fresh('player', { ...v, agreed: true, profile: true }, id); const p = await ask(url); assert.equal(p.status, 200); assert.ok(p.text.includes(pic)); assert.doesNotMatch(p.text, /Hiddenname/); assert.match(p.text, /noindex/); assert.match((await ask('/players')).text, /Zainab/); assert.ok(!(await ask('/sitemap.xml')).text.includes(url)); assert.equal((await ask(`/players/wrong-${id}`)).status, 302);
   await fresh('player', { ...v, agreed: true, profile: true, visible: false }, id); assert.equal((await ask(url)).status, 404, 'hiding the player hides the page');
 });
-test('a player card shows the foot and, once agreed, the scores, but never the age', async () => {
+test('a player card shows the foot and the scores without asking, but never the age', async () => {
   const v = { team: 'promise', first: 'Ebuka', last: 'Nwosu', number: 27, position: 'MF', visible: true, agreed: false, born: `${new Date().getFullYear() - 14}-01-01`, foot: 'Left', tech: 24, phys: 0, ment: '' }, { id } = await fresh('player', v), card = async () => (await import('../lib/content.js')).playersPage().players.find(p => p.card.name === 'Ebuka').card;
   for (const bad of [{ tech: 31 }, { phys: -1 }, { ment: 12.5 }, { foot: 'Neither' }]) await refused('player', { ...v, ...bad }, id);
-  let c = await card(); assert.equal(c.foot, 'Left'); assert.ok(!('tech' in c) && !('age' in c), 'scores wait for agreement'); await fresh('player', { ...v, agreed: true }, id); c = await card(); assert.deepEqual([c.tech, c.phys, 'ment' in c, 'age' in c, 'born' in c], [24, 0, false, false, false]);
+  let c = await card(); assert.equal(c.foot, 'Left'); for (const agreed of [false, true]) { await fresh('player', { ...v, agreed }, id); c = await card(); assert.ok(!('face' in c), 'the face still waits'); assert.deepEqual([c.tech, c.phys, 'ment' in c, 'age' in c, 'born' in c], [24, 0, false, false, false]); }
   const { tech, phys, ment, foot, ...older } = v; await fresh('player', { ...older, agreed: true }, id); c = await card(); assert.deepEqual([c.foot, c.tech], ['Left', 24], 'a form without these answers leaves them alone');
 });
 test('a break calls off every training day between two dates, for all or some teams, and comes back whole', async () => {
