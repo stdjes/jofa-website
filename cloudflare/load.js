@@ -30,8 +30,8 @@ function accounts(list) {
     db.exec('DELETE FROM logins'); db.exec('DELETE FROM admins');
     for (const a of list) {
       const salt = Buffer.from(a.salt, 'base64'), hash = Buffer.from(a.hash, 'base64'); if (salt.length !== 32 || hash.length !== 64) throw new Error('bad account');
-      db.prepare('INSERT INTO admins(id, name, login, main, perms, active, salt, hash, totp, totp_last, backup, created, title, joined) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,1)')
-        .run(a.id, a.name, a.login, a.main, a.perms, a.active, salt, moved(hash), a.totp ? lock(a.totp, `totp ${a.id}`) : null, a.totp_last, a.backup, a.created, a.title);
+      db.prepare('INSERT INTO admins(id, name, login, main, perms, active, salt, hash, totp, totp_last, backup, created, title, coach, joined) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)')
+        .run(a.id, a.name, a.login, a.main, a.perms, a.active, salt, moved(hash), a.totp ? lock(a.totp, `totp ${a.id}`) : null, a.totp_last, a.backup, a.created, a.title, a.coach ?? 0);
     }
   });
   return { ok: true, accounts: list.length };

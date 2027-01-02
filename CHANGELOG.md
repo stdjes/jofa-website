@@ -8,6 +8,7 @@ Not released yet
 
 - Added Chats: a live team chat for everyone who signs in, with text, voice recordings, and replies. Press and hold a message to reply, copy it, or see who has viewed it and who has not. Messages arrive without refreshing.
 - Owners and admins can make polls, give tasks to a person with a date, turn a message into a task, and pin one message at the top.
+- Each person's tag shows beside their name in the chat. Coaches are tagged Coach by themselves.
 - Anyone can share a match, an event or a story in the chat.
 - Anyone can share photos, made small on the phone first, and PDF, Word, Excel, PowerPoint or text files up to 5 MB. Videos go in as links.
 - The chat is never cleared by itself. Owners and admins see how much room it uses in Settings.
@@ -19,6 +20,35 @@ Not released yet
 - Added ticks to your own messages: one when sent, two when everybody has it, two blue when everybody has viewed it. "See who has viewed it" shows the same for each person.
 - Added emojis beside the plus button, with skin colours and the ones used last.
 - Chats is now in the menu at the bottom on a phone.
+
+## Version 2.7
+
+Released 2 January 2027
+
+<!-- Official release: email the owners -->
+
+### Admin panel
+
+- Added Coach as a type of person, beside Owner, Admin and Staff. You choose what each coach can do, and line-ups can be part of it.
+- Added tags, such as Media, News or Register. A tag shows beside the person's name and does not change what they can do.
+
+### Website
+
+- An open page now keeps itself up to date. New notifications, matches and training changes show without a refresh, and the page checks again whenever it is opened.
+- Automatic notifications now go out about one minute after something is published, instead of five.
+- Send me a test now shows only after notifications are saved.
+
+### Bug fixes
+
+- A new notification no longer stays hidden when the website or app is reopened on a phone.
+
+## Version 2.6.1
+
+Released 2 January 2027
+
+### Website
+
+- People who follow training now hear about a cancelled or restored day after about one minute, instead of five.
 
 ## Version 2.6
 

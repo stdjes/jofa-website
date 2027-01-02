@@ -19,7 +19,7 @@ for (const name of names) await send({ picture: { name, body: fs.readFileSync(pa
 console.log((await send({ content })).counts, `${names.length} pictures`);
 if (process.env.ACCOUNTS === '1') {
   const { db: here } = await import('../lib/platform.js'), { unlock } = await import('../lib/box.js');
-  const accounts = here.prepare('SELECT id, name, login, main, perms, active, salt, hash, totp, totp_last, backup, created, title FROM admins WHERE joined=1 AND hash IS NOT NULL').all()
+  const accounts = here.prepare('SELECT id, name, login, main, perms, active, salt, hash, totp, totp_last, backup, created, title, coach FROM admins WHERE joined=1 AND hash IS NOT NULL').all()
     .map(a => ({ ...a, salt: Buffer.from(a.salt).toString('base64'), hash: Buffer.from(a.hash).toString('base64'), totp: a.totp && unlock(a.totp, `totp ${a.id}`) }));
   console.log(`${(await send({ accounts })).accounts} accounts`);
 }

@@ -21,6 +21,8 @@ const SIGN = { 1: 'ba', 2: 'ca', 4: 'nw', 8: 'tar' }, ago = ms => { const m = Ma
 export function useBell(shut) {
   const list = useSite().bell || [], box = useRef(null), btn = useRef(null), [at, setAt] = useState(0), [open, setOpen] = useState(false), [to, setTo] = useState(Infinity), fresh = x => x.id > to && (to > 0 || Date.now() - x.made < NEW), n = list.filter(fresh).length, [was, setWas] = useState([]), [on, setOn] = useState(false);
   useEffect(() => setTo(readTo()), []);
+  // One that arrives while the list is open is marked new there, and counts as read.
+  useEffect(() => { if (!open) return; const l = list.filter(fresh).map(x => x.id); if (!l.length) return; setWas(w => [...new Set([...w, ...l])]); const top = list[0].id; setTo(top); try { localStorage.setItem(READ, top); } catch { /* it counts them again next time */ } }, [open, list[0]?.id]);
   const flip = () => { if (open) return setOpen(false); shut(); const r = btn.current.getBoundingClientRect(); setAt(box.current.getBoundingClientRect().right - r.left - r.width / 2); mine().then(m => setOn(!!m), () => {}); setWas(list.filter(fresh).map(x => x.id)); setOpen(true); const top = list[0]?.id; if (top) { setTo(top); try { localStorage.setItem(READ, top); } catch { /* it counts them again next time */ } } };
   useEffect(() => {
     if (!open) return; const y = scrollY, f = e => { if (e.type === 'scroll' ? Math.abs(scrollY - y) > 50 : e.type === 'keydown' ? e.key === 'Escape' : ![box, btn].some(x => x.current?.contains(e.target))) { setOpen(false); if (e.type === 'keydown') btn.current?.focus(); } }, l = ['pointerdown', 'keydown', 'scroll'];
@@ -86,7 +88,6 @@ function Sheet({ close }) {
       {sided && <fieldset className="blc"><legend>Matches and training for</legend><div><button type="button" aria-pressed={!only.length} onClick={() => setOnly([])}>All teams</button>{teams.map(x => <button type="button" key={x.slug} aria-pressed={only.includes(x.slug)} onClick={() => pick(x.slug)}>{x.name}</button>)}</div></fieldset>}
       <div className="bla"><button type="button" className="btn" disabled={!!busy || !want.length} onClick={save}>{busy === 'save' ? 'One moment' : was ? 'Save' : 'Turn on notifications'}</button>{was && <button type="button" className="btn o" disabled={!!busy} onClick={stop}>{busy === 'stop' ? 'Stopping' : 'Stop them all'}</button>}</div>
       <p className="bls er" role="alert">{say || (!want.length ? was ? 'Choose at least one, or stop them all.' : 'Choose at least one.' : '')}</p>
-      {was && <Try lost={lost} />}
       <p className="blf">We keep only what you choose here, and not your name. <a href="/privacy">Privacy policy</a></p></>}
     {is === 'done' && <><p className="bls">We will tell you about {told(was, teams)}. To change this, tap the bell at the top of any page.</p><Try lost={lost} /><Home thing={thing} close={close} /></>}
     {is === 'stopped' && <><p className="bls">This {thing} will get no more from JOFA. To start again, tap the bell at the top of any page.</p><button type="button" className="btn" onClick={close}>Done</button></>}
@@ -95,22 +96,25 @@ function Sheet({ close }) {
 // Shown once someone has had a moment to look around, never on top of a form, a menu or another window.
 const FORMS = /^\/(join|teams|contact|volunteer|partners|privacy|safety)(\/|$)/;
 export function Bell() {
-  const on = useSite().push, [open, setOpen] = useState(false), [n, setN] = useState(0), [card, setCard] = useState(''), [thing, setThing] = useState('phone'), [lost, setLost] = useState(false), [pop, setPop] = useState(null);
+  const { push: on, bell = [] } = useSite(), top = bell[0], known = useRef(top?.id || 0), said = useRef(''), timer = useRef(0), [open, setOpen] = useState(false), [n, setN] = useState(0), [card, setCard] = useState(''), [thing, setThing] = useState('phone'), [lost, setLost] = useState(false), [pop, setPop] = useState(null);
   useEffect(() => { seen(); document.addEventListener('visibilitychange', seen); return () => document.removeEventListener('visibilitychange', seen); }, []);
   useEffect(() => { const f = () => { setCard(c => c && 'bye'); setN(x => x + 1); setOpen(true); }; addEventListener(OPEN, f); return () => removeEventListener(OPEN, f); }, []);
   useEffect(() => {
-    if (!on || self !== top) return; let t, over = false; setThing(phone() ? 'phone' : 'computer');
+    if (!on || self !== window.top) return; let t, over = false; setThing(phone() ? 'phone' : 'computer');
     const offer = () => { if (over) return; t = setInterval(() => { if (document.hidden || document.querySelector('dialog[open], .m-open') || document.activeElement?.matches('input,textarea,select') || document.body.classList.contains('locked')) return; clearInterval(t); setCard('here'); }, 7000); };
     // JOFA opened from the Home Screen asks again even if the card was closed in the browser, because the phone counts it as a separate app.
     heal().then(r => { if (r === 'on' || over || FORMS.test(location.pathname)) return; if (r === 'lost') { if (!lostResting()) { setLost(true); offer(); } return; } const a = able(); if (a === 'iphone' ? !resting() : a === 'ok' && Notification.permission === 'default' && !(installed() ? lostResting() : resting())) offer(); });
     return () => { over = true; clearInterval(t); };
   }, [on]);
-  // One that arrives while this page is in view.
+  // One that arrives while this page is in view, from the phone's own notifications or from the page asking by itself. Each shows once.
+  const show = m => { if (said.current === m.title) return; said.current = m.title; clearTimeout(timer.current); setPop({ ...m, k: Date.now() }); timer.current = setTimeout(() => setPop(null), 12e3); };
+  useEffect(() => { if (!top || top.id <= known.current) return; known.current = top.id; if (!document.hidden && self === window.top && Date.now() - top.made < 3e5 && !document.querySelector('dialog[open], .bb.on')) show({ title: top.title, body: top.body, url: top.url }); }, [top?.id]);
+  useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
-    const sw = navigator.serviceWorker; if (!sw || self !== top) return; let t; const f = e => { const m = e.data; if (m?.jofa !== 'push' || m.tag === 'test' || typeof m.title !== 'string' || typeof m.url !== 'string' || !m.url.startsWith(location.origin + '/')) return; clearTimeout(t); setPop({ ...m, k: Date.now() }); t = setTimeout(() => setPop(null), 12e3); };
-    sw.addEventListener('message', f); return () => { clearTimeout(t); sw.removeEventListener('message', f); };
+    const sw = navigator.serviceWorker; if (!sw || self !== window.top) return; const f = e => { const m = e.data; if (m?.jofa !== 'push' || m.tag === 'test' || typeof m.title !== 'string' || typeof m.url !== 'string' || !m.url.startsWith(location.origin + '/')) return; show(m); };
+    sw.addEventListener('message', f); return () => { sw.removeEventListener('message', f); };
   }, []);
   const shut = () => { rest(); restLost(); setCard('bye'); };
-  return <>{pop && <section key={pop.k} className="bcd pop here" role="status"><span className="bli"><Ico n="bel" /></span><div><b>{pop.title}</b>{pop.body && <p>{pop.body}</p>}<a className="btn s" href={pop.url} onClick={() => setPop(null)}>Open</a></div><button type="button" className="x" aria-label="Close" onClick={() => setPop(null)}><Ico n="x" /></button></section>}{card && <section className={`bcd ${card}`} aria-label="Notifications" inert={card === 'bye'} onAnimationEnd={() => card === 'bye' && setCard('')}><span className="bli"><Ico n="bel" /></span><div><b>{lost ? 'Your notifications have stopped' : `Get JOFA updates on your ${thing}`}</b><p>{lost ? `This ${thing} is no longer getting them. It takes one tap to fix.` : 'Matches, training, news and events. You choose which.'}</p><button type="button" className="btn s" onClick={openBell}>{lost ? 'Turn them back on' : 'Choose updates'}</button></div><button type="button" className="x" aria-label="Close, and do not show this again for a while" onClick={shut}><Ico n="x" /></button></section>}
+  return <>{pop && <section key={pop.k} className="bcd pop here" role="status"><span className="bli"><Ico n="bel" /></span><div><b>{pop.title}</b>{pop.body && <p>{pop.body}</p>}<a className="btn s" href={pop.url} onClick={() => setPop(null)}>Open</a></div><button type="button" className="x" aria-label="Close" onClick={() => setPop(null)}><Ico n="x" /></button></section>}{card && !pop && <section className={`bcd ${card}`} aria-label="Notifications" inert={card === 'bye'} onAnimationEnd={() => card === 'bye' && setCard('')}><span className="bli"><Ico n="bel" /></span><div><b>{lost ? 'Your notifications have stopped' : `Get JOFA updates on your ${thing}`}</b><p>{lost ? `This ${thing} is no longer getting them. It takes one tap to fix.` : 'Matches, training, news and events. You choose which.'}</p><button type="button" className="btn s" onClick={openBell}>{lost ? 'Turn them back on' : 'Choose updates'}</button></div><button type="button" className="x" aria-label="Close, and do not show this again for a while" onClick={shut}><Ico n="x" /></button></section>}
     <Dialog open={open} onClose={() => setOpen(false)} className="s-bel" label="Notifications"><Sheet key={n} close={() => setOpen(false)} /></Dialog></>;
 }
