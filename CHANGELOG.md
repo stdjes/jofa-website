@@ -2,7 +2,7 @@
 
 ## Version 3.1.3
 
-Not released yet
+Released 2 January 2027
 
 ### Admin panel
 
