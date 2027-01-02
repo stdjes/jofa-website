@@ -1,4 +1,5 @@
 // Recording a voice message: a bin on the left, the time and moving bars, and a button to send. The phone's noise filters stay off, because they muffle a voice.
+// Small on purpose, to save room, and still clear: 24 kbps for Opus, 32 for AAC, the least an iPhone accepts.
 import { useEffect, useRef, useState } from 'react';
 import { Ico } from './kit.jsx';
 import { SLICE } from './live.js';
@@ -12,7 +13,7 @@ export function Record({ done, fail, ear }) {
     (async () => {
       if (!navigator.mediaDevices || !window.MediaRecorder) return fail(new Error('This browser cannot record.'));
       try { s.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, noiseSuppression: false, echoCancellation: false, autoGainControl: true } }); } catch { if (!dead) fail(new Error('The microphone is not allowed. Allow it for this page in your browser or phone settings, then try again.')); return; }
-      if (dead) return end(); const type = KINDS.find(k => MediaRecorder.isTypeSupported(k)), m = s.rec = new MediaRecorder(s.stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 48000 }); m.ondataavailable = e => { if (e.data.size) s.parts.push(e.data); };
+      if (dead) return end(); const type = KINDS.find(k => MediaRecorder.isTypeSupported(k)), m = s.rec = new MediaRecorder(s.stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: /opus/.test(type) ? 24e3 : 32e3 }); m.ondataavailable = e => { if (e.data.size) s.parts.push(e.data); };
       m.onstop = () => { const t = Math.round((Date.now() - s.from) / 1000); end(); if (dead || s.bin) return dead || done(null); const kind = (m.mimeType || type || 'audio/webm').split(';')[0], blob = new Blob(s.parts, { type: kind }); if (t < 1 || !blob.size) return fail(new Error('That recording was too short. Hold on a little longer.')); done({ blob, secs: Math.min(t, MOST), bars: shape(s.loud), parts: Math.ceil(blob.size / SLICE) }); };
       let an, buf; try { an = a.createAnalyser(); an.fftSize = 1024; a.createMediaStreamSource(s.stream).connect(an); buf = new Uint8Array(1024); } catch { an = null; }
       m.start(1000); s.from = Date.now(); setOn(true); let n = 0;

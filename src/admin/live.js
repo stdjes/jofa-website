@@ -38,9 +38,10 @@ export function start(out) {
   return () => { run++; stop?.abort(); clearTimeout(t); document.removeEventListener('visibilitychange', see); removeEventListener('hashchange', again); removeEventListener('pointerdown', wake); s = none(); };
 }
 export const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
+export const own = new Map(); // what this page sent, so its own photo is not fetched back
 const put = r => set({ rows: merge(s.rows, [r]), tasks: r.kind === 'task' ? s.tasks.some(t => t.id === r.id) ? s.tasks.map(t => t.id === r.id ? r : t) : [...s.tasks, r] : s.tasks, out: s.out.filter(o => o.uid !== r.uid) });
 // Shows at once, greyed until the site has it. One that fails stays, with a button to try again.
-export async function send(m) { const o = { uid: newId(), at: Date.now(), ...m, state: 'going' }; set({ out: [...s.out.filter(x => x.uid !== o.uid), o] }); await push(o); }
+export async function send(m) { const o = { uid: newId(), at: Date.now(), ...m, state: 'going' }; if (o.kind === 'photo') own.set(o.uid, URL.createObjectURL(o.blob)); set({ out: [...s.out.filter(x => x.uid !== o.uid), o] }); await push(o); }
 async function push(o) {
   try { if (o.blob) for (let n = 0; n < o.parts; n++) await call('chatvoice', { part: `${o.uid}.${n}` }, o.blob.slice(n * SLICE, (n + 1) * SLICE, o.blob.type)); const { blob, state, why, at: _, answer, ...b } = o; put((await call('chatsend', { ...b, reply: o.reply ?? null })).row); }
   catch (e) { set({ out: s.out.map(x => x.uid === o.uid ? { ...x, state: 'failed', why: e.message } : x) }); }
