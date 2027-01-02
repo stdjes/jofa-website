@@ -14,7 +14,7 @@ export class Site extends DurableObject {
     ctx.blockConcurrencyWhile(async () => { const { listener } = await import('../lib/app.js'); if (!server) server = http.createServer(listener).listen(PORT); });
   }
   fetch(request) { return handleAsNodeRequest(PORT, request); }
-  async alarm() { await import('../lib/app.js'); await ring({ mail: (await import('../lib/send.js')).deliver, push: (await import('../lib/push.js')).tick }); } // emails and notifications waiting to go
+  async alarm() { await import('../lib/app.js'); await ring({ mail: (await import('../lib/send.js')).deliver, push: (await import('../lib/push.js')).tick, chat: (await import('../lib/admin/chat.js')).deliver }); } // emails and notifications waiting to go
   async remind() { await import('../lib/app.js'); await (await import('../lib/push.js')).tick(); } // matches, training and events that are close
   async listen() { await import('../lib/app.js'); return (await import('../lib/admin/reports.js')).listen(); } // voice notes waiting for their words
   async morning() { await import('../lib/app.js'); return (await import('../lib/admin/reports.js')).morning(); } // writes the summaries that are due

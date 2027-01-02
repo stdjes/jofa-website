@@ -1,5 +1,20 @@
 # Changelog
 
+## Version 3.0
+
+Not released yet
+
+### Admin panel
+
+- Added Chats: a live team chat for everyone who signs in, with text, voice recordings, replies, and who has read each message and who has not. Messages arrive without refreshing.
+- Owners and admins can make polls, give tasks to a person with a date, turn a message into a task, and pin one message at the top.
+- Anyone can share a match, an event or a story in the chat.
+- Added Updates: what went on the website and what someone is working on now. Staff see website changes only, never forms.
+- Added the JOFA Admins app, with a white icon, for a phone's Home Screen or a computer. It opens on the chat.
+- Added chat notifications. Only the chat shows on a phone, as one notification that counts the new messages.
+- Added a light and a dark look for the chat, and a sound that can be turned off.
+- Chats is now in the menu at the bottom on a phone.
+
 ## Version 2.6
 
 Released 2 January 2027

@@ -1,0 +1,27 @@
+// JOFA Admins on a phone or computer: its chat notifications and its place on the Home Screen. Nothing here runs until someone taps, except the quiet
+// look at what this browser can do. The dashboard keeps its own sign-up, apart from the one the public website may have on the same phone.
+import { call, HERE } from './kit.jsx';
+import { able, addable, addHome, android, inApp, installed, phone, system } from '../push.js';
+export { able, addHome, android, inApp, installed, phone, system };
+// On Android the menu always has it, even when the browser does not offer it, for example because the public JOFA app is already there.
+export const addWay = () => installed() || inApp() ? '' : addable() || (android() ? 'menu' : '');
+const FILE = '/push-admins.js'; let rule; const file = () => window.trustedTypes ? (rule ||= trustedTypes.createPolicy('jofa-sw', { createScriptURL: s => { if (s !== FILE) throw new TypeError('Not allowed'); return s; } })).createScriptURL(FILE) : FILE;
+const bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), sameKey = (a, b) => !!a && a.byteLength === b.length && new Uint8Array(a).every((x, i) => x === b[i]);
+const reg = async () => { const r = await navigator.serviceWorker.getRegistration(HERE); return r && new URL(r.scope).pathname === HERE ? r : null; }, current = async () => (await reg())?.pushManager.getSubscription() ?? null;
+const KEPT = 'jofa-admins-push', keep = v => { try { localStorage.setItem(KEPT, v); } catch { /* then it cannot be repaired by itself */ } }, kept = () => { try { return localStorage.getItem(KEPT); } catch { return null; } };
+const bell = (act, body = {}) => call('chatbell', { do: act, ...body });
+export async function isOn() { if (able() !== 'ok' || Notification.permission !== 'granted') return false; const s = await current(); return !!s && (await bell('look', { endpoint: s.endpoint })).in; }
+async function join() {
+  const r = await navigator.serviceWorker.register(file(), { scope: HERE }); if (!r.active) await new Promise((ok, no) => { const w = r.installing || r.waiting, t = setTimeout(no, 20e3); w?.addEventListener('statechange', () => w.state === 'activated' && (clearTimeout(t), ok())); });
+  const k = bytes((await bell('key')).key); let s = await r.pushManager.getSubscription(); if (s && !sameKey(s.options.applicationServerKey, k)) { await s.unsubscribe(); s = null; }
+  try { s ||= await Promise.race([r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k }), new Promise((_, no) => setTimeout(no, 20e3))]); } catch { throw new Error('This browser could not turn notifications on. Check your connection, or try Chrome or Safari.'); }
+  await bell('save', { sub: s.toJSON() }); keep('on');
+}
+// Must be called straight from a tap: the browser asks its own question first, before anything else is waited for.
+export async function turnOn() { const say = await Notification.requestPermission(); if (say !== 'granted') return say === 'denied' ? 'blocked' : 'closed'; try { await join(); } catch (e) { throw e?.message ? e : new Error('This browser could not turn notifications on. Try again in a minute.'); } return 'on'; }
+export async function turnOff() { keep('off'); const s = await current(); if (!s) return; await bell('stop', { endpoint: s.endpoint }); await s.unsubscribe().catch(() => {}); }
+// Runs quietly after signing in. Signing out ends the sign-up on the site, so this makes it again for someone who had turned it on.
+export async function heal() { if (kept() !== 'on' || able() !== 'ok' || Notification.permission !== 'granted') return false; try { if (!await isOn()) await join(); return true; } catch { return false; } }
+export async function test() { const s = await current(); return s ? (await bell('test', { endpoint: s.endpoint })).is : 'gone'; }
+// Closing the card keeps it away for a month, or three days in the app itself, where notifications are the point.
+const NAME = 'jofa-admins-card'; export const resting = () => { try { return Date.now() - Number(localStorage.getItem(NAME) || 0) < (installed() ? 3 : 30) * 864e5; } catch { return true; } }, rest = () => { try { localStorage.setItem(NAME, Date.now()); } catch { /* it asks again next time */ } };
