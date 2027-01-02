@@ -1,5 +1,16 @@
 # Changelog
 
+## Version 3.1.5
+
+Released 2 January 2027
+
+### Security
+
+- A full security check of the website and the admin.
+- A new person never gets the account number of someone who was removed, so they can never see or delete that person's old messages, tasks or recordings.
+- Changing or resetting a password, or turning on two-factor authentication, also stops chat notifications on the other phones and computers it signs out.
+- Requests made to look like the website's own, with odd contents, are turned away sooner.
+
 ## Version 3.1.4
 
 Released 2 January 2027

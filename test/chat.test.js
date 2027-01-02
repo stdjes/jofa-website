@@ -118,3 +118,14 @@ test('profile pictures: everyone adds their own, an owner helps anybody, and onl
   const q = await put(own, String(zainab.id)); assert.equal(q.status, 200); assert.notEqual(q.o.tag, r.o.tag); assert.equal((await see(adm, zainab.id, r.o.tag)).status, 404, 'the last picture is gone'); assert.ok(db.prepare("SELECT 1 FROM changes WHERE what LIKE 'Zainab Lawal%picture was changed'").get());
   assert.equal((await api(zainab, 'picgone', { who: 'me' })).status, 200); assert.equal((await look(own)).pics[zainab.id], undefined); await put(own, String(zainab.id)); assert.equal((await api(own, 'remove', { id: zainab.id })).status, 200); assert.ok(!db.prepare('SELECT 1 FROM admin_pics WHERE admin_id=?').get(zainab.id), 'it goes with the person');
 });
+
+test('a new person never gets the number, messages or tasks of somebody who was removed', async () => {
+  const was = await join('Tobenna Eze', 'staff', ['news']), m = await say(was, 'From the person who left'), k = await api(own, 'chatsend', { uid: uid(), kind: 'task', title: 'Count the cones', to: was.id }); assert.equal(k.status, 200);
+  assert.equal((await api(own, 'remove', { id: was.id })).status, 200); const now = await join('Somto Obi', 'staff', ['news']); assert.ok(now.id > was.id); assert.equal((await api(own, 'chatpast', { id: now.id, on: true })).status, 200);
+  const s = await look(now); assert.equal(s.rows.find(r => r.id === m.id).by, was.id); assert.equal((await api(now, 'chatdrop', { id: m.id })).status, 403); assert.equal((await api(now, 'chatdone', { id: k.o.row.id })).status, 403); await api(own, 'remove', { id: now.id });
+});
+test('a new password stops notifications on the phones it signs out, and odd names are turned away', async () => {
+  const p = await join('Ebiere Dokubo', 'staff', ['news']), b = await api(null, 'signin', { login: p.login, password: PW }), other = { cookie: b.cookie, csrf: b.o.csrf }, n = () => db.prepare('SELECT count(*) n FROM chat_subs WHERE admin_id=?').get(p.id).n;
+  await api(p, 'chatbell', { do: 'save', sub: phone('ebiere') }); await api(other, 'chatbell', { do: 'save', sub: phone('ebiere2') }); assert.equal(n(), 2); assert.equal((await api(p, 'password', { old: PW, password: crypto.randomBytes(12).toString('hex') })).status, 200); assert.equal(n(), 1); assert.equal((await api(other, 'chat', { rev: -1 })).status, 401);
+  assert.equal((await api(own, 'search', { q: { toString: 1 } })).status, 400); await api(own, 'remove', { id: p.id });
+});
