@@ -6,7 +6,7 @@ Not released yet
 
 ### Admin panel
 
-- Added Chats: a live team chat for everyone who signs in, with text, voice recordings, replies, and who has read each message and who has not. Messages arrive without refreshing.
+- Added Chats: a live team chat for everyone who signs in, with text, voice recordings, and replies. Press and hold a message to reply, copy it, or see who has viewed it and who has not. Messages arrive without refreshing.
 - Owners and admins can make polls, give tasks to a person with a date, turn a message into a task, and pin one message at the top.
 - Anyone can share a match, an event or a story in the chat.
 - Added Updates: what went on the website and what someone is working on now. Staff see website changes only, never forms.
