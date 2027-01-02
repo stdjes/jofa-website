@@ -6,7 +6,7 @@ Released 2 January 2027
 
 ### Admin panel
 
-- Added a quiet button to put JOFA Admins on a phone or computer at any time. It is under More on a phone, and below your name on a computer. It does not show inside the app itself.
+- Home now has a small card that puts JOFA Admins on a phone or computer. It stays until the app is there, or until the person says they already have it. The cross hides it for three days. Settings keeps it too.
 
 ## Version 3.1.0
 

@@ -19,14 +19,20 @@ const PC = () => <Steps l={['Use Chrome or Edge on a computer, or Safari on a Ma
 // Puts the app on this phone or computer: the browser asks when it can, and otherwise the steps show. Nothing is offered inside the app itself.
 export function useGet(app) {
   const [help, setHelp] = useState(''), go = async () => { if (A.addWay() === 'ask') { if (await A.addHome().catch(() => false)) app.say('JOFA Admins is being added. Look for the white icon.'); } else setHelp({ iphone: 'iphone', android: 'menu' }[A.system()] || 'pc'); };
-  return { ready: A.installed(), name: A.phone() ? 'Get the app' : 'Install the app', go, pop: help && <Help is={help} close={() => setHelp('')} /> };
+  return { go, pop: help && <Help is={help} close={() => setHelp('')} /> };
 }
 export function AppCard() {
   const b = useBell(), [gone, setGone] = useState(A.resting), [help, setHelp] = useState(''), [after, setAfter] = useState(false), shut = () => { A.rest(); setGone(true); };
-  if (gone || (!after && !['off', 'iphone'].includes(b.is))) return null; const way = A.addWay();
+  if (gone || (b.is === 'iphone' && A.have()) || (!after && !['off', 'iphone'].includes(b.is))) return null; const way = A.addWay();
   const add = async () => { if (way === 'menu') return setHelp('menu'); await A.addHome().catch(() => {}); shut(); };
   if (after) return way ? <div className="k-app"><img src="/img/admins-192.png" alt="" width="46" height="46" /><div><b>Add JOFA Admins to your {A.phone() ? 'Home Screen' : 'computer'}</b><span>It opens straight on the chat.</span></div><button type="button" className="btn y k-sb" onClick={add}>Add</button><button type="button" className="k-x" aria-label="Close" onClick={shut}><Ico n="x" /></button>{help && <Help is={help} close={() => { setHelp(''); shut(); }} />}</div> : null;
   return <div className="k-app"><img src="/img/admins-192.png" alt="" width="46" height="46" /><div><b>{b.is === 'iphone' ? 'Get the JOFA Admins app' : 'Get chat notifications'}</b><span>{b.is === 'iphone' ? 'With chat notifications.' : 'Even when this is closed.'}</span></div><button type="button" className="btn y k-sb" disabled={b.busy} onClick={() => b.is === 'iphone' ? setHelp('iphone') : b.on().then(r => r === 'on' && setAfter(true))}>{b.is === 'iphone' ? 'Show me how' : 'Turn on'}</button><button type="button" className="k-x" aria-label="Not now" onClick={shut}><Ico n="x" /></button>{help && <Help is={help} close={() => setHelp('')} />}</div>;
+}
+// On Home, the app itself comes first. This stays until the app is there, or the person says it is. Only then is anything else offered.
+export function GetCard() {
+  const app = useApp(), get = useGet(app), [have, setHave] = useState(() => A.installed() || A.have()), phone = A.phone(), [away, setAway] = useState(A.put); useEffect(() => { const f = () => setHave(true); addEventListener('jofa-have', f); return () => removeEventListener('jofa-have', f); }, []);
+  if (have) return <AppCard />; if (away) return null; const done = () => { A.gotIt(); setHave(true); app.say('Good. You can always find it again in Settings.'); };
+  return <div className="k-app k-gt"><img src="/img/admins-192.png" alt="" width="46" height="46" /><div><b>{phone ? 'JOFA Admins app' : 'Put JOFA Admins on this computer'}</b><span>Opens straight on the chat.</span></div><div className="k-ga"><button type="button" className="btn k-sb k-hv" onClick={done}>I already have it</button><button type="button" className="btn y k-sb" onClick={get.go}>Get the app</button></div><button type="button" className="k-x" aria-label="Not now" onClick={() => { A.putAway(); setAway(true); }}><Ico n="x" /></button>{get.pop}</div>;
 }
 // How much the chat holds. Nothing in it is cleared by itself.
 function Room() { const [r, setR] = useState(null); useEffect(() => { call('chatroom').then(setR, () => {}); }, []); return r && <div className="k-se"><b>Room for photos, files and recordings</b><p className="k-rm"><i style={{ width: Math.max(1, r.used / r.most * 100) + '%' }} /></p><p className="mut">{r.used < 1e9 ? `${(r.used / 1e6).toFixed(1)} MB` : `${(r.used / 1e9).toFixed(2)} GB`} of {r.most / 1e9} GB used. Everything stays until someone deletes it.</p></div>; }

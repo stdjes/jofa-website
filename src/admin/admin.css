@@ -237,4 +237,3 @@ aside{background:radial-gradient(360px 260px at 50% -40px,rgba(255,214,31,.2),tr
 @media(max-width:800px){.act:has(.phc){flex-direction:column;align-items:stretch;gap:8px}.act .phc{text-align:center}.act:has(.phc) .btn{width:100%;min-width:0}}
 .brk.brk{margin-bottom:20px}
 .tgi.tgi{margin-top:10px}
-.lnk.gta{margin-left:16px;color:#A9A693}@media(hover:hover){.lnk.gta:hover{color:#fff}}

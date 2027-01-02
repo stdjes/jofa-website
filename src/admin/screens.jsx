@@ -1,5 +1,5 @@
 // The admin's screens. Each is a list and one short form.
-import { AppCard, AppPage } from './appcard.jsx';
+import { AppPage, GetCard } from './appcard.jsx';
 import { COPY, WORDS, LABELS, INSIDE } from '../../lib/copy.js';
 import { bioReady, bioAdd, bioMark, bioName } from './bio.js';
 import { useEffect, useRef, useState } from 'react';
@@ -36,7 +36,7 @@ export function Home() {
   return <><section className="hi" aria-labelledby="hi-t"><img src="/img/crest-dark.webp" alt="" width="320" height="365" /><div className="hi-a"><div><h1 id="hi-t">{`Good ${h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}, ${app.me.name.split(' ')[0]}`}</h1><p>{day(today())}</p></div><a className="btn" href={pub('/')} target="_blank" rel="noopener"><Ico n="e" />View website</a></div>
       {d?.next && <p className="hi-m"><Ico n="m" /><span><b>Next match</b> {d.next.name} v {d.next.club}, {day(d.next.kickoff)}, {clock(d.next.kickoff.slice(11, 16))}</span></p>}
       {app.me.main && <dl className="hi-n">{[['players', 'Players'], ['played', 'Played'], ['won', 'Won'], ['ahead', 'Upcoming']].map(([k, n]) => <div key={k}><dt>{n}</dt><dd>{d?.nums ? d.nums[k] : '–'}</dd></div>)}</dl>}</section>
-    <Offer /><div className="k-hm"><AppCard /></div>
+    <Offer /><div className="k-hm"><GetCard /></div>
     {app.groups.map(([t, l]) => <section className="hg" key={t || 'all'}>{t && <h2>{t}</h2>}<div className="six">{l.filter(p => p.tile).map(p => <a className={`q q-${p.to}`} key={p.to} href={'#' + p.to}><i><Ico n={p.icon} /></i><div><b>{p.name}</b><span className="mut">{p.to === 'forms' && app.forms ? `${app.forms} new to read` : p.to === 'matches' && !app.can('fixtures') ? 'Add a score' : p.tile}</span></div></a>)}</div></section>)}
     {!d ? <Wait /> : <div className="two"><div className="pn"><h2>Needs your attention</h2>{d.attention.map((a, i) => <div className="r" key={i}><div><b>{a.title}</b><br /><span className="mut">{a.sub}</span></div><Btn to={a.go} y={a.y}>{a.button}</Btn></div>)}{!d.attention.length && <None>Nothing right now.</None>}</div>
       <div className="pn"><h2>Recent changes</h2>{d.recent.map(c => <div className="r" key={c.id}><div><b>{c.what}</b><br /><span className="mut">{c.who}, {when(c.at)}</span></div>{!!c.can && <Btn onClick={() => app.undo(c.id, load)}>Undo</Btn>}</div>)}{!d.recent.length && <None>Changes show here, with a button to undo them.</None>}</div></div>}</>;

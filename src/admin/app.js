@@ -23,5 +23,11 @@ export async function turnOff() { keep('off'); const s = await current(); if (!s
 // Runs quietly after signing in. Signing out ends the sign-up on the site, so this makes it again for someone who had turned it on.
 export async function heal() { if (kept() !== 'on' || able() !== 'ok' || Notification.permission !== 'granted') return false; try { if (!await isOn()) await join(); return true; } catch { return false; } }
 export async function test() { const s = await current(); return s ? (await bell('test', { endpoint: s.endpoint })).is : 'gone'; }
+// Whether this phone or computer has the app: the person said so, the browser said it was added, or it was opened as the app. An iPhone keeps the app and
+// Safari apart, so there only the person can say.
+const HAVE = 'jofa-admins-have'; export const have = () => { try { return localStorage.getItem(HAVE) === '1'; } catch { return false; } }, gotIt = () => { try { localStorage.setItem(HAVE, '1'); } catch { /* it asks again next time */ } };
+// The cross puts it away for three days.
+const LATER = 'jofa-admins-later'; export const put = () => { try { return Date.now() - Number(localStorage.getItem(LATER) || 0) < 3 * 864e5; } catch { return true; } }, putAway = () => { try { localStorage.setItem(LATER, Date.now()); } catch { /* it asks again next time */ } };
+if (installed()) gotIt(); addEventListener('appinstalled', () => { gotIt(); dispatchEvent(new Event('jofa-have')); });
 // Closing the card keeps it away for a month, or three days in the app itself, where notifications are the point.
 const NAME = 'jofa-admins-card'; export const resting = () => { try { return Date.now() - Number(localStorage.getItem(NAME) || 0) < (installed() ? 3 : 30) * 864e5; } catch { return true; } }, rest = () => { try { localStorage.setItem(NAME, Date.now()); } catch { /* it asks again next time */ } };
