@@ -16,6 +16,8 @@ Not released yet
 - Added chat notifications. Only the chat shows on a phone, as one notification that counts the new messages.
 - Added a light and a dark look for the chat, and a sound that can be turned off.
 - The chat's words follow the text size set on the phone.
+- Added ticks to your own messages: one when sent, two when everybody has it, two blue when everybody has viewed it. "See who has viewed it" shows the same for each person.
+- Added emojis beside the plus button, with skin colours and the ones used last.
 - Chats is now in the menu at the bottom on a phone.
 
 ## Version 2.6

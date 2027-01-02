@@ -6,8 +6,9 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data.json() || {}; } catch { /* an empty one still has to show something */ }
   const title = text(d.t, 80) || 'New messages', body = text(d.b, 120) || 'JOFA team chat', n = Number.isInteger(d.n) ? d.n : 0;
+  const tell = text(d.a, 400) && fetch(self.registration.scope.replace(/\/$/, '') + '/do/chatgot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: d.a }) }).catch(() => {}); // for the two ticks beside the message
   // The same name each time, so "2 new messages" takes the place of "1 new message".
-  e.waitUntil(Promise.all([self.registration.showNotification(title, { body, icon: '/img/admins-192.png', badge: '/img/badge-96.png', lang: 'en-GB', tag: text(d.g, 20) || 'chat', renotify: true }), n ? Promise.resolve(self.navigator.setAppBadge?.(n)).catch(() => {}) : 0,
+  e.waitUntil(Promise.all([tell, self.registration.showNotification(title, { body, icon: '/img/admins-192.png', badge: '/img/badge-96.png', lang: 'en-GB', tag: text(d.g, 20) || 'chat', renotify: true }), n ? Promise.resolve(self.navigator.setAppBadge?.(n)).catch(() => {}) : 0,
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.forEach(c => c.postMessage({ jofaAdmins: 'push', tag: text(d.g, 20) })))]));
 });
 self.addEventListener('notificationclick', e => {
