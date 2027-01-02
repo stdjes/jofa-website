@@ -1,5 +1,14 @@
 # Changelog
 
+## Version 3.1.3
+
+Not released yet
+
+### Admin panel
+
+- Everyone can add a profile picture in Settings, then My account. It shows beside their name in the chat, and only people who sign in can see it.
+- Owners can add, change or remove a picture for anybody, in Settings, then Admins.
+
 ## Version 3.1.2
 
 Released 2 January 2027
