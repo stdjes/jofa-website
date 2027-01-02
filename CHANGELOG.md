@@ -1,5 +1,18 @@
 # Changelog
 
+## Version 3.1.0
+
+Released 2 January 2027
+
+<!-- Official release: email the owners -->
+
+### Admin panel
+
+- The admin now has an address of its own, so JOFA and JOFA Admins can both be on the same phone. The old link leads to the new one, and everyone signs in once more.
+- Scan cards is now a permission. Staff and coaches can scan only after an owner or admin turns it on for them, in the admin and on the scanning page.
+- Scan cards takes the place of Forms in the menu at the bottom on a phone. Forms is under More, with its count.
+- On a phone, the scanning page link can be shared with one tap.
+
 ## Version 3.0.1
 
 Released 2 January 2027
