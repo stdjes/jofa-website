@@ -111,3 +111,5 @@ html:has(.k-full.k-dk) body{background:#15140F}html:has(.k-full.k-dk) .hdr :is(.
 @media(max-width:800px){html:has(.k-full) body{background:#FFE25C}html:has(.k-full.k-dk) body{background:#2F2D25}}
 /* The academy's badge, faint, behind the messages. It stays still while they move over it. */
 .k-wrap:after{content:"";position:absolute;inset:16% 0 10%;z-index:-1;background:url(/img/crest-dark.webp) center/auto min(62%,300px) no-repeat;opacity:.13;pointer-events:none}.k-dk .k-wrap:after{background-image:url(/img/crest-light.webp);opacity:.1}
+/* A slimmer message box on a phone, to leave more room for the messages. */
+@media(max-width:800px){.k-c,.k-sm .k-c,html:has(textarea:focus) .k-sm .k-c{padding:4px;border-radius:27px;margin-top:4px}.k-c{margin:4px 10px 8px}.k-c .rd{width:42px;height:42px}.k-c .rd svg{width:20px;height:20px}.k-in{min-height:42px;padding:8px 10px}.k-rec{height:42px}.k-re+.k-c{margin-top:0;border-radius:0 0 27px 27px}.k-ad .k-mn{bottom:54px}}
